@@ -1,0 +1,20 @@
+# Codecov reads the lcov report the CI "Checks and tests" job uploads (lcov.info, written by
+# npm run test:coverage). The enforced gate is the Node test runner's 100% line, branch and function
+# floor on the domain rules (src/web/lib/domain.ts), which fails CI on its own. These statuses
+# report the same bar on pull requests.
+coverage:
+  precision: 2
+  round: down
+  status:
+    project:
+      default:
+        # Every measured line and branch is covered; any drop fails.
+        target: 100%
+    patch:
+      default:
+        # Every changed, measured line must be covered.
+        target: 100%
+
+comment:
+  layout: "diff, files"
+  require_changes: true

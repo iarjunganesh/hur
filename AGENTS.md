@@ -1,25 +1,172 @@
-# HuR — shared instructions for coding agents
+# AGENTS.md
 
-Applies to Codex, Claude Code, GitHub Copilot and human maintainers. This file is the canonical instruction set. Project identity: HuR (H∪R), engineering codename 0x4852. English docs; Swedish and English fictional policies. User owns decisions.
+Instructions for coding agents (Claude Code, Codex, GitHub Copilot) and for humans working on HuR.
+This file is canonical: [`CLAUDE.md`](CLAUDE.md) and
+[`.github/copilot-instructions.md`](.github/copilot-instructions.md) only point here, and
+[`CONTRIBUTING.md`](CONTRIBUTING.md) is its short version. The user owns every decision.
+
+Read [`HANDOFF.md`](HANDOFF.md) next for the current state and the next step, then
+[`docs/PRODUCT.md`](docs/PRODUCT.md), [`docs/BACKLOG.md`](docs/BACKLOG.md) and the relevant
+[decision records](docs/decisions/README.md).
+
+## What HuR is
+
+HuR (H∪R, engineering codename 0x4852) is a workforce-intelligence and responsible-HR-automation
+portfolio: a static browser app with a synthetic workforce, evidence-gated onboarding and
+offboarding workflows, and English/Swedish policy retrieval with a keyword baseline and an
+opt-in in-browser embedding model. It is written in TypeScript and is a developer scaffold, not a
+released product: no server, accounts or database yet. The target stack (Next.js and React,
+Zod and XState, PostgreSQL with pgvector, Python research tooling) is planned in
+[ADR-004](docs/decisions/004-typescript-and-target-stack.md) and arrives one pull request at a
+time ([`docs/PR-PLAN.md`](docs/PR-PLAN.md)). English documentation; Swedish and English
+fictional policies.
+
+## Rules that must not be broken
+
+- **Synthetic data only.** No real CVs, employee or candidate details, permit records, personal
+  identity numbers or other personal identifiers in the repository, tests, sessions, issues or
+  Hugging Face uploads. `scripts/check-site.ts` scans the deployable files for these shapes;
+  the scan reduces risk and proves nothing. Every person is fictional. Names come only from the
+  Statistics Sweden list, drawn at random by `scripts/lib/names.ts`, never typed in or chosen
+  ([ADR-006](docs/decisions/006-realistic-names.md)), and no column records origin.
+- **No consequential automation.** No automated candidate rejection, ranking, employee
+  surveillance or consequential decisions. Human review is necessary but not a compliance
+  guarantee.
+- **Reported is not verified.** A workflow completes only when every required task is verified
+  with an evidence reference. Fail closed on missing or malformed evidence or saved state. Demo
+  evidence is simulated, not independently verified; never describe the browser history as
+  tamper-proof.
+- **Honest model claims.** Model use stays opt-in. Label retrieval versus generation, and model
+  scores versus confidence. No fabricated benchmark results and no production security or
+  compliance claims. Record licences, revisions and observed limitations before any model
+  publication. [`docs/CLAIMS.md`](docs/CLAIMS.md) bounds every public claim.
+- **Honest attribution.** BA documents are templates until the analyst reviews or contributes to
+  them; attribute honestly and never claim employment or client experience from portfolio work.
+- **No AI attribution.** Commits, pull request descriptions and review replies credit no AI
+  assistant: no `Co-authored-by` trailer naming one and no "Generated with" footer.
+  `.claude/settings.json` turns Claude Code's default off; the Attribution workflow fails a pull
+  request that carries one.
+- **Docs match the code.** README, `docs/`, `docs/CLAIMS.md` and the brand guidelines describe
+  what the code does today; planned work is labelled as planned. Update them in the same change.
+- **Free by default.** No paid API, recurring cost, account, migration or paid infrastructure
+  without the maintainer's approval in the current session.
+- **Nothing reaches GitHub without a go-ahead.** Pushing, opening or merging pull requests,
+  tagging, releasing, publishing (Vercel, Hugging Face) and changing repository settings each need
+  the maintainer's explicit OK in the current session.
+- **Preserve work.** Preserve user edits and other agents' work. No destructive Git commands,
+  force pushes, history rewrites or commits without authorization. Never overwrite credentials.
+
+## Secrets
+
+- Never print, log or commit `.env` files, API keys, tokens or connection strings. HuR needs none.
+- If a secret leaks anywhere (terminal output, a commit, a log), say so immediately and name what
+  must be rotated.
 
 ## Start every session
-1. Read `HANDOFF.md`, `docs/PRODUCT.md`, `docs/BACKLOG.md` and relevant ADRs. Inspect `git status --short --branch`, `git log -5 --oneline` and current diff. Never assume a previous agent's changes were committed.
-2. If a local session is active, coordinate with the human; do not overwrite another agent's work. Run `npm run session:status`. Start a session with `npm run session:start -- --agent codex --task HUR-001` (replace agent/task). For read-only questions do not acquire a session.
-3. Choose one task; state scope and acceptance criteria. For a different task or architecture, update backlog/ADR explicitly. No unrelated refactor.
 
-## Engineering contract
-- Preserve the canonical HuR brand assets and tokens in `public/assets/brand/`. Read `docs/brand/GUIDELINES.md` before modifying identity, and record brand changes in the handoff.
-- Node 22+, ESM, dependency-free first slice. `npm run check` and `npm run eval`. Read architecture before adding services; prefer portable domain functions, small diffs and tests.
-- Keep free-tier/no paid API default; ask human before new recurring costs, accounts, publishing, remote pushes, migrations or paid infrastructure.
-- Only synthetic HR data. No secrets, real CVs, employee details, permit records or personal identifiers in repository, tests, sessions or HF uploads.
-- No automated candidate rejection, ranking, employee surveillance or consequential decisions. Human review is necessary but not a compliance guarantee.
-- A reported task is not verified. Do not mark workflows complete until every required task has evidence. Demo evidence is simulated, not independently verified. Fail closed on missing/malformed evidence; do not describe the browser history as tamper-proof.
-- Keep model use opt-in; label retrieval vs generation, and model scores vs confidence. No fabricated benchmark results, no production security/compliance claims. Record licenses, revisions and observed limitations before model publication.
-- BA documents are templates until the analyst reviews/contributes; attribute honestly. Avoid claiming employment or client experience from portfolio work.
-- Preserve user edits. No destructive git commands, force push, remote modifications, or automatic commits without authorization. Do not overwrite credentials.
+1. Read `HANDOFF.md` and run its start-of-session check. Never assume a previous agent's changes
+   were committed.
+2. If another session is active, coordinate with the human; never overwrite another agent's work.
+   Run `npm run session:status`, then `npm run session:start -- --agent claude --task HUR-001`
+   (your agent label and task). Read-only questions need no session.
+3. Choose one task; state its scope and acceptance criteria. A different task or architecture
+   needs an explicit backlog or decision-record update. No unrelated refactors.
+
+## Commands
+
+Node.js 26 (the current LTS) or later, which runs the TypeScript scripts and tests directly (type
+stripping). The only packages are development dependencies, pinned exactly in
+`package-lock.json`: TypeScript and the Node.js type definitions. The site ships no npm code
+([ADR-004](docs/decisions/004-typescript-and-target-stack.md)). Every command runs the same in
+PowerShell, Git Bash and CI.
+
+```sh
+npm ci                 # once, and after package-lock.json changes
+npm run check          # files, types, build, docs, site safety, contrast, diagram variants, the workforce data, tests with 100% domain coverage
+npm run eval           # keyword-retrieval smoke set (5 synthetic cases; not a benchmark)
+npm run lint:md        # markdownlint, as CI's Documentation job runs it (downloads the linter)
+npm run dev            # build, then http://localhost:3000 with the same response headers as vercel.json
+npm run typecheck      # tsc over scripts/, tests/ and src/web/ (no output)
+npm run build          # src/web/*.ts to public/*.js (ignored by Git; Vercel runs it on deploy)
+npm run render         # write the light and dark variants of every SVG master (banner and diagrams)
+npm run generate:workforce   # write the 100-person synthetic workforce CSV from its fixed seed
+npm test               # the tests alone
+npm run refresh:deps   # report what the post-release dependency refresh would move (changes nothing else)
+npm run release:notes -- vX.Y.Z   # check a release tag and write its notes (docs/RELEASING.md)
+```
+
+`npm run check` runs `check-docs`, `check-site`, `check-contrast`, the diagram check and the
+workforce check individually as `npm run check:docs`, `check:site`, `check:contrast`,
+`check:assets` and `check:data`. Edit the
+browser code in `src/web/`, never the generated `public/app.js` and `public/lib/*.js`. Edit an SVG
+master, never its `-light` or `-dark` variant or its copy in `public/assets/diagrams/`, then run
+`npm run render`; if the master's layout moved, move its clickable regions in
+`src/web/lib/diagrams.ts` too. Change the workforce generator, never
+`huggingface/dataset/workforce.csv`, then run `npm run generate:workforce`. Diagrams are theme-aware
+SVG, never Mermaid. Every dependency, Node.js line and Action is on its latest stable release; the
+refresh after each release keeps it so ([docs/RELEASING.md](docs/RELEASING.md)).
+
+## Definition of done
+
+A change is done when:
+
+1. `npm run check`, `npm run eval` and `npm run lint:md` pass. The pure domain rules in
+   `src/web/lib/domain.ts` stay at 100% line, branch and function coverage: new rules arrive with
+   their tests.
+2. `CHANGELOG.md` has an `[Unreleased]` entry that says **what became true and how it was
+   checked**, not which files moved.
+3. A renamed or moved file is followed by a search of the whole repository for its old path.
+4. UI changes were checked in a browser, and the handoff says which browser, or they are covered
+   by an automated test. A check that was not run is recorded as NOT RUN.
+5. Commits stay small: moves separate from edits, formatting separate from logic.
+
+## Repository map
+
+| Path | What it holds |
+| --- | --- |
+| `src/` | The TypeScript source of the browser app: `web/app.ts` (UI) and `web/lib/` (the domain rules and the embedding adapter), compiled into `public/` |
+| `public/` | The deployable static site: `index.html`, `styles.css`, `data/seed.json` (synthetic records), `assets/brand/`, `assets/diagrams/` (copies that `npm run render` writes), the 404 page, manifest, robots and sitemap, and the generated, Git-ignored `app.js` and `lib/*.js` |
+| `scripts/` | TypeScript run by Node: the local server, the checks (`check*.ts`), the SVG renderer, the workforce generator, the name-list derivation, the evaluation, the session CLI, release notes, the dependency refresh and the attribution check; `lib/` holds their shared helpers |
+| `tests/` | Node test runner suites, in TypeScript, for the domain rules and the scripts |
+| `docs/` | Product, backlog, roadmap, claims, releasing and the dependency refresh report, the pull request plan, architecture diagrams, decisions, brand, BA templates, screenshots and session records; indexed in `docs/README.md` |
+| `huggingface/` | The synthetic retrieval smoke set, the generated 100-person synthetic workforce, the Statistics Sweden name list it draws on, and the plans for an optional dataset and Space |
+
+`scripts/check-docs.ts` fails if a top-level directory is missing from this table, or if the
+table lists one that doesn't exist. Dot-folders hold tool settings: `.github/` (CI, templates,
+Copilot), `.vscode/` (shared tasks and extensions) and `.claude/` (shared Claude Code settings).
+The root holds `LICENSE` (AGPL-3.0-or-later, the code) and `LICENSE-DOCS` (CC BY 4.0, the docs
+and data; [ADR-005](docs/decisions/005-licensing.md)), `tsconfig.json` (type checking, no output), `tsconfig.web.json` (the browser
+build), `vercel.json` (the static deployment and its headers), `codecov.yml` and
+`.sonarcloud.properties` (the coverage and code-quality services, once activated).
+
+## Brand
+
+Preserve the canonical brand assets and tokens in `public/assets/brand/`. Read
+[`docs/brand/GUIDELINES.md`](docs/brand/GUIDELINES.md) before changing the visual identity, and
+record brand changes in the handoff.
+
+## Shared state and private material
+
+- [`HANDOFF.md`](HANDOFF.md) is the shared record for every tool and person: start-of-session
+  check, current state, next step, decisions, open items and the session log. Conversation
+  history does not move between tools. It is tracked and public: write only public-safe state, no
+  account or billing details, no private correspondence and no chat transcripts.
+- `docs/sessions/` keeps one record per scripted session, written by `npm run session:end`.
+- `.local/` is the ignored home for what cannot be published: account and billing notes, private
+  measurements, notes about one machine. It is durable: never delete or clear it without the
+  maintainer asking, and never commit it.
+- `.tmp/` is disposable scratch that anyone may empty.
+- `check-docs.ts` fails if `.env`, `.local/`, `.tmp/` or the session lock is committed.
 
 ## End every session (including incomplete work)
-1. Run relevant checks and record exact outcomes, including failures/not run. Inspect `git diff` and changed files.
-2. Update `HANDOFF.md` with current state, actual evidence, open blockers and one concrete next step. Update `docs/BACKLOG.md` and decisions if applicable.
-3. Run `npm run session:end -- --summary "what changed" --checks "commands and outcomes" --next "next task"`. It writes a durable per-session Markdown record and releases the local lock. Commit the handoff and session record with changes when the human approves. For another checkout, synchronize via reviewed Git commits.
-4. If interrupted, the next agent must reconcile filesystem + git with the handoff. Session locks are local, not distributed; never run multiple writers on the same checkout. Do not put secret data or model chat logs into the handoff.
+
+1. Run the relevant checks and record exact outcomes, including failures and checks not run.
+   Inspect the diff and the changed files.
+2. Update `HANDOFF.md` (current state, actual evidence, open items, one concrete next step and a
+   session-log entry), `docs/BACKLOG.md`, `CHANGELOG.md` and decision records if applicable.
+3. Run `npm run session:end -- --summary "what changed" --checks "commands and outcomes" --next "next task"`.
+   It writes the session record and releases the local lock. Commit the handoff and session
+   record with the changes only when the maintainer approves.
+4. If a session was interrupted, the next agent reconciles the files and Git with the handoff
+   (`npm run session:abandon -- --confirm yes` only after checking no one else is editing). Locks
+   are local, not distributed: never run two writers on one checkout.

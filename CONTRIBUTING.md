@@ -1,0 +1,62 @@
+# Contributing to HuR
+
+HuR is a collaborative portfolio project on synthetic data. [`HANDOFF.md`](HANDOFF.md) says what is
+in progress and [`docs/BACKLOG.md`](docs/BACKLOG.md) lists the next tasks. Issues and small,
+focused pull requests are welcome.
+
+[`AGENTS.md`](AGENTS.md) is the rulebook for humans and coding agents alike: the rules that must
+not be broken, the commands, the definition of done and a map of the repository. This page is the
+short version.
+
+## Set up
+
+Install [Node.js](https://nodejs.org/) 26 (the current LTS) or later. No accounts or API keys are needed; the
+only packages are TypeScript and the Node.js type definitions, for development.
+
+```sh
+npm ci         # once
+npm run dev    # builds src/web/, then http://localhost:3000
+```
+
+The browser code lives in `src/web/`; `public/app.js` and `public/lib/*.js` are generated.
+
+## Licences of your contribution
+
+By contributing, you agree that your code is licensed under [AGPL-3.0-or-later](LICENSE), and
+your documentation and data under [CC BY 4.0](LICENSE-DOCS), the same licences as the rest of HuR
+([ADR-005](docs/decisions/005-licensing.md)). Contribute only work you have the right to license
+that way, and never real personal data.
+
+## Before you open a pull request
+
+Run the same checks as CI:
+
+```sh
+npm run check
+npm run eval
+npm run lint:md
+```
+
+- **Tests come with the code.** The domain rules in `src/web/lib/domain.ts` keep 100% line,
+  branch and function coverage, and CI enforces it.
+- **Add a `CHANGELOG.md` entry** under `[Unreleased]` that says what became true and how you
+  checked it.
+- **Keep the docs true.** README, `docs/` and [`docs/CLAIMS.md`](docs/CLAIMS.md) describe what the
+  code does today.
+- **Data is synthetic.** Never add a real person, CV, personal identity number or employer policy,
+  in code, tests or issues.
+- **No AI attribution.** Commits and pull request descriptions credit no AI assistant.
+
+## Business-analysis contributions
+
+The analyst can work in Word, Excel or draw.io and share approved exports; no GitHub account is
+needed. Contributions are recorded in [`docs/ba/CONTRIBUTIONS.md`](docs/ba/CONTRIBUTIONS.md) only
+once the work is done and reviewed.
+
+## Security issues
+
+Please don't open a public issue for a vulnerability. See [`SECURITY.md`](SECURITY.md).
+
+## Conduct
+
+Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).

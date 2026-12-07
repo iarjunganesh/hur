@@ -1,0 +1,46 @@
+name: Bug report
+description: Something in HuR doesn't work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use synthetic data only. Never paste real employee or candidate data, personal identity
+        numbers, credentials or `.env` contents. Security problems go through the private form in
+        SECURITY.md, not here.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: The page, the steps, and any console output.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Overview and roster
+        - Lifecycle and assurance
+        - Policy retrieval, keyword baseline
+        - Policy retrieval, Hugging Face embeddings
+        - Business analysis or engineering pages
+        - Checks, scripts or CI
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, operating system and Node.js version
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: v0.1.1 or a commit SHA

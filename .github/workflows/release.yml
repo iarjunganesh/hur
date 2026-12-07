@@ -1,0 +1,148 @@
+name: Release
+
+# A pushed tag vX.Y.Z publishes a GitHub Release whose notes are that version's CHANGELOG.md
+# section, then opens a pull request that moves every pinned version to its latest stable release.
+# Pushing a tag needs the maintainer's explicit approval (docs/RELEASING.md), and so does merging the
+# refresh. Nothing is deployed: the site deploys from main through the Vercel project, once it exists.
+# A manual run retries only the refresh, for a release that already exists.
+run-name: "Release ${{ inputs.tag || github.ref_name }}"
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: An existing release tag whose dependency refresh to retry (vX.Y.Z)
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  quality:
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/ci.yml
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+  validate:
+    name: Validate the tag and its notes
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+      - name: The tag is on main, matches package.json and has one changelog section
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          git merge-base --is-ancestor "refs/tags/$RELEASE_TAG" origin/main
+          node scripts/release-notes.ts "$RELEASE_TAG"
+
+  publish:
+    name: Publish the GitHub Release
+    needs: [quality, validate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+      # The runner's own gh CLI publishes, so no third-party action holds contents: write.
+      - name: Create the release from the changelog section
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          node scripts/release-notes.ts "$RELEASE_TAG"
+          prerelease=()
+          case "$RELEASE_TAG" in *-*) prerelease=(--prerelease) ;; esac
+          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "$RELEASE_TAG" --notes-file .tmp/release-notes.md "${prerelease[@]}"
+
+  refresh-deps:
+    name: Refresh dependencies after the release
+    needs: [publish]
+    if: always() && (needs.publish.result == 'success' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      # A pull request opened with the workflow's own token would not run CI on itself.
+      - name: Require a token that triggers pull request CI
+        env:
+          DEPS_TOKEN: ${{ secrets.DEPS_BOT_TOKEN }}
+        run: test -n "$DEPS_TOKEN" || { echo '::error::Set the DEPS_BOT_TOKEN secret (docs/RELEASING.md)'; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      # No npm cache: this job holds a token that can open pull requests.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - name: Move every pin to its latest stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/refresh-deps.ts --write "$RELEASE_TAG"
+      # Relock the moved pins, then move the transitive dependencies too.
+      - name: Install and update the lock
+        run: |
+          npm install --no-audit --no-fund
+          npm update --no-audit --no-fund
+      - name: Run every gate
+        id: gates
+        continue-on-error: true
+        run: npm run check && npm run eval && npm run lint:md
+      - name: Finish the review report
+        if: always()
+        env:
+          GATES: ${{ steps.gates.outcome }}
+        run: |
+          mkdir -p .tmp
+          {
+            echo
+            echo "Gates in the refresh job (npm run check, eval, lint:md): $GATES."
+            echo
+            echo "Run: <$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID>"
+          } >> docs/DEPENDENCY-REFRESH.md
+          cp docs/DEPENDENCY-REFRESH.md .tmp/dependency-pr.md
+      - name: Open the refresh pull request, even when a gate failed
+        if: always()
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          token: ${{ secrets.DEPS_BOT_TOKEN }}
+          branch: deps/after-${{ env.RELEASE_TAG }}
+          base: main
+          title: 'deps: refresh after ${{ env.RELEASE_TAG }}'
+          commit-message: 'deps: refresh after ${{ env.RELEASE_TAG }}'
+          body-path: .tmp/dependency-pr.md
+          labels: ${{ steps.gates.outcome != 'success' && 'deps-broken' || '' }}
+          add-paths: |
+            package.json
+            package-lock.json
+            README.md
+            src/web/lib/ai.ts
+            .github/workflows
+            docs/DEPENDENCY-REFRESH.md
+      - name: Fail visibly if a gate failed
+        if: steps.gates.outcome != 'success'
+        run: exit 1

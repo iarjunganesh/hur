@@ -1,9 +1,35 @@
+# Dependencies and tool output
 node_modules/
+# Browser JavaScript compiled from src/web/ by `npm run build`; Vercel builds it on deploy
+/public/app.js
+/public/lib/
+coverage/
+lcov.info
+test-results/
+playwright-report/
+*.log
+
+# Environment and secrets: never commit these
 .env
 .env.*
 !.env.example
+
+# Local session lock (scripts/session.ts)
 .hur-session.lock
+
+# Disposable scratch, safe to empty at any time: never commit
+.tmp/
+
+# Durable private working files (account notes, private measurements): never commit and never clear
+# without the maintainer asking. The shared state is the tracked HANDOFF.md.
+.local/
+
+# Editor and agent-local settings (the shared ones are .vscode/extensions.json, .vscode/tasks.json
+# and .claude/settings.json)
+.vscode/settings.json
+.claude/settings.local.json
 .DS_Store
-coverage/
-*.log
+Thumbs.db
+
+# Hosting
 .vercel/

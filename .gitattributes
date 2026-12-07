@@ -1,0 +1,6 @@
+# Normalise text files to LF in the repository and in working trees, on every OS and tool.
+* text=auto eol=lf
+
+# Binary assets are never normalised or diffed as text.
+*.png binary
+*.ico binary

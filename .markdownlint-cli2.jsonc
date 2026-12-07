@@ -1,0 +1,21 @@
+{
+  // One markdownlint configuration for the CLI (npm run lint:md), CI and editors.
+  "config": {
+    "default": true,
+    // Prose is not hard-wrapped; tables and URLs are long.
+    "MD013": false,
+    // The README and docs show theme-aware images with <picture> and centre them with HTML; the PR
+    // template starts with a comment.
+    "MD033": { "allowed_elements": ["p", "picture", "source", "img", "a", "br", "strong", "sub", "details", "summary"] },
+    "MD041": false,
+    // Changelog versions repeat sub-headings such as "Added".
+    "MD024": { "siblings_only": true }
+  },
+  "ignores": [
+    "**/node_modules/**",
+    ".tmp/**",
+    ".local/**",
+    "test-results/**",
+    "playwright-report/**"
+  ]
+}
