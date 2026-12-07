@@ -5,12 +5,14 @@
  *   node scripts/derive-names.ts <folder>
  *
  * <folder> holds women_wide.csv, men_wide.csv and lastname_wide.csv from that dataset's ZIP
- * (about 230 MB, not kept in the repository). Only two columns are read: the name and `total`,
+ * (about 230 MB, not kept in the repository). It must be inside the repository, for example the
+ * ignored scratch folder .tmp/names, so a mistyped or invented path cannot make the script read
+ * from anywhere else on the machine. Only two columns are read: the name and `total`,
  * the number of people registered in Sweden on 31 December 2020 who carry it. The country-of-birth
  * columns are never read. Names with fewer than MINIMUM_CARRIERS carriers are dropped.
  */
 import {readFileSync, writeFileSync} from 'node:fs';
-import {join} from 'node:path';
+import {join, resolve, sep} from 'node:path';
 import {ROOT, isMain, report} from './lib/repo.ts';
 import {LICENCE_URL, LISTS, MINIMUM_CARRIERS, NAMES_FILE, listProblems, type Entry, type NameList} from './lib/names.ts';
 
@@ -52,10 +54,18 @@ export function renderNames(list: NameList): string {
   return `{\n${head.join(',\n')},\n${LISTS.map(key => `  "${key}": [\n${entries(key)}\n  ]`).join(',\n')}\n}\n`;
 }
 
+/** The folder argument as an absolute path, or undefined unless it lies inside `root`. */
+export function sourceFolder(argument: string | undefined, root = ROOT): string | undefined {
+  if (!argument) return undefined;
+  const base = resolve(root);
+  const folder = resolve(base, argument);
+  return folder.startsWith(base + sep) ? folder : undefined;
+}
+
 if (isMain(import.meta.url)) {
-  const folder = process.argv[2];
+  const folder = sourceFolder(process.argv[2]);
   if (!folder) {
-    console.error('Usage: node scripts/derive-names.ts <folder with women_wide.csv, men_wide.csv and lastname_wide.csv>');
+    console.error('Usage: node scripts/derive-names.ts <folder inside the repository, such as .tmp/names, with women_wide.csv, men_wide.csv and lastname_wide.csv>');
     process.exit(1);
   }
   const parsed = Object.fromEntries(LISTS.map(key => [key, parseWide(readFileSync(join(folder, SOURCE_FILES[key]), 'utf8'))] as const));

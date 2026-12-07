@@ -1,8 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {join, resolve} from 'node:path';
 import {EXCLUDED_NAMES, MINIMUM_CARRIERS, MINIMUM_SHARED_ON_SITE, NAMES_FILE, SITE_NAME_SEED, listProblems, loadNames, nameChecker, nameDrawer, sharedBy, type NameList} from '../scripts/lib/names.ts';
-import {METADATA, parseWide, renderNames} from '../scripts/derive-names.ts';
+import {METADATA, parseWide, renderNames, sourceFolder} from '../scripts/derive-names.ts';
 import {random} from '../scripts/generate-workforce.ts';
 
 const names = loadNames();
@@ -76,6 +77,15 @@ test('the derivation reads only the name and the total, keeps common names and s
   const rendered = renderNames(small);
   assert.deepEqual(JSON.parse(rendered), small);
   assert.ok(rendered.includes('\n    ["Anna Karin",600],\n'));
+});
+
+test('the derivation reads only from a folder inside the repository', () => {
+  const root = resolve('repo');
+  assert.equal(sourceFolder('.tmp/names', root), join(root, '.tmp', 'names'));
+  assert.equal(sourceFolder(join(root, 'data'), root), join(root, 'data'));
+  for (const outside of [undefined, '', '.', '..', '../elsewhere', '.tmp/../../elsewhere', `${root}-other`, resolve('/')]) {
+    assert.equal(sourceFolder(outside, root), undefined, String(outside));
+  }
 });
 
 test('a full name is estimated to be shared in proportion to the carriers of both its parts', () => {
