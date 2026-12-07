@@ -1,7 +1,7 @@
 # Five-year direction (hypothesis, not a delivery commitment)
 
 | Stage | Goal | Gate before expansion |
-|---|---|---|
+| --- | --- | --- |
 | 2026–27 | Portfolio: lifecycle, analytics, multilingual knowledge retrieval | Actual analyst UAT, recruiters can inspect demo |
 | 2028 | HRIS integration and authenticated workflows | Validated user need, permission and privacy design |
 | 2029 | Assurance and AI evaluation | Independent effect evidence, reproducible benchmark |

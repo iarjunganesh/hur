@@ -1,4 +1,23 @@
-# ADR-002 — Separate reporting from verification
-Accepted provisionally: 2026-12-05.
+# ADR-002: Separate reporting from verification
 
-Required task completion demands a verified state and a non-empty fictional evidence reference. A report alone never closes a workflow; zero required tasks block it. This is a simulated human check, not independent evidence. Local storage can be modified. Future server must validate authenticated receipts and prevent replay; independent observation is a separate task.
+**Status:** Accepted provisionally 2026-12-05
+
+## Decision
+
+A required task completes only in the verified state with a non-empty evidence reference of at
+most 120 characters. A report alone never closes a workflow, and a workflow with no required
+tasks is blocked. Saved browser state that does not match the seed exactly is discarded (fail
+closed).
+
+## Context
+
+The failure HuR is built around: a system reports that work happened, and nobody checks. The
+domain rules (`src/web/lib/domain.ts`) make reported and verified different states, and the tests
+keep every branch of that rule covered.
+
+## Consequences
+
+- The evidence reference is simulated: a person types it in a demo. It is a human check, not
+  independent evidence, and browser storage can be edited by anyone using the browser.
+- A future server must validate authenticated receipts bound to the task, the subject and the
+  attempt, and prevent replay. Independent observation of the effect is a separate, later task.
