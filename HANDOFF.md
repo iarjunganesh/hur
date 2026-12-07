@@ -4,9 +4,10 @@ The shared state for every person and coding agent. It is tracked and public: wr
 public-safe state, with no account or billing details, private correspondence or chat transcripts.
 [AGENTS.md](AGENTS.md) holds the rules.
 
-Last update: 2026-12-07. HUR-016, on the branch `sonarqube-findings`: SonarQube Cloud's 14
-findings on PR 1, seven fixed in the code and seven left for the maintainer to review in SonarQube
-Cloud, which has analysed nothing pushed after PR 1. Before that, Step 0 was finished. Its last
+Last update: 2026-12-07. HUR-016 merged as PR 5 (`20076e8`): SonarQube Cloud's 14 findings on
+PR 1, seven fixed in the code and seven left for the maintainer to review in SonarQube Cloud,
+which has analysed nothing pushed after PR 1. PR 4 (`ff844cb`) recorded Step 0, and the branches
+of PRs 4 and 5 are deleted; only `main` remains. Before that, Step 0 was finished. Its last
 part, the repository settings: `main` takes changes only through a pull request that passes four
 checks, private vulnerability reporting and Dependabot security updates are on, and the maintainer
 uploaded the social preview. PR 3 recorded the settings and merged as `a44191f`, and the three
@@ -48,8 +49,10 @@ Today's task:
 SonarQube Cloud. Its automatic analysis ran once, at about 20:34 UTC: on `main`, then still the
 licence commit, and on PR 1. Nothing pushed since has been analysed, so its overview shows one
 finding in the baseline's `scripts/session.mjs`, a file `main` no longer has. PR 1's analysis is
-the real list: 14 findings, and a failed quality gate. On the branch `sonarqube-findings`, built
-on PR 4's commit `bf3cc24`, which the maintainer merged into `main` as `ff844cb`:
+the real list: 14 findings, and a failed quality gate. PR 5, merged by the maintainer at
+21:31:40 UTC as `20076e8`, after its four required checks and the agent setup steps passed; then
+its branch `sonarqube-findings` and PR 4's `handoff-after-pr-3` were deleted at the maintainer's
+request, both already in `main`. SonarQube Cloud did not analyse PR 5 or the merge either:
 
 - **Fixed (seven).** The installs in CI, the agent setup steps and the refresh job run with
   `--ignore-scripts`. The e-mail shape in `check-site` and the two patterns in `check-contrast`
@@ -230,9 +233,9 @@ repository. The machine's default `node` is still the v27 pre-release.
 
 | Check | Result |
 | --- | --- |
-| `npm run check` | Passed on 2026-12-07, on the branch `sonarqube-findings`, on Node.js 26.14.0 (npm 11.21.3) and again on the local v27.0.0-alpha pre-release: 60 of 60 tests; domain rules at 100% line, branch and function coverage; 13 JSON files (the ignored `.claude/settings.local.json` no longer counts now that Git lists the files), docs (61 files), site (30 files) and 23 contrast pairs pass; 5 SVG masters and 3 site copies current, with AA colour pairs in both themes; the name list valid, the 100-person workforce current and every rule holding |
+| `npm run check` | Passed on 2026-12-07, on the branch `handoff-after-pr-5`, on Node.js 26.14.0 (npm 11.21.3) and again on the local v27.0.0-alpha pre-release: 60 of 60 tests; domain rules at 100% line, branch and function coverage; 13 JSON files (the ignored `.claude/settings.local.json` no longer counts now that Git lists the files), docs (62 files), site (30 files) and 23 contrast pairs pass; 5 SVG masters and 3 site copies current, with AA colour pairs in both themes; the name list valid, the 100-person workforce current and every rule holding |
 | `npm run eval` | Passed on both on 2026-12-07: 5 of 5 keyword smoke cases |
-| `npm run lint:md` | Passed on both on 2026-12-07: 0 issues in 61 files (markdownlint-cli2 0.24.2) |
+| `npm run lint:md` | Passed on both on 2026-12-07: 0 issues in 62 files (markdownlint-cli2 0.24.2) |
 | `npm run refresh:deps` | Ran on 2026-12-06: every pin already at its latest stable release |
 | Browser, Microsoft Edge 158, local `npm run dev`, 2026-12-06 | Passed by hand: overview; the lifecycle evidence gate (report, then verify with a reference, then complete); reset; corrupted saved state discarded; keyword search in English and Swedish; skip link; `aria-current`; the 404 page; no CSP violation in the console |
 | Animated diagrams, Edge 158, through an `<img>` | Frames captured at points in each loop: the task held at the gate, the reopen path, the offboarding "no" loop, the system pulses, the banner mid-draw. With the SVG opened as a page, emulated reduced motion hides the motion layer |
@@ -273,10 +276,9 @@ NOT RUN:
 
 ## Next step
 
-**The maintainer** reviews the HUR-016 pull request from `sonarqube-findings`. In SonarQube
-Cloud: find out why nothing after PR 1 was analysed (the project's Background Tasks, and
-Administration → Analysis Method), and review the seven findings HUR-016 left, with the reasons
-in the changelog. Then HUR-001: the analyst walks through W02 in `npm run dev` and records the UAT
+**The maintainer**, in SonarQube Cloud: find out why nothing after PR 1 was analysed (the
+project's Background Tasks, and Administration → Analysis Method), and review the seven findings
+HUR-016 left, with the reasons in the changelog. Then HUR-001: the analyst walks through W02 in `npm run dev` and records the UAT
 result in [docs/ba/UAT.md](docs/ba/UAT.md).
 
 ## Decisions already made
@@ -311,12 +313,18 @@ These need the maintainer:
 - **Step 0.**
   - Done 2026-12-07: the Git repository, the baseline commit `c85d3e3`, the licence commit
     `63088fd`, the public GitHub repository, PR 1 merged as `c6f34e7`, PR 2 as `35a583c`, PR 3
-    as `a44191f`, the settings (the ruleset on `main`, private vulnerability reporting,
-    Dependabot security updates and the social preview), and the merged branches deleted.
+    as `a44191f`, PR 4 as `ff844cb`, the settings (the ruleset on `main`, private vulnerability
+    reporting, Dependabot security updates and the social preview), and the merged branches
+    deleted.
   - Optional: turn on **Automatically delete head branches** (Settings → General), so merged
     branches go without asking. It is off.
   - When CI moves to a new Node.js line, the ruleset's required `Checks and tests (Node.js 26)`
     must be renamed to match ([docs/RELEASING.md](docs/RELEASING.md)).
+- **Two sets of pull request numbers.** [docs/PR-PLAN.md](docs/PR-PLAN.md) and the backlog number
+  the planned pull requests (PR 2 is the analyst walk-through, PR 3 the browser tests), while this
+  handoff's "PR 2" to "PR 5" are GitHub's numbers, and GitHub's #2 to #5 were follow-ups outside
+  the plan. Only PR 1 is both. The maintainer decides whether to rename the plan's steps (for
+  example "Plan 2") or to write GitHub's as `#n`.
 - **Real public data and open-source systems** in place of some synthetic parts: the maintainer is
   weighing the options. The only public data adopted so far is Statistics Sweden's name list
   (ADR-006), and the synthetic-data rule stands. Assessed on 2026-12-06:
@@ -490,3 +498,10 @@ Known limits, tracked in the backlog:
 
   Session record:
   [docs/sessions/2026-12-07T21-23-30-313Z-claude-a52d50f3.md](docs/sessions/2026-12-07T21-23-30-313Z-claude-a52d50f3.md).
+- 2026-12-07, agent label `claude`, HUR-016: PR 5 merged; the merged branches `handoff-after-pr-3`
+  and `sonarqube-findings` deleted on GitHub and locally at the maintainer's request, after
+  checking both against `main`; this handoff and the backlog updated on the branch
+  `handoff-after-pr-5`.
+
+  Session record:
+  [docs/sessions/2026-12-07T21-33-28-222Z-claude-ee2689d8.md](docs/sessions/2026-12-07T21-33-28-222Z-claude-ee2689d8.md).
