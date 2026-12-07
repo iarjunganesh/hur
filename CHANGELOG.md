@@ -7,9 +7,9 @@ how it was checked. No version has been tagged or released yet ([docs/RELEASING.
 ## [Unreleased]
 
 Checked on 2026-12-06 with `npm run check`, `npm run eval` and `npm run lint:md` on Node.js
-26.14.0, the minimum and CI's line, and on the local Node.js v27.0.0-alpha pre-release; CI itself
-has not run yet. Also checked in Microsoft Edge 158 against `npm run dev`. The outcomes are in
-[HANDOFF.md](HANDOFF.md).
+26.14.0, the minimum and CI's line, and on the local Node.js v27.0.0-alpha pre-release, and on
+2026-12-07 by CI on GitHub for PR 1 and `main`. Also checked in Microsoft Edge 158 against
+`npm run dev`. The outcomes are in [HANDOFF.md](HANDOFF.md).
 
 ### Added
 
@@ -174,6 +174,11 @@ has not run yet. Also checked in Microsoft Edge 158 against `npm run dev`. The o
 - **Accessibility**: a skip link, focus moved to the main region on navigation, `aria-current`
   on the active view, and every declared colour pair at WCAG AA (`check-contrast`). The skip link
   and the current-view marker were checked in Edge 158. There is no full audit yet (HUR-003).
+- **`main` takes changes only through a pull request** whose Checks and tests (Node.js 26),
+  Documentation, Secret scan and No AI attribution checks pass. A repository ruleset with no
+  bypass enforces it, and also blocks force pushes to `main` and deleting it. Private
+  vulnerability reporting, which SECURITY.md relies on, and Dependabot alerts and security updates
+  are on. All set on 2026-12-07 and read back through GitHub's API.
 
 ## [0.1.1] - 2026-12-05
 
