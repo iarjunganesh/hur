@@ -1,0 +1,19 @@
+{
+  // Builds the browser code: src/web/**/*.ts becomes public/**/*.js, which Git ignores and Vercel
+  // builds on deploy (`npm run build`). Imports keep their .ts extensions in the source and are
+  // rewritten to .js in the output.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "types": [],
+    "rootDir": "src/web",
+    "outDir": "public",
+    "noEmit": false,
+    "allowImportingTsExtensions": false,
+    "declaration": false,
+    "sourceMap": false,
+    "removeComments": false,
+    "newLine": "lf"
+  },
+  "include": ["src/web/**/*.ts"]
+}

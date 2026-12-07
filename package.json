@@ -2,15 +2,36 @@
   "name": "hur-workforce-lab",
   "version": "0.1.1",
   "private": true,
+  "license": "AGPL-3.0-or-later",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=26"
+  },
   "scripts": {
-    "dev": "node scripts/server.mjs",
-    "test": "node --test",
-    "check": "node scripts/check.mjs && node --test",
-    "eval": "node scripts/evaluate.mjs",
-    "session:start": "node scripts/session.mjs start",
-    "session:end": "node scripts/session.mjs end",
-    "session:status": "node scripts/session.mjs status"
+    "build": "tsc -p tsconfig.web.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "render": "node scripts/render-assets.ts",
+    "generate:workforce": "node scripts/generate-workforce.ts",
+    "dev": "npm run build && node scripts/server.ts",
+    "test": "node --test \"tests/**/*.test.ts\"",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=src/web/lib/domain.ts --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=lcov.info \"tests/**/*.test.ts\"",
+    "check": "node scripts/check.ts && npm run typecheck && npm run build && node scripts/check-docs.ts && node scripts/check-site.ts && node scripts/check-contrast.ts && node scripts/render-assets.ts --check && node scripts/generate-workforce.ts --check && npm run test:coverage",
+    "check:docs": "node scripts/check-docs.ts",
+    "check:site": "node scripts/check-site.ts",
+    "check:contrast": "node scripts/check-contrast.ts",
+    "check:assets": "node scripts/render-assets.ts --check",
+    "check:data": "node scripts/generate-workforce.ts --check",
+    "lint:md": "npx --yes markdownlint-cli2@0.24.2 \"**/*.md\"",
+    "eval": "node scripts/evaluate.ts",
+    "release:notes": "node scripts/release-notes.ts",
+    "refresh:deps": "node scripts/refresh-deps.ts",
+    "session:start": "node scripts/session.ts start",
+    "session:end": "node scripts/session.ts end",
+    "session:status": "node scripts/session.ts status",
+    "session:abandon": "node scripts/session.ts abandon"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "typescript": "7.0.2"
   }
 }
