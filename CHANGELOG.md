@@ -30,8 +30,9 @@ Checked on 2026-12-06 with `npm run check`, `npm run eval` and `npm run lint:md`
   it processed the uploads for PR 1 and for `main`, gave PR 1 a `codecov/patch` status of 100% of
   the diff covered, and the README badge shows 100%. `.sonarcloud.properties` scopes SonarQube
   Cloud's automatic analysis. The maintainer imported the project on 2026-12-07; it analysed
-  `main` at the licence commit and PR 1, and nothing pushed since, so its overview still shows the
-  baseline's code.
+  `main` at the licence commit and PR 1, then nothing until `main` at `842de3c`, whose analysis
+  confirmed seven fixes and failed the quality gate on the seven findings since suppressed (under
+  Security).
 - **Theme-aware SVG diagrams and a README banner** in place of the Mermaid diagrams. Each master
   holds a light and a dark palette; `npm run render` writes the variants, and `npm run check:assets`
   fails if a variant is stale or a declared colour pair misses WCAG AA in either theme.
@@ -197,9 +198,13 @@ Checked on 2026-12-06 with `npm run check`, `npm run eval` and `npm run lint:md`
     before, except a name such as `a--b`, which is not a custom property.
   - **The name derivation reads only inside the repository.** `scripts/derive-names.ts` refuses a
     folder outside it, such as `../x` or an absolute path elsewhere, with a test.
-  - **The other seven are left for the maintainer to review in SonarQube Cloud:** running `git`
-    from the `PATH` in four places in the scripts, the `http://` XML namespace name the site check
-    exempts, and the refresh job's two commands that resolve new versions, which is its purpose.
+  - **The other seven are suppressed in the code, at the maintainer's request,** each with
+    `NOSONAR` on its line and the reason in a comment beside it. Accepted: running `git` from the
+    `PATH` in four places in the scripts, which must find Git wherever it is installed, and the
+    refresh job's two commands that resolve new versions, which is its purpose (now one step
+    each, so each comment sits on its command's line). A false positive: the `http://` XML
+    namespace names the site check exempts. SonarQube for IDE stopped reporting all seven; the
+    quality gate in SonarQube Cloud is checked once `main` is analysed again.
 
 ## [0.1.1] - 2026-12-05
 

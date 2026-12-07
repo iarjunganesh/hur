@@ -28,7 +28,7 @@ export function attributions(text: string): string[] {
 
 function commitMessages(base: string, head: string): Array<[sha: string, message: string]> {
   // --end-of-options: git reads the range as a revision even if it starts with "-".
-  const out = execFileSync('git', ['log', '--format=%h%x00%B%x01', '--end-of-options', `${base}..${head}`], {encoding: 'utf8'});
+  const out = execFileSync('git', ['log', '--format=%h%x00%B%x01', '--end-of-options', `${base}..${head}`], {encoding: 'utf8'}); // NOSONAR: Git from the PATH, see hasGit in lib/repo.ts
   return out.split('\x01').map(e => e.replace(/^\n+/, '')).filter(e => e.trim()).map(e => {
     const [sha = '', message = ''] = e.split('\x00');
     return [sha, message];
