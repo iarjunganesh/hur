@@ -4,11 +4,12 @@ The shared state for every person and coding agent. It is tracked and public: wr
 public-safe state, with no account or billing details, private correspondence or chat transcripts.
 [AGENTS.md](AGENTS.md) holds the rules.
 
-Last update: 2026-12-07. HUR-001 started, on the branch `hur-001-uat-steps`: the UAT script
-checked against the demo and corrected so each step can be carried out as written; the
-walk-through itself waits for the analyst. Before that, HUR-016 merged as PR 5 (`20076e8`): SonarQube Cloud's 14 findings on
-PR 1, seven fixed in the code and seven left for the maintainer to review in SonarQube Cloud,
-which has analysed nothing pushed after PR 1. PR 4 (`ff844cb`) recorded Step 0, and the branches
+Last update: 2026-12-07. On the branch `sonarqube-nosonar` (HUR-016): SonarQube Cloud analysed
+`main` again, confirmed the seven fixes and failed the quality gate on the seven findings left, so
+at the maintainer's request those are suppressed with `NOSONAR` and a reason on each line.
+Before that, HUR-001 started (PR 8, `2c6c943`): the UAT script checked against the demo and
+corrected; the walk-through itself waits for the analyst. HUR-016's fixes merged as PR 5
+(`20076e8`). PR 4 (`ff844cb`) recorded Step 0, and the branches
 of PRs 4 and 5 are deleted; only `main` remains. Before that, Step 0 was finished. Its last
 part, the repository settings: `main` takes changes only through a pull request that passes four
 checks, private vulnerability reporting and Dependabot security updates are on, and the maintainer
@@ -71,14 +72,19 @@ request, both already in `main`. SonarQube Cloud did not analyse PR 5 or the mer
   `--ignore-scripts`. The e-mail shape in `check-site` and the two patterns in `check-contrast`
   read a long run once instead of from every position. `derive-names.ts` takes a folder only
   inside the repository.
-- **Left for the maintainer to review in SonarQube Cloud (seven).**
+- **Suppressed in the code (seven).** First left for the maintainer to review in SonarQube Cloud.
+  When SonarQube Cloud analysed `main` at `842de3c` (21:40:35 UTC), after PR 7, it confirmed the
+  seven fixes, and its quality gate failed on these seven: security rating C on new code, where
+  the gate requires A. At the maintainer's request each now carries `NOSONAR` on its line and its
+  reason in a comment:
   - S4036, four times: the scripts run `git` from the `PATH`. They are development tools that
     must find Git wherever it is installed, and a `PATH` an attacker can write to is already
-    lost; review as accepted.
+    lost. Accepted; the reason sits above `hasGit` in `scripts/lib/repo.ts`.
   - S5332: `http://www.w3.org/2000/svg` in `check-site.ts` is the SVG namespace's name, which
     must be `http`; nothing fetches it. A false positive.
   - S8543, twice: the refresh job's `npm install` and `npm update` resolve new versions, which is
-    the job's purpose; the maintainer reviews the lockfile it proposes. Review as accepted.
+    the job's purpose; the maintainer reviews the lockfile it proposes. Accepted. The two now run
+    as separate steps, so each `# NOSONAR` is a YAML comment on its command's line.
 
 **Repository settings, 2026-12-07 (Step 0, part 4).** At the maintainer's request, through
 GitHub's API:
@@ -248,9 +254,9 @@ repository. The machine's default `node` is still the v27 pre-release.
 
 | Check | Result |
 | --- | --- |
-| `npm run check` | Passed on 2026-12-07, on the branch `hur-001-uat-steps`, on Node.js 26.14.0 (npm 11.21.3) and again on the local v27.0.0-alpha pre-release: 60 of 60 tests; domain rules at 100% line, branch and function coverage; 13 JSON files (the ignored `.claude/settings.local.json` no longer counts now that Git lists the files), docs (63 files), site (30 files) and 23 contrast pairs pass; 5 SVG masters and 3 site copies current, with AA colour pairs in both themes; the name list valid, the 100-person workforce current and every rule holding |
+| `npm run check` | Passed on 2026-12-07, on the branch `sonarqube-nosonar`, on Node.js 26.14.0 (npm 11.21.3) and again on the local v27.0.0-alpha pre-release: 60 of 60 tests; domain rules at 100% line, branch and function coverage; 13 JSON files (the ignored `.claude/settings.local.json` no longer counts now that Git lists the files), docs (64 files), site (30 files) and 23 contrast pairs pass; 5 SVG masters and 3 site copies current, with AA colour pairs in both themes; the name list valid, the 100-person workforce current and every rule holding |
 | `npm run eval` | Passed on both on 2026-12-07: 5 of 5 keyword smoke cases |
-| `npm run lint:md` | Passed on both on 2026-12-07: 0 issues in 63 files (markdownlint-cli2 0.24.2) |
+| `npm run lint:md` | Passed on both on 2026-12-07: 0 issues in 64 files (markdownlint-cli2 0.24.2) |
 | `npm run refresh:deps` | Ran on 2026-12-06: every pin already at its latest stable release |
 | Browser, Microsoft Edge 158, local `npm run dev`, 2026-12-06 | Passed by hand: overview; the lifecycle evidence gate (report, then verify with a reference, then complete); reset; corrupted saved state discarded; keyword search in English and Swedish; skip link; `aria-current`; the 404 page; no CSP violation in the console |
 | Animated diagrams, Edge 158, through an `<img>` | Frames captured at points in each loop: the task held at the gate, the reopen path, the offboarding "no" loop, the system pulses, the banner mid-draw. With the SVG opened as a page, emulated reduced motion hides the motion layer |
@@ -270,6 +276,7 @@ repository. The machine's default `node` is still the v27 pre-release.
 | PR 2 merged, 2026-12-07 | GitHub: merged by the maintainer at 20:48:15 UTC as `35a583c`. On `35a583c` the check runs `Checks and tests (Node.js 26)`, `Documentation`, `Secret scan` and `No AI attribution` passed, all from GitHub Actions (app ID 15368) |
 | Repository settings, 2026-12-07 | Before: no ruleset, `main` unprotected, private vulnerability reporting off, vulnerability alerts off (404), automated security fixes off. Set through `gh api`: the ruleset created (ID 28968506), and `PUT` on private vulnerability reporting, vulnerability alerts and automated security fixes, each answered 204. Read back: the rules GitHub applies to `main` are deletion, non-fast-forward, pull request and required status checks, with the four contexts above; the ruleset has no bypass actors and `current_user_can_bypass` is `never`; private vulnerability reporting `true`; vulnerability alerts 204; automated security fixes enabled and not paused; `security_and_analysis` shows Dependabot security updates, secret scanning and push protection enabled. The social preview was then GitHub's generated image (`usesCustomOpenGraphImage` false) |
 | PR 3 and the branches, 2026-12-07 | On PR 3 GitHub marked all four checks required (`isRequired` true), all four passed, and it reported the pull request mergeable (`CLEAN`); the maintainer merged it at 21:01:24 UTC as `a44191f`. Before deleting, `pr-1-follow-up` (`95ed293`) and `record-repository-settings` (`78dac28`) were ancestors of `main`; `pr-1-repository-standard` (`a9e3a7f`) was not, and of its four files the two session records match `main` and the other two were superseded by PR 2. `git push origin --delete` removed all three, and `git ls-remote --heads origin` lists only `main`. The social preview: `usesCustomOpenGraphImage` true, and the image GitHub serves is 1200×630 with the same SHA-256 as `public/assets/brand/social-card.png`. Automatic deletion of head branches on merge is off |
+| SonarQube Cloud on `main` and the suppressions (HUR-016), 2026-12-07 | Public API: `main` analysed at 21:40:35 UTC on `842de3c` (quality gate red: security rating 3 on new code, threshold 1; the other four conditions pass); 7 open findings, exactly the seven left for review (S8543 at `release.yml` 111 and 112, S4036 at `check-attribution.ts` 31, `lib/repo.ts` 28 and 34 and `session.ts` 48, S5332 at `check-site.ts` 35), and none of the seven fixed ones; no hotspot. After `NOSONAR` was added, SonarQube for IDE in VS Code showed no SonarQube diagnostic on any of the five files, where it had shown S8543 on both refresh lines and S5332 before. SonarQube Cloud's verdict waits for its next analysis of `main` |
 | UAT dry run (HUR-001), Edge 158, local `npm run dev`, scripted with Playwright, 2026-12-07 | Not a UAT result. From cleared storage: W02 "Offboarding · Simon Nilsson" in review, IT reported, Operations pending, Payroll verified; the IT task offers Verify demo evidence and Reopen. An empty reference and one of spaces each showed "Evidence reference required" and left the task reported; cancelling the prompt changed nothing. DEMO-IT-007 verified IT (workflow still review); Report done, then DEMO-OPS-003, verified Operations, and the workflow became complete; the history listed the three changes. Complete after a reload, review after Reset synthetic workspace. Overview: 8 roster rows; teams 2 + 3 + 2 + 1; Active 6, joining 1, leaving 1; verified workflows 0 / 2. Keyword search: "annual leave" gave P01-EN, "semester" P01-SV. No console message |
 | SonarQube Cloud findings (HUR-016), 2026-12-07 | Read through SonarQube Cloud's public API: `main` analysed once, at 20:34:34 UTC on `63088fd`, with one finding (S4036 in the baseline's `scripts/session.mjs`, a file `main` no longer has); PR 1 analysed once, on `1f1bde9`, with 14 findings and a failed quality gate (security rating C); nothing analysed since, on `main` or on PRs 2 to 4, and no SonarQube Cloud check or status on GitHub. Fixed: `--ignore-scripts` on the three flagged installs and the refresh job's `npm update` (no package in `package-lock.json` has an install script; `npm ci --ignore-scripts` in a clean worktree of `bf3cc24`, then `npm run check`, passed 58 of 58); the three regular expressions (100,000 characters: 48 s before, 13 ms after; the new test fails on the old patterns and passes on the new; SonarQube for IDE in VS Code stopped reporting S8786 on both files); `sourceFolder` in `derive-names.ts`, with a test of eight paths outside the repository. Whether SonarQube Cloud agrees is unconfirmed until it analyses again |
 | Semantic search, same browser | Seen working once: "Hur många semesterdagar har jag?" returned P01-SV, P02-SV and P01-EN. The first model load took 4.9 s. Transformers.js 4.3.2 under the site's CSP |
@@ -281,7 +288,8 @@ NOT RUN:
 - a screen reader on the clickable diagrams;
 - the release workflow and its dependency refresh job on GitHub, which run only for a release
   tag;
-- SonarQube Cloud on anything pushed after PR 1, so its verdict on HUR-016's fixes is unknown;
+- SonarQube Cloud on the `NOSONAR` suppressions, which it reads only at its next analysis of
+  `main`, so whether the quality gate passes is not yet known;
 - the name derivation on the real Statistics Sweden files after HUR-016's folder rule: the archive
   is not kept, and only the unit test ran;
 - the headers on a host, because nothing is deployed;
@@ -296,9 +304,8 @@ HUR-001: **the analyst** runs the six cases in [docs/ba/UAT.md](docs/ba/UAT.md),
 W02's offboarding (UAT-01 to UAT-03), and records the date, browser, actual results, defects and
 feedback. The maintainer decides how the analyst reaches the demo. Then the requirements the
 analyst changes are revised, and their contribution is recorded once it is real and reviewed.
-Separately, **the maintainer** looks into SonarQube Cloud: why nothing after PR 1 was analysed
-(the project's Background Tasks, and Administration → Analysis Method), and the seven findings
-HUR-016 left for review.
+Separately, after the `sonarqube-nosonar` pull request merges, check that SonarQube Cloud's next
+analysis of `main` passes the quality gate.
 
 ## Decisions already made
 
@@ -352,8 +359,8 @@ These need the maintainer:
     Its generated names would fail the name checks, which accept only names from the Statistics
     Sweden list. It is not Swedish, and its generator is not documented. A possible input for the
     research set in PR 9, without the names.
-- **SonarQube Cloud.** Why it has analysed nothing after PR 1, and the seven findings HUR-016
-  left for review (above). Its overview will show the current code only after a new analysis.
+- **SonarQube Cloud.** It analysed nothing between PR 1 and `842de3c`, and nothing records why it
+  resumed. Whether it analyses pull requests is not yet seen: none after PR 1 has been.
 - **Whether to add the `CODECOV_TOKEN` secret** anyway: Codecov has processed every upload so far
   without it.
 - **The `DEPS_BOT_TOKEN` secret** for the dependency refresh ([docs/RELEASING.md](docs/RELEASING.md)).
@@ -528,3 +535,10 @@ Known limits, tracked in the backlog:
 
   Session record:
   [docs/sessions/2026-12-07T21-38-48-608Z-claude-42f3b35f.md](docs/sessions/2026-12-07T21-38-48-608Z-claude-42f3b35f.md).
+- 2026-12-07, agent label `claude`, HUR-016, continued: SonarQube Cloud's first analysis of
+  `main` since PR 1 read through its public API; at the maintainer's request the seven findings it
+  failed the quality gate on suppressed with `NOSONAR` and a reason on each line, on the branch
+  `sonarqube-nosonar`.
+
+  Session record:
+  [docs/sessions/2026-12-07T21-47-32-249Z-claude-40cfa882.md](docs/sessions/2026-12-07T21-47-32-249Z-claude-40cfa882.md).

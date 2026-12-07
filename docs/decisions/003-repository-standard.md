@@ -64,8 +64,8 @@ an assistant's default attribution.
     100%. SonarQube Cloud is still not active.
   - **Update, 2026-12-07, later:** the maintainer imported the project in SonarQube Cloud. Its
     automatic analysis read `main` at the licence commit and PR 1, finding 14 issues in PR 1; it
-    has analysed nothing pushed since. HUR-016 fixed seven in the code and left seven for the
-    maintainer to review in SonarQube Cloud.
+    analysed nothing more until `main` at `842de3c`. HUR-016 fixed seven in the code; at the
+    maintainer's request the other seven are suppressed with `NOSONAR` and a reason on each line.
 - **The dependency refresh needs a token.** A pull request opened with the workflow's own token
   does not run CI, so the refresh job stops with an error until the maintainer stores a
   fine-grained token as the `DEPS_BOT_TOKEN` secret ([`../RELEASING.md`](../RELEASING.md)).
