@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {contrastRatio, declaredPairs, checkPairs, colourVariables} from '../scripts/check-contrast.ts';
-import {scanText, checkSeed, checkHeaders, type VercelShape} from '../scripts/check-site.ts';
+import {FORBIDDEN, scanText, checkSeed, checkHeaders, type VercelShape} from '../scripts/check-site.ts';
 import {MINIMUM_SHARED_ON_SITE} from '../scripts/lib/names.ts';
 import {checkLinks, checkUnfinished, checkClaims, checkRepoMap, checkDocsIndex, checkVersions, checkBadges, checkHandoff, checkNeverTracked} from '../scripts/check-docs.ts';
 import {attributions} from '../scripts/check-attribution.ts';
@@ -28,6 +28,20 @@ test('declared contrast pairs are parsed and checked', () => {
   assert.match(problems[0] ?? '', /^text: --a/);
   assert.match(checkPairs([{kind: 'ui', fg: '--x', bg: '--b'}], {'--b': '#fff'})[0] ?? '', /unknown/);
   assert.deepEqual(checkPairs([], {}), ['public/styles.css declares no CONTRAST pairs']);
+});
+
+test('the e-mail, custom-property and contrast-pair patterns read a long run once', () => {
+  // Each input once took seconds: the pattern re-read the run from every position in it.
+  const long = 100_000;
+  const started = performance.now();
+  assert.equal(FORBIDDEN['an e-mail address']?.test('a'.repeat(long)), false);
+  assert.deepEqual(colourVariables('-'.repeat(long)), {});
+  assert.deepEqual(declaredPairs(`/* CONTRAST:${'\n'.repeat(long)}*/`), []);
+  assert.ok(performance.now() - started < 1000, 'a pattern backtracks over the long run');
+  // And they still find what they found before.
+  assert.equal(FORBIDDEN['an e-mail address']?.test('<a.b+tag@mail.example.se>'), true);
+  assert.deepEqual(colourVariables('a--b: #ffffff; --c:#ABCDEF; color: var(--c)'), {'--c': '#abcdef'});
+  assert.deepEqual(declaredPairs('/* CONTRAST:\r\n  text: --a on --b\r\n  note: --c on --d\r\n*/'), [{kind: 'text', fg: '--a', bg: '--b'}]);
 });
 
 test('site scan finds personal data, secrets, outside hosts and CSP-breaking markup', () => {
