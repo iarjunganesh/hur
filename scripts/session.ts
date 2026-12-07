@@ -45,7 +45,7 @@ function need(value: string | undefined, label: string): string {
 
 function git(...gitArgs: string[]): string {
   try {
-    return execFileSync('git', gitArgs, {cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']}).trim();
+    return execFileSync('git', gitArgs, {cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']}).trim(); // NOSONAR: Git from the PATH, see hasGit in lib/repo.ts
   } catch {
     return 'unavailable (no Git repository or commit)';
   }

@@ -104,12 +104,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/refresh-deps.ts --write "$RELEASE_TAG"
       # Relock the moved pins, then move the transitive dependencies too. Resolving new versions is
-      # this job's purpose, and the maintainer reviews the lockfile it proposes; no install script
-      # runs meanwhile.
-      - name: Install and update the lock
-        run: |
-          npm install --ignore-scripts --no-audit --no-fund
-          npm update --ignore-scripts --no-audit --no-fund
+      # this job's purpose, so SonarQube's S8543 (dependencies not locked) is accepted on both lines:
+      # the maintainer reviews the lockfile it proposes, and no install script runs meanwhile.
+      - name: Relock the moved pins
+        run: npm install --ignore-scripts --no-audit --no-fund # NOSONAR
+      - name: Move the transitive dependencies
+        run: npm update --ignore-scripts --no-audit --no-fund # NOSONAR
       - name: Run every gate
         id: gates
         continue-on-error: true

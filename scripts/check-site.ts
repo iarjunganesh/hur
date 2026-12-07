@@ -31,8 +31,9 @@ export const TEXT_SUFFIXES = ['.css', '.html', '.js', '.json', '.md', '.svg', '.
 export const SITE_ROOTS = ['public/', 'src/web/'];
 // github.com is a link only: the footer offers the source, as the AGPL asks of a network service.
 export const ALLOWED_HOSTS = new Set(['cdn.jsdelivr.net', 'github.com', 'huggingface.co', 'hur.arjunganesh.dev']);
-// XML namespace identifiers are names, not requests.
-const NAMESPACE_URLS = new Set(['http://www.w3.org/2000/svg', 'http://www.sitemaps.org/schemas/sitemap/0.9']);
+// XML namespace identifiers are names, not requests, and are defined with http: SonarQube's S5332
+// (insecure protocol) is a false positive here.
+const NAMESPACE_URLS = new Set(['http://www.w3.org/2000/svg', 'http://www.sitemaps.org/schemas/sitemap/0.9']); // NOSONAR
 
 export const FORBIDDEN: Record<string, RegExp> = {
   // The lookbehind starts a match only where a run of address characters starts, so a long run

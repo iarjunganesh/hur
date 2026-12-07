@@ -23,15 +23,18 @@ export function isMain(metaUrl: string): boolean {
 }
 
 /** True when ROOT is inside a Git work tree. */
+// Every script runs Git from the PATH, so SonarQube's S4036 is accepted wherever they call it:
+// development tools must find Git wherever it is installed, and a PATH an attacker can write to is
+// already compromised.
 export function hasGit(root = ROOT): boolean {
   try {
-    return execFileSync('git', ['rev-parse', '--is-inside-work-tree'], {cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']}).trim() === 'true';
+    return execFileSync('git', ['rev-parse', '--is-inside-work-tree'], {cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']}).trim() === 'true'; // NOSONAR
   } catch { return false; }
 }
 
 /** The paths `git ls-files` prints for these arguments, unique and sorted. */
 function gitFiles(root: string, args: readonly string[]): string[] {
-  const out = execFileSync('git', ['ls-files', ...args], {cwd: root, encoding: 'utf8'});
+  const out = execFileSync('git', ['ls-files', ...args], {cwd: root, encoding: 'utf8'}); // NOSONAR: Git from the PATH, see hasGit
   return [...new Set(out.split('\n').filter(Boolean))].sort(byCodePoint);
 }
 
