@@ -45,7 +45,8 @@ jobs:
       - name: npm run check
         run: npm run check
       # The 100% floor is enforced above by the Node test runner; Codecov reports the same bar on
-      # pull requests. Without the CODECOV_TOKEN secret the upload fails without failing CI.
+      # pull requests. Uploads have worked without the CODECOV_TOKEN secret: Codecov processed PR 1's
+      # and main's and reported on them. A failed upload never fails CI.
       - name: Upload coverage to Codecov
         if: always()
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1

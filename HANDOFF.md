@@ -4,13 +4,12 @@ The shared state for every person and coding agent. It is tracked and public: wr
 public-safe state, with no account or billing details, private correspondence or chat transcripts.
 [AGENTS.md](AGENTS.md) holds the rules.
 
-Last update: 2026-12-07. PR 1's eight commits made locally on the branch
-`pr-1-repository-standard`, not pushed. Before that, Step 0, parts 1 to 3: the Git repository, the
-baseline and licence commits, and the public repository <https://github.com/iarjunganesh/hur>
-with `main` pushed. HUR-010: the checks no longer stop on a tracked file deleted but not yet
-staged.
-Earlier the same day: new banner lines and descriptions, and HUR-015's site names redrawn to widely
-shared ones.
+Last update: 2026-12-07. PR 1 merged into `main` as `c6f34e7`, with CI passing on `main`. A
+follow-up pull request, from the branch `pr-1-follow-up`, corrects what PR 1 said about Codecov and
+brings this handoff up to date. Earlier the same day: Step 0, parts 1 to 3 (the Git repository,
+the baseline and licence commits, and the public repository
+<https://github.com/iarjunganesh/hur>), new banner lines and descriptions, and HUR-015's site names
+redrawn to widely shared ones.
 
 ## Session prompt
 
@@ -31,10 +30,8 @@ Today's task:
 ## Start-of-session check
 
 1. Read [AGENTS.md](AGENTS.md), then this file, then [docs/BACKLOG.md](docs/BACKLOG.md).
-2. Run `git status` and `git log --oneline -5`. **Until PR 1 is merged, `main` holds only the
-   baseline and licence commits** (Step 0 in [docs/PR-PLAN.md](docs/PR-PLAN.md)); the work since
-   is on the branch `pr-1-repository-standard`. Compare the tree with this file, and never assume
-   later changes were committed.
+2. Run `git status` and `git log --oneline -5`, and compare them with this file. Never assume a
+   change was committed, pushed or merged until Git or GitHub shows it.
 3. Run `npm run session:status`. If another session holds the lock, stop and ask the maintainer.
    Otherwise run `npm run session:start -- --agent <label> --task <ID>`.
 4. Run `npm ci` if `node_modules/` is missing or `package-lock.json` changed, then
@@ -43,8 +40,10 @@ Today's task:
 
 ## Current state — 2026-12-07
 
-**PR 1's commits, made locally on 2026-12-07.** The branch `pr-1-repository-standard`, off `main`,
-holds the eight commits [docs/PR-PLAN.md](docs/PR-PLAN.md) lists. Nothing on it is pushed.
+**PR 1, merged on 2026-12-07.** The maintainer merged
+<https://github.com/iarjunganesh/hur/pull/1> into `main` as `c6f34e7`, and CI, Attribution and the
+agent setup steps passed on `main`. It holds the eight commits [docs/PR-PLAN.md](docs/PR-PLAN.md)
+lists:
 
   1. `ec19131` Repository standard: agent rules, templates, workflows and settings
   2. `efcccaf` Move the JavaScript sources to TypeScript paths, unchanged
@@ -53,8 +52,7 @@ holds the eight commits [docs/PR-PLAN.md](docs/PR-PLAN.md) lists. Nothing on it 
   5. `1526d88` Checks: documentation, site safety, contrast and attribution
   6. `1cc7de0` Theme-aware SVG diagrams, and clickable diagrams on the site
   7. `779d368` Synthetic workforce and realistic names from Statistics Sweden
-  8. Documentation: README, claims, decisions, plan, changelog and handoff (this file, with the
-     session records)
+  8. `1f1bde9` Documentation: README, claims, decisions, plan, changelog and handoff
 
 The split is by file. A file that several commits change arrives whole, in its final form, in one
 of them, and that commit's message says what else the file carries: for example `app.ts` arrives
@@ -63,8 +61,17 @@ JavaScript files to their TypeScript paths with their baseline content, so Git s
 renames. The tree of the last commit was checked as a whole; the intermediate commits were not
 built or tested one by one.
 
+**Follow-up, 2026-12-07.** A ninth commit, `a9e3a7f`, reached the PR 1 branch after the merge, so
+it is not in `main`. It corrected the comment in `.github/workflows/ci.yml` that said the Codecov
+upload fails without the `CODECOV_TOKEN` secret. The follow-up pull request from the branch
+`pr-1-follow-up` carries that correction, and more: Codecov processed the uploads for PR 1 and for
+`main` without a token, reported `codecov/patch` on PR 1 (100% of the diff covered), and its README
+badge shows 100%. So the changelog, ADR-003, AGENTS.md and this handoff no longer call Codecov
+inactive. SonarQube Cloud is still not active. PR 1's description was also corrected, to match the
+eight commits that were merged.
+
 **Step 0, parts 1 to 3, done on 2026-12-07.** The public repository
-<https://github.com/iarjunganesh/hur> exists, and `main` there and locally holds two commits:
+<https://github.com/iarjunganesh/hur> exists, and before PR 1 `main` held two commits:
 
 - `c85d3e3`, the baseline: the scaffold exactly as generated on 2026-12-05, staged byte for byte
   from `.local/scaffold-original-2026-12-05/` (67 files);
@@ -79,13 +86,13 @@ no-reply address, so later commits here use it too. GitHub detects the licence a
 push ran the baseline's own CI workflow, which passed. The repository's settings are untouched:
 no description, and the defaults for issues, the wiki and projects.
 
-HUR-010 is done and committed on the PR 1 branch, not yet pushed or merged.
+HUR-010 is done and merged with PR 1.
 It holds everything in `CHANGELOG.md` under `[Unreleased]`:
 
 - the repository standard, the claim matrix and CI that fails closed;
 - the TypeScript conversion on Node.js 26 LTS, with every tool on its latest stable release;
 - the fixes from the full scan;
-- Codecov and SonarQube Cloud, configured but not activated;
+- Codecov, reporting without a token, and SonarQube Cloud, configured but not active;
 - theme-aware SVG diagrams and a README banner in place of Mermaid;
 - the dependency refresh after each release;
 - the rewritten README, the pull request plan and this handoff.
@@ -169,9 +176,9 @@ repository. The machine's default `node` is still the v27 pre-release.
 
 | Check | Result |
 | --- | --- |
-| `npm run check` | Passed on 2026-12-07, after the baseline commit, on Node.js 26.14.0 (npm 11.21.3) and again on the local v27.0.0-alpha pre-release: 58 of 58 tests; domain rules at 100% line, branch and function coverage; 13 JSON files (the ignored `.claude/settings.local.json` no longer counts now that Git lists the files), docs (55 files), site (30 files) and 23 contrast pairs pass; 5 SVG masters and 3 site copies current, with AA colour pairs in both themes; the name list valid, the 100-person workforce current and every rule holding |
+| `npm run check` | Passed on 2026-12-07, on the follow-up branch, on Node.js 26.14.0 (npm 11.21.3) and again on the local v27.0.0-alpha pre-release: 58 of 58 tests; domain rules at 100% line, branch and function coverage; 13 JSON files (the ignored `.claude/settings.local.json` no longer counts now that Git lists the files), docs (58 files), site (30 files) and 23 contrast pairs pass; 5 SVG masters and 3 site copies current, with AA colour pairs in both themes; the name list valid, the 100-person workforce current and every rule holding |
 | `npm run eval` | Passed on both on 2026-12-07: 5 of 5 keyword smoke cases |
-| `npm run lint:md` | Passed on both on 2026-12-07: 0 issues in 55 files (markdownlint-cli2 0.24.2) |
+| `npm run lint:md` | Passed on both on 2026-12-07: 0 issues in 58 files (markdownlint-cli2 0.24.2) |
 | `npm run refresh:deps` | Ran on 2026-12-06: every pin already at its latest stable release |
 | Browser, Microsoft Edge 158, local `npm run dev`, 2026-12-06 | Passed by hand: overview; the lifecycle evidence gate (report, then verify with a reference, then complete); reset; corrupted saved state discarded; keyword search in English and Swedish; skip link; `aria-current`; the 404 page; no CSP violation in the console |
 | Animated diagrams, Edge 158, through an `<img>` | Frames captured at points in each loop: the task held at the gate, the reopen path, the offboarding "no" loop, the system pulses, the banner mid-draw. With the SVG opened as a page, emulated reduced motion hides the motion layer |
@@ -185,6 +192,9 @@ repository. The machine's default `node` is still the v27 pre-release.
 | Licence commit, 2026-12-07 | Only `LICENSE` and `LICENSE-DOCS` staged (`git diff --cached` listed the two, nothing else); both LF text, 661 and 396 lines, SHA-256 `0d96a4ff…abcb0` and `9ba9550a…29411`, and `git status` shows them clean against the commit. Commit `ebdca83` (now `63088fd`, see below) by the maintainer's Git identity; its message credits no assistant. Nothing left staged |
 | Push, 2026-12-07 | Repository created public and empty with `gh repo create`; the two commits re-made with the no-reply address by `git commit-tree`, keeping each tree, message, name and date (trees and messages compared equal); nothing reachable from `main` contains the personal address, and the committed files hold no e-mail-shaped text. `git push -u origin main` with the GitHub CLI as the credential helper for that command only. GitHub's API shows both commits with the no-reply address as author and committer, linked to the account; `main` is the default branch; the licence is detected as AGPL-3.0. The baseline's CI workflow (run 47910812834) passed `npm run check` and `npm run eval` on Node 22, with a notice that `actions/checkout@v4` and `actions/setup-node@v4` target the deprecated Node.js 20 |
 | PR 1 commits, 2026-12-07 | A script assigned each of the 136 changed paths, and the session records, to exactly one commit and refused gaps or duplicates; before each commit it compared the staged paths with that commit's list. Commit 2 shows 8 renames with no content change. The final tree, built as a temporary commit and checked out in a clean worktree with `npm ci` on Node.js 26.14.0: `npm run check` passed (58 of 58 tests, domain rules at 100%, docs and site checks, 5 SVG masters, the workforce) and `npm run eval` 5 of 5. That tree differs from the committed one only in this handoff, the plan, the backlog and this session's record. `check-attribution` on the branch: no AI attribution |
+| PR 1 on GitHub, 2026-12-07 | The branch pushed and PR 1 opened; for head `1f1bde9` every check passed: Checks and tests (Node.js 26), Documentation, Secret scan, No AI attribution and copilot-setup-steps (twice, for the push and the pull request); GitHub reports the pull request mergeable. The Codecov step uploaded `lcov.info` without a token, and Codecov queued it; whether Codecov processes it before the project is activated was not checked |
+| PR 1 merged, 2026-12-07 | GitHub: PR 1 merged by the maintainer at 20:35:47 UTC as `c6f34e7`, before the ninth commit was pushed. On `main` CI, Attribution and the agent setup steps passed. Codecov posted `codecov/patch` on `1f1bde9` (100% of the diff hit, target 100%) and on `c6f34e7` (coverage not affected), and the README badge serves 100%, all with no token |
+| Follow-up, 2026-12-07 | The branch `pr-1-follow-up` off `main`: the ninth commit's changes applied, then the Codecov wording corrected in `ci.yml`, the changelog, ADR-003 and AGENTS.md, and this handoff brought up to date. `npm run check`, `eval` and `lint:md` passed on it locally (the first rows of this table); its CI runs on the follow-up pull request |
 | Semantic search, same browser | Seen working once: "Hur många semesterdagar har jag?" returned P01-SV, P02-SV and P01-EN. The first model load took 4.9 s. Transformers.js 4.3.2 under the site's CSP |
 
 NOT RUN:
@@ -192,9 +202,9 @@ NOT RUN:
 - automated browser and accessibility tests (PR 3);
 - other browsers, and mobile widths on a real device (390 pixels was emulated in Edge);
 - a screen reader on the clickable diagrams;
-- PR 1's CI, release and dependency refresh workflows on GitHub, because they are not pushed yet
-  (only the baseline's own CI workflow has run, on `main`);
-- Codecov and SonarQube Cloud, which are not activated;
+- the release workflow and its dependency refresh job on GitHub, which run only for a release
+  tag;
+- SonarQube Cloud, which is not active;
 - the headers on a host, because nothing is deployed;
 - the analyst walkthrough (HUR-001);
 - the checks on each intermediate commit of PR 1: only the final tree was checked;
@@ -203,12 +213,12 @@ NOT RUN:
 
 ## Next step
 
-**The maintainer** decides on pushing the branch `pr-1-repository-standard` and opening PR 1
-([docs/PR-PLAN.md](docs/PR-PLAN.md)); each needs a go-ahead. PR 1 is done when its CI passes and
-the handoff records the browser check. Step 0's last part, the repository settings, follows once
-PR 1's CI is on `main`. Once PR 1 is merged, the next
-task is HUR-001: the analyst walks through W02 in `npm run dev` and records the UAT result in
-[docs/ba/UAT.md](docs/ba/UAT.md).
+**The maintainer** reviews and merges the follow-up pull request from `pr-1-follow-up`; agents
+never merge. Then Step 0's last part, the repository settings, now that PR 1's CI is on `main`:
+required checks (Checks and tests, Documentation, Secret scan and No AI attribution), private
+vulnerability reporting, Dependabot security updates and the social preview. Each needs the
+maintainer's go-ahead. Then HUR-001: the analyst walks through W02 in `npm run dev` and records
+the UAT result in [docs/ba/UAT.md](docs/ba/UAT.md).
 
 ## Decisions already made
 
@@ -241,9 +251,11 @@ These need the maintainer:
 
 - **Step 0.**
   - Done 2026-12-07: the Git repository, the baseline commit `c85d3e3`, the licence commit
-    `63088fd`, and the public GitHub repository with `main` pushed.
-  - Its settings: required checks once PR 1's CI is on `main`, private vulnerability reporting,
-    Dependabot security updates and the social preview.
+    `63088fd`, the public GitHub repository, and PR 1 merged as `c6f34e7`.
+  - Its settings: required checks, private vulnerability reporting, Dependabot security updates
+    and the social preview.
+  - The merged branch `pr-1-repository-standard` is still on GitHub, with the ninth commit
+    `a9e3a7f` that the follow-up replaces; it can be deleted.
 - **Real public data and open-source systems** in place of some synthetic parts: the maintainer is
   weighing the options. The only public data adopted so far is Statistics Sweden's name list
   (ADR-006), and the synthetic-data rule stands. Assessed on 2026-12-06:
@@ -254,8 +266,8 @@ These need the maintainer:
     Its generated names would fail the name checks, which accept only names from the Statistics
     Sweden list. It is not Swedish, and its generator is not documented. A possible input for the
     research set in PR 9, without the names.
-- **Activating Codecov** (the `CODECOV_TOKEN` secret) **and SonarQube Cloud** (importing the
-  project). The GitHub repository exists now; this waits for PR 1, which adds the workflows.
+- **SonarQube Cloud** (importing the project), and whether to add the `CODECOV_TOKEN` secret
+  anyway: Codecov has processed every upload so far without it.
 - **The `DEPS_BOT_TOKEN` secret** for the dependency refresh ([docs/RELEASING.md](docs/RELEASING.md)).
 - **The Vercel project and the domain** (PR 10), and **PostgreSQL hosting** (PR 8).
 - **Allowlist.** `.claude/settings.json` does not pre-approve `npm run render`,
@@ -374,3 +386,22 @@ Known limits, tracked in the backlog:
 
   Session record:
   [docs/sessions/2026-12-07T20-30-36-192Z-claude-10d88e0a.md](docs/sessions/2026-12-07T20-30-36-192Z-claude-10d88e0a.md).
+- 2026-12-07, agent label `claude`, HUR-010: the branch pushed and PR 1 opened at the
+  maintainer's go-ahead; every check passed.
+
+  Session record:
+  [docs/sessions/2026-12-07T20-34-10-847Z-claude-6af0325a.md](docs/sessions/2026-12-07T20-34-10-847Z-claude-6af0325a.md).
+- 2026-12-07, agent label `claude`, HUR-010: the Codecov comment in `ci.yml` corrected, this
+  handoff committed to the PR 1 branch and pushed, and the pull request description corrected, at
+  the maintainer's go-ahead.
+
+  Session record:
+  [docs/sessions/2026-12-07T20-37-32-179Z-claude-1a38230f.md](docs/sessions/2026-12-07T20-37-32-179Z-claude-1a38230f.md).
+
+  PR 1 had been merged before that push, so the commit is not in `main`.
+- 2026-12-07, agent label `claude`, HUR-010: the follow-up branch `pr-1-follow-up` and its pull
+  request, at the maintainer's go-ahead: the Codecov wording corrected across the repository and
+  this handoff brought up to date after the merge.
+
+  Session record:
+  [docs/sessions/2026-12-07T20-43-24-872Z-claude-7fd7133a.md](docs/sessions/2026-12-07T20-43-24-872Z-claude-7fd7133a.md).
