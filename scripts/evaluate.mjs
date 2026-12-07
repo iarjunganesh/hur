@@ -1,0 +1,3 @@
+import {readFileSync} from 'node:fs';import {lexicalSearch} from '../public/lib/domain.mjs';
+const seed=JSON.parse(readFileSync(new URL('../public/data/seed.json',import.meta.url)));const cases=JSON.parse(readFileSync(new URL('../huggingface/dataset/evaluation.json',import.meta.url)));
+const results=cases.map(c=>{const hits=lexicalSearch(c.query,seed.policies);return {id:c.id,expected:c.expected,actual:hits[0]?.id??null,pass:(hits[0]?.id??null)===c.expected};});console.table(results);console.log(`Keyword baseline top-1: ${results.filter(r=>r.pass).length}/${results.length}. Small synthetic smoke set; not a model benchmark.`);if(results.some(r=>!r.pass))process.exitCode=1;

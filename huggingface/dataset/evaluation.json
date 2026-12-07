@@ -1,0 +1,1 @@
+[{"id":"Q01","query":"annual leave","expected":"P01-EN"},{"id":"Q02","query":"semester","expected":"P01-SV"},{"id":"Q03","query":"offboarding","expected":"P03-EN"},{"id":"Q04","query":"introduktion","expected":"P02-SV"},{"id":"Q05","query":"zebra xylophone","expected":null}]

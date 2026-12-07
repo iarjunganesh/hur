@@ -1,0 +1,14 @@
+/* HuR canonical visual tokens — no external fonts required. */
+:root {
+  --hur-navy: #10292e;
+  --hur-ink: #172b32;
+  --hur-teal: #087e76;
+  --hur-mint: #69d9c8;
+  --hur-muted: #52666e;
+  --hur-line: #dce7e6;
+  --hur-surface: #ffffff;
+  --hur-bg: #f4f8f7;
+  --hur-focus: #ba7d12;
+  --hur-radius: 14px;
+  --hur-font: "Segoe UI", system-ui, sans-serif;
+}
