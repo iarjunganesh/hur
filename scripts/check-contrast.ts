@@ -33,18 +33,27 @@ export function contrastRatio(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-/** Custom properties with a six-digit hex value, from any number of stylesheets. */
+/**
+ * Custom properties with a six-digit hex value, from any number of stylesheets. The lookbehind
+ * starts a match only where a name starts, so a long run of name characters is read once.
+ */
 export function colourVariables(...sheets: string[]): Record<string, string> {
   const vars: Record<string, string> = {};
   for (const css of sheets) {
-    for (const [, name, value] of css.matchAll(/(--[\w-]+)\s*:\s*(#[0-9a-fA-F]{6})\b/g)) if (name && value) vars[name] = value.toLowerCase();
+    for (const [, name, value] of css.matchAll(/(?<![\w-])(--[\w-]+)\s*:\s*(#[0-9a-fA-F]{6})\b/g)) if (name && value) vars[name] = value.toLowerCase();
   }
   return vars;
 }
 
+/** One declared pair per line, matched whole, so blank lines are not re-read from each other. */
+const PAIR_LINE = /^\s*(text|ui):\s*(--[\w-]+)\s+on\s+(--[\w-]+)\s*$/;
+
 export function declaredPairs(css: string): Pair[] {
   const block = /CONTRAST:[\s\S]*?\*\//.exec(css)?.[0] ?? '';
-  return [...block.matchAll(/^\s*(text|ui):\s*(--[\w-]+)\s+on\s+(--[\w-]+)\s*$/gm)].map(([, kind, fg, bg]) => ({kind: kind as PairKind, fg: fg ?? '', bg: bg ?? ''}));
+  return block.split('\n').flatMap(line => {
+    const [, kind, fg, bg] = PAIR_LINE.exec(line) ?? [];
+    return kind ? [{kind: kind as PairKind, fg: fg ?? '', bg: bg ?? ''}] : [];
+  });
 }
 
 export function checkPairs(pairs: readonly Pair[], vars: Record<string, string>): string[] {

@@ -35,7 +35,9 @@ export const ALLOWED_HOSTS = new Set(['cdn.jsdelivr.net', 'github.com', 'hugging
 const NAMESPACE_URLS = new Set(['http://www.w3.org/2000/svg', 'http://www.sitemaps.org/schemas/sitemap/0.9']);
 
 export const FORBIDDEN: Record<string, RegExp> = {
-  'an e-mail address': /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b/,
+  // The lookbehind starts a match only where a run of address characters starts, so a long run
+  // without an @ is read once, not once from every position in it.
+  'an e-mail address': /(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b/,
   'a Swedish personal identity number': /\b(?:19|20)?\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])[-+]?\d{4}\b/,
   'a phone number': /(?:\+46|\b0046)[\s-]?\d|\b07[02369][\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}\b/,
   'a private key': /-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----/,

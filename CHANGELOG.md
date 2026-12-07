@@ -28,9 +28,10 @@ Checked on 2026-12-06 with `npm run check`, `npm run eval` and `npm run lint:md`
 - **Codecov and SonarQube Cloud.** The test run writes `lcov.info`, CI uploads it, and
   `codecov.yml` reports the same 100% bar. Codecov already reports: with no `CODECOV_TOKEN` secret
   it processed the uploads for PR 1 and for `main`, gave PR 1 a `codecov/patch` status of 100% of
-  the diff covered, and the README badge shows 100%. SonarQube Cloud is configured
-  (`.sonarcloud.properties` scopes the automatic analysis) but not active until the maintainer
-  imports the project.
+  the diff covered, and the README badge shows 100%. `.sonarcloud.properties` scopes SonarQube
+  Cloud's automatic analysis. The maintainer imported the project on 2026-12-07; it analysed
+  `main` at the licence commit and PR 1, and nothing pushed since, so its overview still shows the
+  baseline's code.
 - **Theme-aware SVG diagrams and a README banner** in place of the Mermaid diagrams. Each master
   holds a light and a dark palette; `npm run render` writes the variants, and `npm run check:assets`
   fails if a variant is stale or a declared colour pair misses WCAG AA in either theme.
@@ -179,6 +180,21 @@ Checked on 2026-12-06 with `npm run check`, `npm run eval` and `npm run lint:md`
   bypass enforces it, and also blocks force pushes to `main` and deleting it. Private
   vulnerability reporting, which SECURITY.md relies on, and Dependabot alerts and security updates
   are on. All set on 2026-12-07 and read back through GitHub's API.
+- **SonarQube Cloud's findings on PR 1, fixed where the code was at fault** (HUR-016): seven of
+  the 14.
+  - **No install scripts in CI.** `npm ci`, and the refresh job's `npm install` and `npm update`,
+    run with `--ignore-scripts`. No dependency has an install script (`package-lock.json`), and
+    `npm run check` passes after such an install.
+  - **Three checks no longer slow down on crafted input.** The e-mail shape in `check-site`, and
+    the custom properties and contrast pairs in `check-contrast`, re-read a long run of
+    characters from every position in it: 100,000 characters took 48 seconds. Each now reads it
+    once, in 13 milliseconds, and a test fails if that regresses. They find what they found
+    before, except a name such as `a--b`, which is not a custom property.
+  - **The name derivation reads only inside the repository.** `scripts/derive-names.ts` refuses a
+    folder outside it, such as `../x` or an absolute path elsewhere, with a test.
+  - **The other seven are left for the maintainer to review in SonarQube Cloud:** running `git`
+    from the `PATH` in four places in the scripts, the `http://` XML namespace name the site check
+    exempts, and the refresh job's two commands that resolve new versions, which is its purpose.
 
 ## [0.1.1] - 2026-12-05
 

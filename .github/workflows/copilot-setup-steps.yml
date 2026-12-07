@@ -23,8 +23,9 @@ jobs:
         with:
           node-version: '26'
           cache: npm
-      # Development dependencies only (TypeScript and Node.js types), pinned by package-lock.json.
+      # Development dependencies only (TypeScript and Node.js types), pinned by package-lock.json,
+      # with no install scripts run.
       - name: Install development dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
       - name: Confirm the checks can run
         run: npm test
