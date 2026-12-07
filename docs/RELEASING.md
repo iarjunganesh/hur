@@ -53,6 +53,12 @@ already current, and the gate outcomes. If a gate fails, the pull request still 
 maintainer reviews the pull request, checks a Transformers.js move in a browser, and merges it or
 closes it.
 
+**A move to a new Node.js line renames a required check.** CI's test job is named after its
+Node.js line, `Checks and tests (Node.js 26)`, and the ruleset on `main` requires that exact name.
+After the refresh moves the CI matrix, the job reports under the new name and the old one never
+arrives, so the pull request cannot merge until the maintainer changes the required check in
+**Settings → Rules → Rulesets → Protect main**.
+
 To retry a refresh, run the Release workflow manually with the tag. It skips the checks and the
 release and runs only the refresh. To see what a refresh would change without changing anything,
 run `npm run refresh:deps` locally. It writes only `docs/DEPENDENCY-REFRESH.md`.

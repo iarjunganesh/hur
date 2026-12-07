@@ -14,8 +14,8 @@ ship npm packages to the browser.
 
 | Step | What | Backlog | Status |
 | --- | --- | --- | --- |
-| 0 | The repository: Git, a baseline commit, the GitHub repository and its settings | HUR-005 | Waiting for approval |
-| PR 1 | Repository standard, TypeScript and the scan fixes | HUR-010 | Ready in the working tree, not committed |
+| 0 | The repository: Git, a baseline commit, the GitHub repository and its settings | HUR-005 | Done 2026-12-07, except the social preview |
+| PR 1 | Repository standard, TypeScript and the scan fixes | HUR-010 | Merged 2026-12-07 as `c6f34e7` |
 | PR 2 | Analyst walk-through: one offboarding UAT case and the requirement changes it causes | HUR-001 | Needs the analyst |
 | PR 3 | Browser tests: Playwright and axe | HUR-003 | Planned |
 | PR 4 | Next.js and React shell, as a static export | HUR-006 | Planned |
@@ -25,12 +25,13 @@ ship npm packages to the browser.
 | PR 8 | PostgreSQL and pgvector, local first | HUR-006 | Planned; hosting needs approval |
 | PR 9 | Python research and evaluation | HUR-008 | Planned |
 | PR 10 | Deployment and the custom domain | HUR-005 | Planned; needs approval |
-| Step 0, PR 1 | Licence: AGPL-3.0-or-later for code, CC BY 4.0 for docs and data ([ADR-005](decisions/005-licensing.md)) | HUR-005 | Decided 2026-12-06; in the working tree |
+| Step 0, PR 1 | Licence: AGPL-3.0-or-later for code, CC BY 4.0 for docs and data ([ADR-005](decisions/005-licensing.md)) | HUR-005 | Decided 2026-12-06; on `main` since 2026-12-07 |
 | First release | `CITATION.cff` and Zenodo archiving | HUR-005 | Planned |
 
 ## Step 0: the repository
 
-Needs the maintainer's explicit go-ahead for each part. Parts 1 to 3 are done.
+Needs the maintainer's explicit go-ahead for each part. All four are done, except the social
+preview in part 4.
 
 1. `git init` with `main` as the default branch. Done 2026-12-07.
 2. **Baseline commit:** the scaffold exactly as it was generated on 2026-12-05 (a copy is kept in
@@ -44,7 +45,12 @@ Needs the maintainer's explicit go-ahead for each part. Parts 1 to 3 are done.
 4. Repository settings, once CI exists on `main`: require a pull request and the CI, Documentation,
    Secret scan and No AI attribution checks before merging; turn on private vulnerability
    reporting (SECURITY.md relies on it) and Dependabot security updates; upload
-   `public/assets/brand/social-card.png` as the social preview.
+   `public/assets/brand/social-card.png` as the social preview. Done 2026-12-07, except the
+   social preview: the ruleset "Protect main", with no bypass, requires a pull request and those
+   four checks (the first is `Checks and tests (Node.js 26)`), and also blocks force pushes and
+   deleting `main`. Private vulnerability reporting, Dependabot alerts and Dependabot security
+   updates are on. GitHub has no API for the social preview, so the maintainer uploads it in the
+   repository's settings.
 
 ## PR 1: repository standard, TypeScript and the scan fixes
 

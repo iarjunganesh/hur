@@ -37,6 +37,9 @@ npm run eval
 npm run lint:md
 ```
 
+`main` takes changes only through pull requests, and one merges only when CI's Checks and tests,
+Documentation, Secret scan and No AI attribution checks pass.
+
 - **Tests come with the code.** The domain rules in `src/web/lib/domain.ts` keep 100% line,
   branch and function coverage, and CI enforces it.
 - **Add a `CHANGELOG.md` entry** under `[Unreleased]` that says what became true and how you
