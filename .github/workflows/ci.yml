@@ -36,9 +36,10 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: npm
-      # TypeScript and the Node.js type definitions, exactly as package-lock.json pins them.
+      # TypeScript and the Node.js type definitions, exactly as package-lock.json pins them. No
+      # package runs an install script: none needs one, and a compromised release could hide one.
       - name: Install development dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
       # Required files, JSON validity, types, the browser build, docs agree with the repository,
       # deployable files carry no personal-data or secret shapes, declared colour pairs pass WCAG AA,
       # and the tests cover every line and branch of the domain rules.

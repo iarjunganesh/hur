@@ -103,11 +103,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/refresh-deps.ts --write "$RELEASE_TAG"
-      # Relock the moved pins, then move the transitive dependencies too.
+      # Relock the moved pins, then move the transitive dependencies too. Resolving new versions is
+      # this job's purpose, and the maintainer reviews the lockfile it proposes; no install script
+      # runs meanwhile.
       - name: Install and update the lock
         run: |
-          npm install --no-audit --no-fund
-          npm update --no-audit --no-fund
+          npm install --ignore-scripts --no-audit --no-fund
+          npm update --ignore-scripts --no-audit --no-fund
       - name: Run every gate
         id: gates
         continue-on-error: true
