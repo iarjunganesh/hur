@@ -78,7 +78,9 @@ GitHub's API:
   date with `main` first;
 - private vulnerability reporting, which SECURITY.md relies on;
 - Dependabot alerts and Dependabot security updates. Version updates stay off
-  (`.github/dependabot.yml`).
+  (`.github/dependabot.yml`);
+- later the same day, **Automatically delete head branches**: GitHub deletes a pull request's
+  branch when it merges (`delete_branch_on_merge` read back as `true`).
 
 The required test check carries CI's Node.js line in its name. When the dependency refresh moves
 the CI matrix to a new line, the maintainer changes the required check in the ruleset, or the
@@ -316,8 +318,6 @@ These need the maintainer:
     as `a44191f`, PR 4 as `ff844cb`, the settings (the ruleset on `main`, private vulnerability
     reporting, Dependabot security updates and the social preview), and the merged branches
     deleted.
-  - Optional: turn on **Automatically delete head branches** (Settings → General), so merged
-    branches go without asking. It is off.
   - When CI moves to a new Node.js line, the ruleset's required `Checks and tests (Node.js 26)`
     must be renamed to match ([docs/RELEASING.md](docs/RELEASING.md)).
 - **Two sets of pull request numbers.** [docs/PR-PLAN.md](docs/PR-PLAN.md) and the backlog number
