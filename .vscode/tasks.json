@@ -1,1 +1,19 @@
-{"version":"2.0.0","tasks":[{"label":"HuR: dev","type":"shell","command":"npm run dev","problemMatcher":[],"isBackground":true},{"label":"HuR: check","type":"shell","command":"npm run check","problemMatcher":[]} ]}
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "HuR: dev",
+      "type": "shell",
+      "command": "npm run dev",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "hur-dev",
+        "pattern": { "regexp": "^__hur_no_problem_lines__$" },
+        "background": { "activelyMatching": true, "beginsPattern": "HuR running at", "endsPattern": "HuR running at" }
+      }
+    },
+    { "label": "HuR: check", "type": "shell", "command": "npm run check", "group": { "kind": "test", "isDefault": true }, "problemMatcher": [] },
+    { "label": "HuR: eval", "type": "shell", "command": "npm run eval", "problemMatcher": [] },
+    { "label": "HuR: lint Markdown", "type": "shell", "command": "npm run lint:md", "problemMatcher": [] }
+  ]
+}

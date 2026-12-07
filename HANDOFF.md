@@ -1,34 +1,376 @@
-# HuR — active cross-agent handoff
+# HuR — handoff
 
-Last update: 2026-12-05 | baseline scaffold + brand kit | status: ready for local iteration
+The shared state for every person and coding agent. It is tracked and public: write only
+public-safe state, with no account or billing details, private correspondence or chat transcripts.
+[AGENTS.md](AGENTS.md) holds the rules.
 
-## Current objective
-HUR-001: run the first demo locally, review it with the analyst, and record a genuine offboarding UAT case. Keep the portfolio scope small and free. This is a developer scaffold, not a released product.
+Last update: 2026-12-07. PR 1's eight commits made locally on the branch
+`pr-1-repository-standard`, not pushed. Before that, Step 0, parts 1 to 3: the Git repository, the
+baseline and licence commits, and the public repository <https://github.com/iarjunganesh/hur>
+with `main` pushed. HUR-010: the checks no longer stop on a tracked file deleted but not yet
+staged.
+Earlier the same day: new banner lines and descriptions, and HUR-015's site names redrawn to widely
+shared ones.
 
-## Implemented
-- Synthetic workforce overview, onboarding and offboarding task transitions, evidence-gated status, local event history, browser persistence/reset.
-- English/Swedish fictional policy library, deterministic lexical retrieval and opt-in Hugging Face browser embedding adapter.
-- BA and engineering portfolio views; starter BA documents, evaluation data, Node tests, CI and Vercel static configuration.
-- Shared agent instructions and session CLI. No real data, credentials, external account actions, or commercial operations.
+## Session prompt
 
-- Brand kit: editable vector wordmarks, monochrome and dark/light lockups, PNG/ICO icons, social preview, tokens and guidelines. Header and metadata integrated.
+Paste this into any coding agent (Claude Code, Codex, GitHub Copilot) to start a session. Fill in
+the last line, or leave it empty to take the next step below.
 
-## Verification
-See `docs/sessions/2026-12-05-brand-kit.md` and `docs/sessions/2026-12-05-scaffold.md` for checks actually run. Model inference and interactive browser E2E are not verified unless later documented. No external deployment or HF upload has occurred.
+```text
+You are working on HuR, in this repository.
+1. Open HANDOFF.md and run its start-of-session check, which has you read the rules in AGENTS.md
+   and start your session. Use claude, codex or copilot as your agent label.
+2. Tell me the result of npm run check, the task you are taking, its scope and its acceptance
+   criteria. Then work on that task only.
+3. Ask me before anything that writes to GitHub, publishes, costs money or needs an account.
+4. Before you stop, follow "End every session" in AGENTS.md.
+Today's task:
+```
 
-## Decisions and constraints
-- ADR-001: dependency-free ESM first slice because package installation was unavailable; Next.js/TS, Postgres and authenticated server workflows are future migration options, not present features.
-- ADR-002: evidence reference is simulated; do not represent it as independent proof.
-- No paid infrastructure. No PII. No automated hiring decisions. No claim of legal compliance.
-- BA contribution not yet performed; templates are labelled and should not be claimed on a CV until completed.
+## Start-of-session check
 
-## Next concrete action
-Run `npm run dev`, open http://localhost:3000, then walk through W02 with the analyst. Record UAT results in docs/ba/UAT.md and revise the requirements based on her feedback. After that, verify actual HF model load in browser on a synthetic query. See HUR-002 and HUR-003.
+1. Read [AGENTS.md](AGENTS.md), then this file, then [docs/BACKLOG.md](docs/BACKLOG.md).
+2. Run `git status` and `git log --oneline -5`. **Until PR 1 is merged, `main` holds only the
+   baseline and licence commits** (Step 0 in [docs/PR-PLAN.md](docs/PR-PLAN.md)); the work since
+   is on the branch `pr-1-repository-standard`. Compare the tree with this file, and never assume
+   later changes were committed.
+3. Run `npm run session:status`. If another session holds the lock, stop and ask the maintainer.
+   Otherwise run `npm run session:start -- --agent <label> --task <ID>`.
+4. Run `npm ci` if `node_modules/` is missing or `package-lock.json` changed, then
+   `npm run check`.
+5. Take the next step below, and only that.
 
-## Blockers / open questions
-- Need human confirmation of repository creation, public attribution, license and trademark choice.
-- Browser model download needs internet; benchmark currently only lexical baseline. Model license/revision and CDN integrity need review before production.
-- No auth, database, server-side audit, live connectors or recruiter decision workflow.
+## Current state — 2026-12-07
 
-## Resume prompt (any coding agent)
-Read AGENTS.md, HANDOFF.md and docs/BACKLOG.md. Inspect git status and diffs. Continue the next task only. Run checks, update HANDOFF.md and save a session entry before stopping.
+**PR 1's commits, made locally on 2026-12-07.** The branch `pr-1-repository-standard`, off `main`,
+holds the eight commits [docs/PR-PLAN.md](docs/PR-PLAN.md) lists. Nothing on it is pushed.
+
+  1. `ec19131` Repository standard: agent rules, templates, workflows and settings
+  2. `efcccaf` Move the JavaScript sources to TypeScript paths, unchanged
+  3. `2847669` TypeScript on Node.js 26: types, tsconfig, build and package
+  4. `56fdc04` Fix what the scan found: headers, CSP, accessibility and site files
+  5. `1526d88` Checks: documentation, site safety, contrast and attribution
+  6. `1cc7de0` Theme-aware SVG diagrams, and clickable diagrams on the site
+  7. `779d368` Synthetic workforce and realistic names from Statistics Sweden
+  8. Documentation: README, claims, decisions, plan, changelog and handoff (this file, with the
+     session records)
+
+The split is by file. A file that several commits change arrives whole, in its final form, in one
+of them, and that commit's message says what else the file carries: for example `app.ts` arrives
+with the TypeScript commit and already holds the clickable diagrams. Commit 2 moves the eight
+JavaScript files to their TypeScript paths with their baseline content, so Git shows them as
+renames. The tree of the last commit was checked as a whole; the intermediate commits were not
+built or tested one by one.
+
+**Step 0, parts 1 to 3, done on 2026-12-07.** The public repository
+<https://github.com/iarjunganesh/hur> exists, and `main` there and locally holds two commits:
+
+- `c85d3e3`, the baseline: the scaffold exactly as generated on 2026-12-05, staged byte for byte
+  from `.local/scaffold-original-2026-12-05/` (67 files);
+- `63088fd`, the licence commit: `LICENSE` (the GNU AGPL version 3, unmodified) and
+  `LICENSE-DOCS` (CC BY 4.0, unmodified), and nothing else.
+
+Before the push the maintainer chose GitHub's private no-reply address for this repository's
+commits, so that no personal e-mail address is published. The two commits were re-made with it
+before they left the machine, with the same files, messages and dates; their first IDs, `60a68b3`
+and `ebdca83`, survive only in this session's records. The repository's own `user.email` is the
+no-reply address, so later commits here use it too. GitHub detects the licence as AGPL-3.0. The
+push ran the baseline's own CI workflow, which passed. The repository's settings are untouched:
+no description, and the defaults for issues, the wiki and projects.
+
+HUR-010 is done and committed on the PR 1 branch, not yet pushed or merged.
+It holds everything in `CHANGELOG.md` under `[Unreleased]`:
+
+- the repository standard, the claim matrix and CI that fails closed;
+- the TypeScript conversion on Node.js 26 LTS, with every tool on its latest stable release;
+- the fixes from the full scan;
+- Codecov and SonarQube Cloud, configured but not activated;
+- theme-aware SVG diagrams and a README banner in place of Mermaid;
+- the dependency refresh after each release;
+- the rewritten README, the pull request plan and this handoff.
+
+The scaffold exactly as generated on 2026-12-05 is still kept in the ignored
+`.local/scaffold-original-2026-12-05/`, from which the baseline commit was made.
+
+**Brand change, 2026-12-06:** added `public/assets/brand/banner.svg`, a master with light and dark
+variants whose ∪ stroke draws itself once on load, recorded in
+[docs/brand/GUIDELINES.md](docs/brand/GUIDELINES.md). The existing logos,
+icons and tokens are unchanged. The offboarding diagram's amber is #8F5B00 in the light theme, so
+that it passes AA.
+
+**Brand change, 2026-12-07:** the maintainer chose new banner lines under the tagline: "HR
+workflows that close on evidence, not reports." and "Workforce analytics on synthetic data." They
+replace "Workforce intelligence and evidence-gated HR automation on synthetic data. Reported is
+not verified.", whose last sentence had no subject on the banner and read like a disclaimer about
+HuR's own data. "Reported is not verified" stays the rule's name in the README, AGENTS.md and the
+evidence-gate diagram. Recorded in [docs/brand/GUIDELINES.md](docs/brand/GUIDELINES.md); the
+wordmark, tagline, palette and motion are unchanged. At the maintainer's request the site's meta
+description and the web app manifest's description now use the same lines, and so does the
+social-sharing description, which also leads with the tagline; the maintainer confirmed keeping
+that one too. The page title and manifest name,
+"HuR | Workforce Intelligence Lab", are unchanged.
+
+**Animated diagrams, 2026-12-06.** The diagrams now move, following the motion vocabulary in the
+brand guidelines. The evidence gate's reopen route is now a solid return path that both reported
+and verified feed: the maintainer found the old dashed swoop confusing.
+
+**Licences, 2026-12-06 (HUR-005).** The maintainer chose AGPL-3.0-or-later for the code, CC BY 4.0
+for the documentation, diagrams and synthetic data, and a public repository
+([ADR-005](docs/decisions/005-licensing.md)). `LICENSE` and `LICENSE-DOCS` hold the unmodified
+texts. `package.json` declares the code licence, the README and CONTRIBUTING state both, the
+site's footer links the source code, and `check` requires both files. The brand is not licensed.
+The maintainer weighed MIT for the code and kept AGPL-3.0-or-later on 2026-12-06.
+
+**Synthetic workforce, 2026-12-06 (HUR-013).** `npm run generate:workforce` writes 100 people to
+`huggingface/dataset/workforce.csv` from a fixed seed: six teams, each under a head with no
+manager, five joining and five leaving, and no protected characteristics or pay. `check:data`
+fails on drift or a broken rule. It is not uploaded, and the site still counts its eight demo
+people from `public/data/seed.json`.
+
+**Realistic names, 2026-12-06 (HUR-015, [ADR-006](docs/decisions/006-realistic-names.md)).** The
+maintainer asked for realistic names in place of "Demo Person", including names from outside
+Sweden, on the site as well as in the dataset. Every name is now a first name and a surname drawn
+independently, weighted by carriers, from `huggingface/dataset/names-sweden-2020.json`: names
+that at least 200 people in Sweden carried on 31 December 2020, from Statistics Sweden via
+Dahlgren (2021), CC BY 4.0. SCB's own terms, shipped in the archive, allow redistribution with
+"Statistics Sweden" as the source.
+`scripts/derive-names.ts` rebuilds the list from the dataset's CSVs and never reads country of
+birth. The archive is about 230 MB and not kept; its DOI and SHA-256 are in ADR-006. Only the
+workforce's name column changed. Thirty-seven names of well-known Swedes are excluded. That list
+is best effort, and **the maintainer should read the 108 names once** for anyone recognisable.
+
+**Names follow-up, 2026-12-07.** The site's eight people are now the first eight draws from a
+fixed seed that an estimated 20 or more people in Sweden share (first-name carriers × surname
+carriers ÷ all surname carriers, an estimate that assumes random pairing). That dropped Håkan
+Nordlund (about 10) and Hans Tjernström (about 4), so the eight are Thomas Sjöberg, Elisabeth
+Johansson, Oskar Andersson, Agneta Jonsson, Simon Nilsson (leaving, W02), Gun Andersson (joining,
+W01), Lena Nilsson and Michelle Persson, each shared by an estimated 41 to 892 people.
+`check-site` fails on a site name below 20. The dataset is not held to the rule: 75 of its 100
+names fall below 20 and 20 below one, which ADR-006 and the dataset README record as an accepted
+risk. The name list now records the licence's URL, a note of how it was adapted from SCB's
+dataset and the source's total carriers; `check:data` fails without them, and the dataset README
+and the README's licence table link the licence and say the list is adapted. The eight are still
+mostly Nordic names, while the workforce's 100 include many from elsewhere. Picking a seed for a
+more mixed eight would mean choosing names by origin, so it was not done.
+
+**Clickable diagrams, 2026-12-06 (HUR-014).** The lifecycle, business-analysis and engineering
+views show the evidence gate, the offboarding process and the system diagram. A click on a part, or
+its button, explains it. `npm run render` copies the light variants into `public/assets/diagrams/`.
+If a master's layout moves, its regions in `src/web/lib/diagrams.ts` must move too; the tests catch
+a region outside the image, not one that drifted inside it. Checking at phone width found that
+every page overflowed sideways (633 pixels in a 390-pixel viewport) because of the navigation. That
+was already true before this change, and one CSS line fixes it.
+
+**Node.js 26.** Every check now runs on Node.js 26.14.0 as well, from a portable copy outside the
+repository. The machine's default `node` is still the v27 pre-release.
+
+### Evidence
+
+| Check | Result |
+| --- | --- |
+| `npm run check` | Passed on 2026-12-07, after the baseline commit, on Node.js 26.14.0 (npm 11.21.3) and again on the local v27.0.0-alpha pre-release: 58 of 58 tests; domain rules at 100% line, branch and function coverage; 13 JSON files (the ignored `.claude/settings.local.json` no longer counts now that Git lists the files), docs (55 files), site (30 files) and 23 contrast pairs pass; 5 SVG masters and 3 site copies current, with AA colour pairs in both themes; the name list valid, the 100-person workforce current and every rule holding |
+| `npm run eval` | Passed on both on 2026-12-07: 5 of 5 keyword smoke cases |
+| `npm run lint:md` | Passed on both on 2026-12-07: 0 issues in 55 files (markdownlint-cli2 0.24.2) |
+| `npm run refresh:deps` | Ran on 2026-12-06: every pin already at its latest stable release |
+| Browser, Microsoft Edge 158, local `npm run dev`, 2026-12-06 | Passed by hand: overview; the lifecycle evidence gate (report, then verify with a reference, then complete); reset; corrupted saved state discarded; keyword search in English and Swedish; skip link; `aria-current`; the 404 page; no CSP violation in the console |
+| Animated diagrams, Edge 158, through an `<img>` | Frames captured at points in each loop: the task held at the gate, the reopen path, the offboarding "no" loop, the system pulses, the banner mid-draw. With the SVG opened as a page, emulated reduced motion hides the motion layer |
+| Clickable diagrams, Edge 158, local `npm run dev`, scripted with Playwright, 2026-12-06 | Passed: on each of the three views a pointer click on an image region and Enter on a button both show the part's text and mark it pressed; the regions are not focusable; no console message. At 390×844 the buttons wrap (37 pixels tall) and none of the five views is wider than the viewport |
+| Realistic names, Edge 158, local `npm run dev`, scripted with Playwright, 2026-12-06, and again on 2026-12-07 after the redraw | Passed: the overview roster shows the eight drawn names in order and the "every person is invented" note; the lifecycle headings name Gun Andersson and Simon Nilsson; offboarding completes after verifying with two references; the footer credits Statistics Sweden and links the dataset README's Names section; the system diagram's seed text is updated; no console message. Overview and lifecycle screenshots retaken |
+| Name source, 2026-12-06 | The SCB archive and its README matched the SHA-256 values in the catalogue; SCB's terms in the archive (§6–7) grant CC BY 4.0 with "Statistics Sweden" as the source |
+| Banner, Edge 158, 2026-12-07 | Both rendered variants opened as pages in light and dark at 1280×320 after the draw: the new lines are 480 and 367 pixels wide from x 510, inside the banner; no console message. `check:assets` passes the colour pairs in both themes |
+| Descriptions, Edge 158, local `npm run dev`, 2026-12-07 | Passed: the served page's meta and social-sharing descriptions and the manifest's description (200, `application/manifest+json`) carry the new lines; no console message |
+| Step 0, parts 1 and 2, 2026-12-07 | `git init -b main` (Git 2.56.1); the scaffold copy staged with `core.autocrlf` off: 67 files, 58 text files with LF endings and 9 binary, and `git status` of the copy against the index showed every file added unchanged. Commit `60a68b3` by the maintainer's Git identity; its message credits no assistant. No `.env`, `.local/`, `.tmp/`, session lock or `node_modules/` tracked. The copy scanned with `check-site`'s personal-data and secret patterns first: 0 hits. With Git present, `check-docs` runs its never-committed check, and it passes |
+| Deleted-file fix, 2026-12-07 | Reproduced first: with the tracked `docs/ROADMAP.md` moved aside, `check-docs` stopped with "no such file". After the fix it reported the broken link to it instead; a `.env` file staged and then deleted was still reported by the never-committed check; the index was put back to the baseline afterwards. The new unit test failed before the fix and passes after |
+| Licence commit, 2026-12-07 | Only `LICENSE` and `LICENSE-DOCS` staged (`git diff --cached` listed the two, nothing else); both LF text, 661 and 396 lines, SHA-256 `0d96a4ff…abcb0` and `9ba9550a…29411`, and `git status` shows them clean against the commit. Commit `ebdca83` (now `63088fd`, see below) by the maintainer's Git identity; its message credits no assistant. Nothing left staged |
+| Push, 2026-12-07 | Repository created public and empty with `gh repo create`; the two commits re-made with the no-reply address by `git commit-tree`, keeping each tree, message, name and date (trees and messages compared equal); nothing reachable from `main` contains the personal address, and the committed files hold no e-mail-shaped text. `git push -u origin main` with the GitHub CLI as the credential helper for that command only. GitHub's API shows both commits with the no-reply address as author and committer, linked to the account; `main` is the default branch; the licence is detected as AGPL-3.0. The baseline's CI workflow (run 47910812834) passed `npm run check` and `npm run eval` on Node 22, with a notice that `actions/checkout@v4` and `actions/setup-node@v4` target the deprecated Node.js 20 |
+| PR 1 commits, 2026-12-07 | A script assigned each of the 136 changed paths, and the session records, to exactly one commit and refused gaps or duplicates; before each commit it compared the staged paths with that commit's list. Commit 2 shows 8 renames with no content change. The final tree, built as a temporary commit and checked out in a clean worktree with `npm ci` on Node.js 26.14.0: `npm run check` passed (58 of 58 tests, domain rules at 100%, docs and site checks, 5 SVG masters, the workforce) and `npm run eval` 5 of 5. That tree differs from the committed one only in this handoff, the plan, the backlog and this session's record. `check-attribution` on the branch: no AI attribution |
+| Semantic search, same browser | Seen working once: "Hur många semesterdagar har jag?" returned P01-SV, P02-SV and P01-EN. The first model load took 4.9 s. Transformers.js 4.3.2 under the site's CSP |
+
+NOT RUN:
+
+- automated browser and accessibility tests (PR 3);
+- other browsers, and mobile widths on a real device (390 pixels was emulated in Edge);
+- a screen reader on the clickable diagrams;
+- PR 1's CI, release and dependency refresh workflows on GitHub, because they are not pushed yet
+  (only the baseline's own CI workflow has run, on `main`);
+- Codecov and SonarQube Cloud, which are not activated;
+- the headers on a host, because nothing is deployed;
+- the analyst walkthrough (HUR-001);
+- the checks on each intermediate commit of PR 1: only the final tree was checked;
+- reduced motion inside an `<img>`: neither Playwright's emulation nor Edge's launch switch passed
+  the preference into the image, so the behaviour with a real system setting is unknown.
+
+## Next step
+
+**The maintainer** decides on pushing the branch `pr-1-repository-standard` and opening PR 1
+([docs/PR-PLAN.md](docs/PR-PLAN.md)); each needs a go-ahead. PR 1 is done when its CI passes and
+the handoff records the browser check. Step 0's last part, the repository settings, follows once
+PR 1's CI is on `main`. Once PR 1 is merged, the next
+task is HUR-001: the analyst walks through W02 in `npm run dev` and records the UAT result in
+[docs/ba/UAT.md](docs/ba/UAT.md).
+
+## Decisions already made
+
+- [ADR-002](docs/decisions/002-evidence.md): the evidence reference is simulated and never
+  presented as independent proof.
+- [ADR-003](docs/decisions/003-repository-standard.md): the maintainer's repository standard.
+  - Codecov and SonarQube Cloud.
+  - Theme-aware SVG diagrams, never Mermaid.
+  - Every tool on its latest stable release.
+  - A dependency refresh after each release, which opens a pull request for review and never
+    merges on its own.
+  - `CITATION.cff` and Zenodo come with the first release.
+- [ADR-004](docs/decisions/004-typescript-and-target-stack.md): TypeScript now, on Node.js 26 LTS.
+  - The target stack is Next.js and React, Zod and XState, Transformers.js with Hugging Face,
+    PostgreSQL with pgvector, and Python with PyTorch.
+  - [docs/PR-PLAN.md](docs/PR-PLAN.md) gives the order.
+- [ADR-005](docs/decisions/005-licensing.md): AGPL-3.0-or-later for the code, CC BY 4.0 for the
+  documentation, diagrams and synthetic data, the brand not licensed, and a public repository.
+- [ADR-006](docs/decisions/006-realistic-names.md): realistic, fictional names drawn at random from
+  Statistics Sweden's 2020 name statistics, with no country of birth and nothing else depending
+  on the name. The checks require listed, unique, non-excluded names.
+- [ADR-001](docs/decisions/001-runtime.md) is superseded: the dependency-free JavaScript was a
+  workaround for an environment that could not install packages.
+- No AI attribution in commits, pull requests or review replies. No paid infrastructure, real
+  personal data or automated decisions about people.
+
+## Open items
+
+These need the maintainer:
+
+- **Step 0.**
+  - Done 2026-12-07: the Git repository, the baseline commit `c85d3e3`, the licence commit
+    `63088fd`, and the public GitHub repository with `main` pushed.
+  - Its settings: required checks once PR 1's CI is on `main`, private vulnerability reporting,
+    Dependabot security updates and the social preview.
+- **Real public data and open-source systems** in place of some synthetic parts: the maintainer is
+  weighing the options. The only public data adopted so far is Statistics Sweden's name list
+  (ADR-006), and the synthetic-data rule stands. Assessed on 2026-12-06:
+  - **synthetic-hris.com**: a commercial generator of synthetic HRIS data with an MCP endpoint. Its
+    terms give no licence to redistribute the output, so it cannot go into this CC BY 4.0
+    repository without written permission, and it needs an account. Not adopted.
+  - **The Kaggle "Employee Records Dataset"** (smayanj): synthetic and CC0, so its licence fits.
+    Its generated names would fail the name checks, which accept only names from the Statistics
+    Sweden list. It is not Swedish, and its generator is not documented. A possible input for the
+    research set in PR 9, without the names.
+- **Activating Codecov** (the `CODECOV_TOKEN` secret) **and SonarQube Cloud** (importing the
+  project). The GitHub repository exists now; this waits for PR 1, which adds the workflows.
+- **The `DEPS_BOT_TOKEN` secret** for the dependency refresh ([docs/RELEASING.md](docs/RELEASING.md)).
+- **The Vercel project and the domain** (PR 10), and **PostgreSQL hosting** (PR 8).
+- **Allowlist.** `.claude/settings.json` does not pre-approve `npm run render`,
+  `npm run check:assets`, `npm run check:data`, `npm run generate:workforce` or
+  `npm run refresh:deps`. An agent may not widen its own permissions, so the maintainer adds them
+  if wanted.
+- **The system Node.js.** This machine's `node` is a v27 pre-release. Installing Node.js 26 LTS
+  system-wide needs an administrator: the official installer from nodejs.org, or
+  `winget install OpenJS.NodeJS.LTS`.
+- **A trademark and name check** for HuR before any public launch.
+- **Read the 108 drawn names** (the site's eight in `public/data/seed.json`, the workforce's 100 in
+  `huggingface/dataset/workforce.csv`) for anyone recognisable. Add any such name to
+  `EXCLUDED_NAMES` in `scripts/lib/names.ts`, run `npm run generate:workforce`, and redraw the
+  site's eight if needed (a test says which).
+
+Known limits, tracked in the backlog:
+
+- Transformers.js comes from a CDN without Subresource Integrity until PR 7 bundles it.
+- Semantic retrieval is not measured (HUR-002).
+
+## Session log
+
+- 2026-12-05, initial scaffold:
+  [docs/sessions/2026-12-05-scaffold.md](docs/sessions/2026-12-05-scaffold.md).
+- 2026-12-05, brand kit (HUR-000B):
+  [docs/sessions/2026-12-05-brand-kit.md](docs/sessions/2026-12-05-brand-kit.md).
+- 2026-12-05 to 2026-12-06, agent label `claude`, HUR-010:
+  - the full scan, the repository standard and the TypeScript conversion;
+  - Node.js 26 and the latest versions;
+  - the scan fixes, Codecov, SonarQube Cloud and the SVG diagrams;
+  - the dependency refresh after each release;
+  - the README, the changelog, the claims and this handoff.
+
+  The checks are under Evidence above. Session record:
+  [docs/sessions/2026-12-05T22-48-54-837Z-claude-cfb2948b.md](docs/sessions/2026-12-05T22-48-54-837Z-claude-cfb2948b.md).
+- 2026-12-06, agent label `claude`, HUR-010, continued:
+  - the diagrams animated, with a motion vocabulary and a reduced-motion rule enforced by
+    `check:assets`;
+  - a well-formedness check for SVG masters;
+  - the evidence gate's reopen route redrawn.
+
+  Session record:
+  [docs/sessions/2026-12-05T23-40-18-945Z-claude-9882eb8a.md](docs/sessions/2026-12-05T23-40-18-945Z-claude-9882eb8a.md).
+- 2026-12-06, agent label `claude`, HUR-005:
+  - the licences (ADR-005), with the footer's source link checked in Edge 158;
+  - synthetic-hris.com and the Kaggle employee records assessed as data sources, neither adopted;
+  - the Node.js claims corrected to the local v27 pre-release.
+
+  Session record:
+  [docs/sessions/2026-12-06T00-04-40-081Z-claude-f2b98c59.md](docs/sessions/2026-12-06T00-04-40-081Z-claude-f2b98c59.md).
+- 2026-12-06, agent label `claude`, HUR-013 and HUR-014:
+  - the 100-person synthetic workforce, its generator, `check:data` and tests;
+  - the clickable diagrams on the site, checked in Edge 158, and the phone-width overflow fixed;
+  - every check run on Node.js 26.14.0;
+  - the session prompt at the top of this file; MIT weighed and AGPL-3.0-or-later kept.
+
+  Session record:
+  [docs/sessions/2026-12-06T00-17-35-554Z-claude-cc5807e2.md](docs/sessions/2026-12-06T00-17-35-554Z-claude-cc5807e2.md).
+- 2026-12-06, agent label `claude`, HUR-015:
+  - ADR-006 and the Statistics Sweden name list, with its derivation, licence check and checksums;
+  - realistic names on the site and in the workforce, with the checks, tests, attribution and
+    retaken screenshots;
+  - the "everyone but the CEO" error in the workforce description corrected to six team heads.
+
+  Session record:
+  [docs/sessions/2026-12-06T22-22-12-361Z-claude-36bfef14.md](docs/sessions/2026-12-06T22-22-12-361Z-claude-36bfef14.md).
+- 2026-12-06 to 2026-12-07, agent label `claude`, HUR-015, continued:
+  - the site's names held to an estimated 20 or more people sharing each, enforced by
+    `check-site`, and the eight redrawn;
+  - the name list's licence URL, adaptation note and source totals, enforced by `check:data`;
+  - ADR-006, the dataset README, the README, the claims, the changelog and the backlog updated;
+    the overview and lifecycle screenshots retaken in Edge 158.
+
+  Session record:
+  [docs/sessions/2026-12-06T22-43-32-224Z-claude-b29a9228.md](docs/sessions/2026-12-06T22-43-32-224Z-claude-b29a9228.md).
+- 2026-12-07, agent label `claude`, HUR-010: the banner's lines under the tagline replaced with the
+  maintainer's choice, the variants rendered and checked in Edge 158, the README's alt text, the
+  brand guidelines and the changelog updated.
+
+  Session record:
+  [docs/sessions/2026-12-07T19-12-54-765Z-claude-3a48faa7.md](docs/sessions/2026-12-07T19-12-54-765Z-claude-3a48faa7.md).
+- 2026-12-07, agent label `claude`, HUR-010: the site's meta description, social-sharing
+  description and manifest description matched to the banner, checked in Edge 158.
+
+  Session record:
+  [docs/sessions/2026-12-07T19-20-07-278Z-claude-3bf529ce.md](docs/sessions/2026-12-07T19-20-07-278Z-claude-3bf529ce.md).
+- 2026-12-07, agent label `claude`, HUR-010: the maintainer's confirmation of the social-sharing
+  description recorded; no code changed.
+
+  Session record:
+  [docs/sessions/2026-12-07T20-06-23-518Z-claude-6fc248e1.md](docs/sessions/2026-12-07T20-06-23-518Z-claude-6fc248e1.md).
+- 2026-12-07, agent label `claude`, HUR-005: Step 0, parts 1 and 2, at the maintainer's go-ahead:
+  `git init` and the baseline commit, then `60a68b3`; this handoff, the plan and the backlog
+  updated.
+
+  Session record:
+  [docs/sessions/2026-12-07T20-10-36-499Z-claude-a7c01bd3.md](docs/sessions/2026-12-07T20-10-36-499Z-claude-a7c01bd3.md).
+- 2026-12-07, agent label `claude`, HUR-010: the checks no longer stop on a tracked file deleted
+  but not yet staged, with a unit test; the never-committed check still sees every tracked file.
+
+  Session record:
+  [docs/sessions/2026-12-07T20-15-32-391Z-claude-fe8d7ed8.md](docs/sessions/2026-12-07T20-15-32-391Z-claude-fe8d7ed8.md).
+- 2026-12-07, agent label `claude`, HUR-005: the licence commit, then `ebdca83`, at the
+  maintainer's go-ahead; this handoff, the plan and the backlog updated.
+
+  Session record:
+  [docs/sessions/2026-12-07T20-18-27-257Z-claude-7bc20d0a.md](docs/sessions/2026-12-07T20-18-27-257Z-claude-7bc20d0a.md).
+- 2026-12-07, agent label `claude`, HUR-005: Step 0, part 3, at the maintainer's go-ahead: the
+  public repository created, the two commits re-made with GitHub's no-reply address (now
+  `c85d3e3` and `63088fd`), and `main` pushed; the baseline's CI passed.
+
+  Session record:
+  [docs/sessions/2026-12-07T20-22-54-433Z-claude-14575b03.md](docs/sessions/2026-12-07T20-22-54-433Z-claude-14575b03.md).
+- 2026-12-07, agent label `claude`, HUR-010: PR 1's eight commits made locally on the branch
+  `pr-1-repository-standard`, split by file; the final tree checked in a clean worktree.
+
+  Session record:
+  [docs/sessions/2026-12-07T20-30-36-192Z-claude-10d88e0a.md](docs/sessions/2026-12-07T20-30-36-192Z-claude-10d88e0a.md).

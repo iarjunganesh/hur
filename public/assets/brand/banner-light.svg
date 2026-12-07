@@ -1,0 +1,46 @@
+<!-- Generated from public/assets/brand/banner.svg by scripts/render-assets.ts (light theme). Edit the master, then run npm run render. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">HuR — Technology as a resource for humans</title>
+  <desc id="desc">The H∪R wordmark beside the tagline and two lines: HR workflows that close on evidence, not reports; workforce analytics on synthetic data. Project 0x4852.</desc>
+  <!-- Hand-placed master; scripts/render-assets.ts writes banner-light.svg and banner-dark.svg.
+       The wordmark paths are copied from logo-light.svg; keep them identical. -->
+  <style>
+/* PALETTE (light) */
+svg { --bg:#F4F8F7; --line:#DCE7E6; --ink:#10292E; --muted:#52666E; --accent:#076B64; --mark:#10292E; --union:#087E76; }
+/* CONTRAST:
+   text: --ink on --bg
+   text: --muted on --bg
+   text: --accent on --bg
+   ui: --mark on --bg
+   ui: --union on --bg
+*/
+.bg { fill: var(--bg); }
+.rule { stroke: var(--line); stroke-width: 2; }
+.mark { stroke: var(--mark); }
+.union { stroke: var(--union); }
+text { font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+.tagline { fill: var(--ink); font-size: 34px; font-weight: 700; }
+.lede { fill: var(--muted); font-size: 22px; }
+.code { fill: var(--accent); font-size: 14px; font-weight: 700; letter-spacing: 2px; }
+/* Motion: the union stroke draws itself once, in 1.4 s, then the banner is still. pathLength="1"
+   makes the dash units fractions of the stroke; the offset starts past 1 so that no round cap
+   shows before the stroke begins. */
+.union.draw { stroke-dasharray: 1 2; stroke-dashoffset: 1.05; animation: draw 1.4s ease-out 0.4s both; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+/* For readers who ask for reduced motion, the stroke is simply there. */
+@media (prefers-reduced-motion: reduce) {
+.union.draw { stroke-dasharray: none; stroke-dashoffset: 0; animation: none; }
+}
+  </style>
+  <rect class="bg" width="1280" height="320" rx="24"/>
+  <g transform="translate(64 76) scale(1.9)" fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path class="mark" d="M12 12V76 M48 12V76 M12 44H48"/>
+    <path class="union draw" pathLength="1" d="M70 15V52C70 82 114 82 114 52V15"/>
+    <path class="mark" d="M136 76V12H155C181 12 181 44 155 44H136 M154 44L178 76"/>
+  </g>
+  <line class="rule" x1="470" y1="72" x2="470" y2="248"/>
+  <text class="tagline" x="510" y="130">Technology as a resource for humans.</text>
+  <text class="lede" x="510" y="176">HR workflows that close on evidence, not reports.</text>
+  <text class="lede" x="510" y="206">Workforce analytics on synthetic data.</text>
+  <text class="code" x="510" y="256">PROJECT 0x4852 · H∪R: HUMANS ∪ RESOURCES</text>
+</svg>

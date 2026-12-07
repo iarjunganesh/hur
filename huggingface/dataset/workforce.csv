@@ -1,0 +1,101 @@
+employee_id,name,team,role,level,manager_id,employment_type,status,location,start_date,end_date,fte
+E001,Nina Karlsson,Sales,Sales Development Representative,L3,E010,Permanent,Active,Stockholm,2021-05-15,,1.0
+E002,Noah Holmstedt,Engineering,QA Engineer,L3,E033,Permanent,Active,Stockholm,2020-05-15,,1.0
+E003,Wilma Svensk,Customer Support,Support Manager,L5,,Permanent,Active,Malmö,2017-11-26,,1.0
+E004,Therése Lundberg,Customer Support,Support Specialist,L1,E039,Permanent,Active,Stockholm,2019-11-20,,1.0
+E005,Theo Ottosson,Finance,Financial Analyst,L2,E047,Permanent,Active,Göteborg,2018-09-27,,1.0
+E006,David Åsberg,Engineering,Data Engineer,L2,E072,Permanent,Active,Stockholm,2022-03-17,,1.0
+E007,Julius Stridh,Operations,Logistics Coordinator,L1,E051,Permanent,Active,Malmö,2018-03-15,,1.0
+E008,Ulla Pettersson,Customer Support,Support Agent,L1,E039,Permanent,Active,Göteborg,2021-05-11,,1.0
+E009,Elin Jensen,People,HR Generalist,L1,E027,Permanent,Active,Stockholm,2024-10-04,,1.0
+E010,Bjarne Jansson,Sales,Sales Manager,L5,,Permanent,Active,Stockholm,2018-03-11,,1.0
+E011,Fredrik Åkerberg,People,Recruiter,L2,E027,Permanent,Active,Göteborg,2026-01-19,,1.0
+E012,Mickael Eriksson,Finance,Accountant,L2,E047,Permanent,Active,Stockholm,2023-05-16,,1.0
+E013,Hedda Carlsson,People,People Partner,L2,E027,Permanent,Active,Remote,2018-05-30,,0.8
+E014,Sven-Inge Frej,Engineering,Software Engineer,L1,E072,Permanent,Active,Göteborg,2025-07-05,,1.0
+E015,Axel Molander,Customer Support,Support Specialist,L1,E038,Fixed-term,Active,Stockholm,2026-08-28,2027-08-28,1.0
+E016,Agneta Lidström,Operations,Facilities Coordinator,L3,E051,Permanent,Active,Stockholm,2018-09-15,,1.0
+E017,Alice Eriksson,Finance,Payroll Specialist,L2,E047,Permanent,Active,Stockholm,2022-05-11,,1.0
+E018,Maya Ekström,Operations,Operations Specialist,L2,E091,Fixed-term,Active,Stockholm,2025-12-03,2027-03-28,1.0
+E019,Saga Johansson,Engineering,Data Engineer,L1,E033,Fixed-term,Active,Stockholm,2025-12-20,2027-06-21,1.0
+E020,Andreas Yacoub,Sales,Account Executive,L2,E010,Permanent,Joining,Stockholm,2027-01-14,,1.0
+E021,Emilie Jakobsen,Sales,Sales Development Representative,L1,E010,Permanent,Active,Stockholm,2026-07-29,,1.0
+E022,Jesper Nygren,People,People Partner,L2,E027,Permanent,Active,Stockholm,2023-07-12,,1.0
+E023,Carina Fridell,Engineering,QA Engineer,L2,E072,Permanent,Active,Malmö,2019-04-24,,1.0
+E024,Fredrik Haag,Operations,Facilities Coordinator,L2,E091,Permanent,Active,Stockholm,2019-09-24,,1.0
+E025,Vera Collin,People,HR Generalist,L1,E027,Permanent,Active,Stockholm,2022-10-10,,1.0
+E026,Maria Halling,Sales,Sales Development Representative,L1,E010,Permanent,Active,Uppsala,2026-05-02,,1.0
+E027,Gunnar Johnsson,People,People Manager,L5,,Permanent,Active,Stockholm,2017-07-20,,1.0
+E028,Zeinab Johnsson,Operations,Logistics Coordinator,L1,E051,Permanent,Active,Stockholm,2023-11-28,,1.0
+E029,Delina Nilsson,Sales,Account Executive,L2,E010,Fixed-term,Active,Göteborg,2026-01-13,2027-05-23,1.0
+E030,Sonja Dahl,Engineering,Platform Engineer,L2,E033,Permanent,Active,Malmö,2023-06-03,,1.0
+E031,Mats Ali,Engineering,QA Engineer,L2,E072,Fixed-term,Active,Stockholm,2026-04-05,2027-10-05,1.0
+E032,May Lundstedt,Operations,Operations Specialist,L3,E091,Permanent,Active,Stockholm,2022-02-18,,1.0
+E033,Robin Söderling,Engineering,Team Lead,L4,E070,Permanent,Active,Stockholm,2021-09-14,,1.0
+E034,Cecilia Nyberg,Customer Support,Support Specialist,L3,E038,Permanent,Active,Remote,2025-03-09,,1.0
+E035,Gunilla Sidén,Customer Support,Support Agent,L3,E039,Permanent,Active,Stockholm,2017-01-29,,1.0
+E036,Anders Martinsson,Engineering,QA Engineer,L3,E033,Permanent,Active,Stockholm,2020-09-24,,1.0
+E037,Zeynep Örn,Engineering,Software Engineer,L1,E033,Permanent,Active,Uppsala,2024-06-23,,1.0
+E038,Melissa Karlsson,Customer Support,Team Lead,L4,E003,Permanent,Active,Remote,2022-09-01,,1.0
+E039,Jan Hult,Customer Support,Team Lead,L4,E003,Permanent,Active,Uppsala,2019-04-16,,1.0
+E040,Oliver Nilsson,Sales,Sales Development Representative,L1,E010,Permanent,Active,Stockholm,2017-10-25,,1.0
+E041,Neo Engstrand,Operations,Logistics Coordinator,L3,E091,Fixed-term,Active,Malmö,2026-08-24,2028-02-23,1.0
+E042,Herbert Lindqvist,Sales,Account Executive,L2,E010,Permanent,Leaving,Remote,2020-08-23,2027-01-04,0.5
+E043,Mikhail Johansson,Customer Support,Support Specialist,L2,E038,Permanent,Leaving,Stockholm,2024-08-11,2027-01-13,1.0
+E044,Pia Hildén,People,People Partner,L2,E027,Permanent,Active,Stockholm,2025-02-12,,1.0
+E045,Leif Karlsson,Engineering,Data Engineer,L2,E072,Permanent,Active,Stockholm,2019-05-09,,0.8
+E046,Therese Sulaiman,Engineering,QA Engineer,L2,E033,Permanent,Active,Göteborg,2021-11-30,,1.0
+E047,Carina Molin,Finance,Finance Manager,L5,,Permanent,Active,Stockholm,2021-11-18,,1.0
+E048,Elias André,Customer Support,Support Agent,L2,E038,Permanent,Active,Stockholm,2017-08-16,,1.0
+E049,Elias Sjöstrand,Engineering,QA Engineer,L3,E033,Permanent,Active,Göteborg,2020-01-08,,1.0
+E050,Maja Hedberg,Engineering,Platform Engineer,L2,E033,Fixed-term,Active,Uppsala,2025-06-29,2027-04-14,1.0
+E051,Leif Thorén,Operations,Team Lead,L4,E085,Permanent,Active,Stockholm,2024-05-16,,1.0
+E052,Renate Jansson,Engineering,Software Engineer,L3,E033,Permanent,Active,Uppsala,2026-06-06,,1.0
+E053,Susanne Holmström,Operations,Logistics Coordinator,L2,E091,Permanent,Active,Stockholm,2019-10-29,,1.0
+E054,Martina Sander,Customer Support,Support Agent,L2,E039,Permanent,Active,Göteborg,2017-02-07,,1.0
+E055,Catarina Nygren,Customer Support,Support Specialist,L1,E038,Permanent,Leaving,Stockholm,2020-08-26,2027-01-12,1.0
+E056,Elwira Berisha,People,HR Generalist,L2,E027,Fixed-term,Active,Malmö,2026-01-09,2027-07-11,1.0
+E057,Inger Johansson,Sales,Account Executive,L3,E010,Fixed-term,Active,Göteborg,2026-01-22,2027-07-24,1.0
+E058,Karin Vallberg,Customer Support,Support Agent,L2,E038,Fixed-term,Active,Remote,2026-03-02,2028-03-01,1.0
+E059,Sanna Hemlin,Finance,Financial Analyst,L3,E047,Permanent,Active,Stockholm,2024-01-13,,1.0
+E060,Tomas Nielsen,People,HR Generalist,L2,E027,Permanent,Active,Malmö,2017-12-26,,1.0
+E061,Gun Eriksson,Operations,Facilities Coordinator,L2,E051,Permanent,Active,Stockholm,2019-10-18,,1.0
+E062,Christer Hedlund,Customer Support,Support Specialist,L2,E038,Permanent,Active,Malmö,2017-12-06,,0.5
+E063,Pär Bergh,Sales,Account Executive,L2,E010,Permanent,Active,Remote,2025-12-04,,1.0
+E064,Tuija Klingberg,Sales,Account Executive,L1,E010,Permanent,Active,Remote,2021-03-10,,0.8
+E065,Vincent Nilsson,Engineering,QA Engineer,L1,E072,Permanent,Active,Malmö,2017-10-02,,1.0
+E066,Edith Bergström,Engineering,Software Engineer,L2,E072,Fixed-term,Active,Remote,2026-09-11,2028-03-12,0.5
+E067,David Winkler,Operations,Facilities Coordinator,L1,E051,Fixed-term,Active,Stockholm,2025-09-02,2027-04-30,1.0
+E068,Oliwer Reyes,Operations,Facilities Coordinator,L3,E051,Permanent,Active,Remote,2025-11-01,,1.0
+E069,Angelica Malmkvist,Finance,Payroll Specialist,L3,E047,Permanent,Active,Stockholm,2020-02-19,,1.0
+E070,Helena Malmkvist,Engineering,Engineering Manager,L5,,Permanent,Active,Göteborg,2019-07-30,,1.0
+E071,Anita Hyseni,Customer Support,Support Agent,L3,E038,Permanent,Active,Uppsala,2021-05-08,,1.0
+E072,Patric Lai,Engineering,Team Lead,L4,E070,Permanent,Active,Stockholm,2022-05-11,,1.0
+E073,Hugo Johansson,Finance,Financial Analyst,L2,E047,Permanent,Active,Malmö,2021-12-27,,1.0
+E074,Ebbe Ahlgren,Engineering,Software Engineer,L3,E072,Permanent,Active,Göteborg,2017-12-24,,1.0
+E075,Ebba Oskarsson,Engineering,Software Engineer,L3,E033,Fixed-term,Active,Göteborg,2025-09-19,2027-09-19,1.0
+E076,Laila Svanberg,Finance,Payroll Specialist,L1,E047,Permanent,Active,Uppsala,2021-07-13,,1.0
+E077,Karen Björklund,Finance,Accountant,L2,E047,Permanent,Active,Stockholm,2024-05-01,,1.0
+E078,Clara Mattsson,Operations,Operations Specialist,L2,E091,Permanent,Active,Stockholm,2026-06-28,,1.0
+E079,Bo Tagesson,Sales,Sales Development Representative,L1,E010,Permanent,Active,Uppsala,2020-11-19,,1.0
+E080,Emma Nyrén,Engineering,Data Engineer,L2,E033,Permanent,Active,Stockholm,2020-11-20,,1.0
+E081,Ali Bergman,Engineering,Data Engineer,L2,E072,Permanent,Active,Malmö,2024-10-05,,1.0
+E082,Bo Westerberg,People,HR Generalist,L1,E027,Permanent,Active,Uppsala,2018-07-12,,0.5
+E083,Sandra Lenander,Operations,Logistics Coordinator,L1,E091,Permanent,Active,Stockholm,2023-02-06,,1.0
+E084,Alice Andersson,Finance,Payroll Specialist,L1,E047,Permanent,Active,Malmö,2019-07-23,,1.0
+E085,Ellinor Svensson,Operations,Operations Manager,L5,,Permanent,Active,Stockholm,2017-12-26,,1.0
+E086,Patrik Sundell,Operations,Operations Specialist,L2,E051,Permanent,Active,Göteborg,2024-05-22,,0.5
+E087,Anneli Olofsson,Customer Support,Support Agent,L2,E038,Permanent,Active,Göteborg,2017-11-04,,0.8
+E088,Niklas Persson,Operations,Facilities Coordinator,L2,E051,Permanent,Active,Remote,2018-01-28,,0.8
+E089,Lars Håkansson,Engineering,Data Engineer,L2,E072,Fixed-term,Active,Stockholm,2026-03-24,2027-05-14,1.0
+E090,Martin Johansson,People,HR Generalist,L2,E027,Permanent,Leaving,Remote,2023-04-14,2026-12-30,1.0
+E091,Andreas Hiller,Operations,Team Lead,L4,E085,Permanent,Active,Stockholm,2019-04-30,,1.0
+E092,Urszula Åkerström,Engineering,QA Engineer,L2,E033,Fixed-term,Active,Stockholm,2025-11-02,2027-11-02,1.0
+E093,Christopher Lindström,Engineering,Platform Engineer,L2,E033,Fixed-term,Active,Stockholm,2026-03-12,2027-05-23,1.0
+E094,Rebecca Singh,Engineering,Software Engineer,L2,E033,Permanent,Active,Stockholm,2025-09-14,,1.0
+E095,Mona Törnqvist,Engineering,Data Engineer,L1,E072,Permanent,Active,Malmö,2023-01-03,,1.0
+E096,Jimmy Wickberg,People,People Partner,L2,E027,Fixed-term,Active,Stockholm,2025-08-25,2027-03-09,1.0
+E097,Stella Kilic,Engineering,Platform Engineer,L1,E072,Fixed-term,Leaving,Göteborg,2025-09-30,2027-01-29,0.8
+E098,Camilla Josefsson,Sales,Account Executive,L3,E010,Permanent,Active,Stockholm,2023-09-06,,0.8
+E099,Henry Åstrand,Engineering,Platform Engineer,L3,E033,Permanent,Active,Stockholm,2020-02-23,,1.0
+E100,Vincent Vikberg,Sales,Sales Development Representative,L2,E010,Permanent,Active,Stockholm,2025-02-13,,1.0
