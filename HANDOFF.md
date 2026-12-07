@@ -4,13 +4,14 @@ The shared state for every person and coding agent. It is tracked and public: wr
 public-safe state, with no account or billing details, private correspondence or chat transcripts.
 [AGENTS.md](AGENTS.md) holds the rules.
 
-Last update: 2026-12-07. Step 0's last part, the repository settings, is done except the social
-preview: `main` takes changes only through a pull request that passes four checks, and private
-vulnerability reporting and Dependabot security updates are on. A pull request from the branch
-`record-repository-settings` records them. Earlier the same day: PR 1 merged as `c6f34e7` and the
-follow-up PR 2 as `35a583c`; Step 0, parts 1 to 3 (the Git repository, the baseline and licence
-commits, and the public repository <https://github.com/iarjunganesh/hur>); new banner lines and
-descriptions; and HUR-015's site names redrawn to widely shared ones.
+Last update: 2026-12-07. Step 0 is done. Its last part, the repository settings: `main` takes
+changes only through a pull request that passes four checks, private vulnerability reporting and
+Dependabot security updates are on, and the maintainer uploaded the social preview. PR 3 recorded
+the settings and merged as `a44191f`, and the three merged branches are deleted. Earlier the same
+day: PR 1 merged as `c6f34e7` and the follow-up PR 2 as `35a583c`; Step 0, parts 1 to 3 (the Git
+repository, the baseline and licence commits, and the public repository
+<https://github.com/iarjunganesh/hur>); new banner lines and descriptions; and HUR-015's site
+names redrawn to widely shared ones.
 
 ## Session prompt
 
@@ -57,9 +58,16 @@ GitHub's API:
 The required test check carries CI's Node.js line in its name. When the dependency refresh moves
 the CI matrix to a new line, the maintainer changes the required check in the ruleset, or the
 refresh's pull request cannot merge ([docs/RELEASING.md](docs/RELEASING.md)). The social preview
-has no API: the maintainer uploads `public/assets/brand/social-card.png` (1200×630 PNG, 49 KB)
-under **Settings → General → Social preview**. Secret scanning and push protection were already
-on, as GitHub sets them for public repositories.
+has no API, so the maintainer uploaded `public/assets/brand/social-card.png` (1200×630 PNG,
+49 KB) under **Settings → General → Social preview**. Secret scanning and push protection were
+already on, as GitHub sets them for public repositories.
+
+**PR 3, merged on 2026-12-07,** as `a44191f`: the record of these settings, and the first pull
+request to merge under the ruleset. Then, at the maintainer's request, the merged branches
+`pr-1-repository-standard`, `pr-1-follow-up` and `record-repository-settings` were deleted on
+GitHub and locally. Only `main` remains. The first of them held the ninth commit `a9e3a7f`, never
+merged and now unreachable: PR 2 replaced its `ci.yml` comment and its handoff, and its two
+session records are in `main` unchanged.
 
 **PR 2, merged on 2026-12-07.** The follow-up described below, merged by the maintainer as
 `35a583c`.
@@ -200,9 +208,9 @@ repository. The machine's default `node` is still the v27 pre-release.
 
 | Check | Result |
 | --- | --- |
-| `npm run check` | Passed on 2026-12-07, on the branch `record-repository-settings`, on Node.js 26.14.0 (npm 11.21.3) and again on the local v27.0.0-alpha pre-release: 58 of 58 tests; domain rules at 100% line, branch and function coverage; 13 JSON files (the ignored `.claude/settings.local.json` no longer counts now that Git lists the files), docs (59 files), site (30 files) and 23 contrast pairs pass; 5 SVG masters and 3 site copies current, with AA colour pairs in both themes; the name list valid, the 100-person workforce current and every rule holding |
+| `npm run check` | Passed on 2026-12-07, on the branch `handoff-after-pr-3`, on Node.js 26.14.0 (npm 11.21.3) and again on the local v27.0.0-alpha pre-release: 58 of 58 tests; domain rules at 100% line, branch and function coverage; 13 JSON files (the ignored `.claude/settings.local.json` no longer counts now that Git lists the files), docs (60 files), site (30 files) and 23 contrast pairs pass; 5 SVG masters and 3 site copies current, with AA colour pairs in both themes; the name list valid, the 100-person workforce current and every rule holding |
 | `npm run eval` | Passed on both on 2026-12-07: 5 of 5 keyword smoke cases |
-| `npm run lint:md` | Passed on both on 2026-12-07: 0 issues in 59 files (markdownlint-cli2 0.24.2) |
+| `npm run lint:md` | Passed on both on 2026-12-07: 0 issues in 60 files (markdownlint-cli2 0.24.2) |
 | `npm run refresh:deps` | Ran on 2026-12-06: every pin already at its latest stable release |
 | Browser, Microsoft Edge 158, local `npm run dev`, 2026-12-06 | Passed by hand: overview; the lifecycle evidence gate (report, then verify with a reference, then complete); reset; corrupted saved state discarded; keyword search in English and Swedish; skip link; `aria-current`; the 404 page; no CSP violation in the console |
 | Animated diagrams, Edge 158, through an `<img>` | Frames captured at points in each loop: the task held at the gate, the reopen path, the offboarding "no" loop, the system pulses, the banner mid-draw. With the SVG opened as a page, emulated reduced motion hides the motion layer |
@@ -220,7 +228,8 @@ repository. The machine's default `node` is still the v27 pre-release.
 | PR 1 merged, 2026-12-07 | GitHub: PR 1 merged by the maintainer at 20:35:47 UTC as `c6f34e7`, before the ninth commit was pushed. On `main` CI, Attribution and the agent setup steps passed. Codecov posted `codecov/patch` on `1f1bde9` (100% of the diff hit, target 100%) and on `c6f34e7` (coverage not affected), and the README badge serves 100%, all with no token |
 | Follow-up, 2026-12-07 | The branch `pr-1-follow-up` off `main`: the ninth commit's changes applied, then the Codecov wording corrected in `ci.yml`, the changelog, ADR-003 and AGENTS.md, and this handoff brought up to date. `npm run check`, `eval` and `lint:md` passed on it locally (the first rows of this table); its CI runs on the follow-up pull request |
 | PR 2 merged, 2026-12-07 | GitHub: merged by the maintainer at 20:48:15 UTC as `35a583c`. On `35a583c` the check runs `Checks and tests (Node.js 26)`, `Documentation`, `Secret scan` and `No AI attribution` passed, all from GitHub Actions (app ID 15368) |
-| Repository settings, 2026-12-07 | Before: no ruleset, `main` unprotected, private vulnerability reporting off, vulnerability alerts off (404), automated security fixes off. Set through `gh api`: the ruleset created (ID 28968506), and `PUT` on private vulnerability reporting, vulnerability alerts and automated security fixes, each answered 204. Read back: the rules GitHub applies to `main` are deletion, non-fast-forward, pull request and required status checks, with the four contexts above; the ruleset has no bypass actors and `current_user_can_bypass` is `never`; private vulnerability reporting `true`; vulnerability alerts 204; automated security fixes enabled and not paused; `security_and_analysis` shows Dependabot security updates, secret scanning and push protection enabled. The social preview is GitHub's generated image (`usesCustomOpenGraphImage` false). A pull request merging under the ruleset has not been seen yet |
+| Repository settings, 2026-12-07 | Before: no ruleset, `main` unprotected, private vulnerability reporting off, vulnerability alerts off (404), automated security fixes off. Set through `gh api`: the ruleset created (ID 28968506), and `PUT` on private vulnerability reporting, vulnerability alerts and automated security fixes, each answered 204. Read back: the rules GitHub applies to `main` are deletion, non-fast-forward, pull request and required status checks, with the four contexts above; the ruleset has no bypass actors and `current_user_can_bypass` is `never`; private vulnerability reporting `true`; vulnerability alerts 204; automated security fixes enabled and not paused; `security_and_analysis` shows Dependabot security updates, secret scanning and push protection enabled. The social preview was then GitHub's generated image (`usesCustomOpenGraphImage` false) |
+| PR 3 and the branches, 2026-12-07 | On PR 3 GitHub marked all four checks required (`isRequired` true), all four passed, and it reported the pull request mergeable (`CLEAN`); the maintainer merged it at 21:01:24 UTC as `a44191f`. Before deleting, `pr-1-follow-up` (`95ed293`) and `record-repository-settings` (`78dac28`) were ancestors of `main`; `pr-1-repository-standard` (`a9e3a7f`) was not, and of its four files the two session records match `main` and the other two were superseded by PR 2. `git push origin --delete` removed all three, and `git ls-remote --heads origin` lists only `main`. The social preview: `usesCustomOpenGraphImage` true, and the image GitHub serves is 1200×630 with the same SHA-256 as `public/assets/brand/social-card.png`. Automatic deletion of head branches on merge is off |
 | Semantic search, same browser | Seen working once: "Hur många semesterdagar har jag?" returned P01-SV, P02-SV and P01-EN. The first model load took 4.9 s. Transformers.js 4.3.2 under the site's CSP |
 
 NOT RUN:
@@ -239,11 +248,10 @@ NOT RUN:
 
 ## Next step
 
-**The maintainer** uploads the social preview (Settings → General → Social preview → Edit →
-Upload an image, `public/assets/brand/social-card.png`), and reviews and merges the pull request
-from `record-repository-settings`, the first to merge under the new ruleset; agents never merge.
-Then HUR-001: the analyst walks through W02 in `npm run dev` and records the UAT result in
-[docs/ba/UAT.md](docs/ba/UAT.md).
+HUR-001: the analyst walks through W02 in `npm run dev` and records the UAT result in
+[docs/ba/UAT.md](docs/ba/UAT.md). This handoff's update after PR 3 waits on the branch
+`handoff-after-pr-3` for the maintainer to choose: its own pull request, or carried with the next
+change.
 
 ## Decisions already made
 
@@ -276,12 +284,11 @@ These need the maintainer:
 
 - **Step 0.**
   - Done 2026-12-07: the Git repository, the baseline commit `c85d3e3`, the licence commit
-    `63088fd`, the public GitHub repository, PR 1 merged as `c6f34e7`, PR 2 as `35a583c`, and
-    the settings: the ruleset on `main`, private vulnerability reporting and Dependabot security
-    updates.
-  - The social preview, which only the web interface can set.
-  - The merged branches `pr-1-repository-standard` (with the ninth commit `a9e3a7f`, which PR 2
-    replaced) and `pr-1-follow-up` are still on GitHub; both can be deleted.
+    `63088fd`, the public GitHub repository, PR 1 merged as `c6f34e7`, PR 2 as `35a583c`, PR 3
+    as `a44191f`, the settings (the ruleset on `main`, private vulnerability reporting,
+    Dependabot security updates and the social preview), and the merged branches deleted.
+  - Optional: turn on **Automatically delete head branches** (Settings → General), so merged
+    branches go without asking. It is off.
   - When CI moves to a new Node.js line, the ruleset's required `Checks and tests (Node.js 26)`
     must be renamed to match ([docs/RELEASING.md](docs/RELEASING.md)).
 - **Real public data and open-source systems** in place of some synthetic parts: the maintainer is
@@ -441,3 +448,10 @@ Known limits, tracked in the backlog:
 
   Session record:
   [docs/sessions/2026-12-07T20-49-27-321Z-claude-cf0baf42.md](docs/sessions/2026-12-07T20-49-27-321Z-claude-cf0baf42.md).
+- 2026-12-07, agent label `claude`, HUR-005: PR 3 merged; the three merged branches deleted on
+  GitHub and locally at the maintainer's request, after checking each against `main`; the
+  maintainer's social preview checked against the social card; this handoff, the plan and the
+  backlog updated on the branch `handoff-after-pr-3`.
+
+  Session record:
+  [docs/sessions/2026-12-07T21-02-48-280Z-claude-ed37fed6.md](docs/sessions/2026-12-07T21-02-48-280Z-claude-ed37fed6.md).

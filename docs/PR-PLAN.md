@@ -14,7 +14,7 @@ ship npm packages to the browser.
 
 | Step | What | Backlog | Status |
 | --- | --- | --- | --- |
-| 0 | The repository: Git, a baseline commit, the GitHub repository and its settings | HUR-005 | Done 2026-12-07, except the social preview |
+| 0 | The repository: Git, a baseline commit, the GitHub repository and its settings | HUR-005 | Done 2026-12-07 |
 | PR 1 | Repository standard, TypeScript and the scan fixes | HUR-010 | Merged 2026-12-07 as `c6f34e7` |
 | PR 2 | Analyst walk-through: one offboarding UAT case and the requirement changes it causes | HUR-001 | Needs the analyst |
 | PR 3 | Browser tests: Playwright and axe | HUR-003 | Planned |
@@ -30,8 +30,7 @@ ship npm packages to the browser.
 
 ## Step 0: the repository
 
-Needs the maintainer's explicit go-ahead for each part. All four are done, except the social
-preview in part 4.
+Needs the maintainer's explicit go-ahead for each part. All four are done.
 
 1. `git init` with `main` as the default branch. Done 2026-12-07.
 2. **Baseline commit:** the scaffold exactly as it was generated on 2026-12-05 (a copy is kept in
@@ -45,12 +44,11 @@ preview in part 4.
 4. Repository settings, once CI exists on `main`: require a pull request and the CI, Documentation,
    Secret scan and No AI attribution checks before merging; turn on private vulnerability
    reporting (SECURITY.md relies on it) and Dependabot security updates; upload
-   `public/assets/brand/social-card.png` as the social preview. Done 2026-12-07, except the
-   social preview: the ruleset "Protect main", with no bypass, requires a pull request and those
-   four checks (the first is `Checks and tests (Node.js 26)`), and also blocks force pushes and
-   deleting `main`. Private vulnerability reporting, Dependabot alerts and Dependabot security
-   updates are on. GitHub has no API for the social preview, so the maintainer uploads it in the
-   repository's settings.
+   `public/assets/brand/social-card.png` as the social preview. Done 2026-12-07: the ruleset
+   "Protect main", with no bypass, requires a pull request and those four checks (the first is
+   `Checks and tests (Node.js 26)`), and also blocks force pushes and deleting `main`. Private
+   vulnerability reporting, Dependabot alerts and Dependabot security updates are on. GitHub has
+   no API for the social preview, so the maintainer uploaded it in the repository's settings.
 
 ## PR 1: repository standard, TypeScript and the scan fixes
 
