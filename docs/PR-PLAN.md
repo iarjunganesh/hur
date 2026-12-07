@@ -72,7 +72,8 @@ and in this order, so each is reviewable alone:
 
 **Made on 2026-12-07**, locally, on the branch `pr-1-repository-standard`. The work had no Git
 history, so the split is by file: a file that several of these commits change arrives whole, in
-its final form, in one of them, and that commit's message says what else it carries.
+its final form, in one of them, and that commit's message says what else it carries. Merged on
+2026-12-07 as `c6f34e7`.
 
 ## PR 2: analyst walk-through (HUR-001)
 

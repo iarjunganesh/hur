@@ -59,6 +59,9 @@ an assistant's default attribution.
   project in SonarQube Cloud, and add the repository in Codecov and its upload token as the
   `CODECOV_TOKEN` secret. Until then the README badges show no data, and a failed Codecov upload
   does not fail CI.
+  - **Update, 2026-12-07:** Codecov needed neither step for this public repository. With no
+    token it processed the uploads for PR 1 and for `main`, reported on PR 1, and its badge shows
+    100%. SonarQube Cloud is still not active.
 - **The dependency refresh needs a token.** A pull request opened with the workflow's own token
   does not run CI, so the refresh job stops with an error until the maintainer stores a
   fine-grained token as the `DEPS_BOT_TOKEN` secret ([`../RELEASING.md`](../RELEASING.md)).

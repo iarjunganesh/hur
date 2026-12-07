@@ -25,9 +25,12 @@ has not run yet. Also checked in Microsoft Edge 158 against `npm run dev`. The o
   secret scan, Markdown lint, Dependabot for security updates only, and an Attribution workflow
   that fails a pull request crediting an AI assistant. `.claude/settings.json` turns Claude Code's
   own attribution off for everyone who clones the repository.
-- **Codecov and SonarQube Cloud**, configured but not yet active: the test run writes `lcov.info`,
-  CI uploads it, `codecov.yml` reports the same 100% bar, and `.sonarcloud.properties` scopes the
-  automatic analysis. Activation needs the GitHub repository and the maintainer.
+- **Codecov and SonarQube Cloud.** The test run writes `lcov.info`, CI uploads it, and
+  `codecov.yml` reports the same 100% bar. Codecov already reports: with no `CODECOV_TOKEN` secret
+  it processed the uploads for PR 1 and for `main`, gave PR 1 a `codecov/patch` status of 100% of
+  the diff covered, and the README badge shows 100%. SonarQube Cloud is configured
+  (`.sonarcloud.properties` scopes the automatic analysis) but not active until the maintainer
+  imports the project.
 - **Theme-aware SVG diagrams and a README banner** in place of the Mermaid diagrams. Each master
   holds a light and a dark palette; `npm run render` writes the variants, and `npm run check:assets`
   fails if a variant is stale or a declared colour pair misses WCAG AA in either theme.
