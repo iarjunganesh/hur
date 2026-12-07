@@ -4,7 +4,9 @@ The shared state for every person and coding agent. It is tracked and public: wr
 public-safe state, with no account or billing details, private correspondence or chat transcripts.
 [AGENTS.md](AGENTS.md) holds the rules.
 
-Last update: 2026-12-07. HUR-016 merged as PR 5 (`20076e8`): SonarQube Cloud's 14 findings on
+Last update: 2026-12-07. HUR-001 started, on the branch `hur-001-uat-steps`: the UAT script
+checked against the demo and corrected so each step can be carried out as written; the
+walk-through itself waits for the analyst. Before that, HUR-016 merged as PR 5 (`20076e8`): SonarQube Cloud's 14 findings on
 PR 1, seven fixed in the code and seven left for the maintainer to review in SonarQube Cloud,
 which has analysed nothing pushed after PR 1. PR 4 (`ff844cb`) recorded Step 0, and the branches
 of PRs 4 and 5 are deleted; only `main` remains. Before that, Step 0 was finished. Its last
@@ -44,6 +46,17 @@ Today's task:
 5. Take the next step below, and only that.
 
 ## Current state — 2026-12-07
+
+**Analyst walk-through, started 2026-12-07 (HUR-001).** Before the analyst runs it, the six
+planned cases in [docs/ba/UAT.md](docs/ba/UAT.md) were dry-run in Edge 158 against `npm run dev`,
+to check each step could be carried out as written. UAT-01 could not: it asked the tester to
+report W02's IT task, which the seed already holds as reported, so the demo offers only
+**Verify demo evidence** and **Reopen** on it. The steps now name the view, the task and the
+button, and the expected results give the counts; every expected result matched the dry run.
+The **Actual / result** column still says NOT RUN for every case: that column is the analyst's,
+and the dry run is not a UAT result. [docs/ba/CONTRIBUTIONS.md](docs/ba/CONTRIBUTIONS.md) is
+unchanged: no analyst contribution exists yet. The BRD, process and KPI drafts were not changed;
+they change only with what the analyst finds.
 
 **SonarQube Cloud findings, 2026-12-07 (HUR-016).** The maintainer imported the project in
 SonarQube Cloud. Its automatic analysis ran once, at about 20:34 UTC: on `main`, then still the
@@ -235,9 +248,9 @@ repository. The machine's default `node` is still the v27 pre-release.
 
 | Check | Result |
 | --- | --- |
-| `npm run check` | Passed on 2026-12-07, on the branch `handoff-after-pr-5`, on Node.js 26.14.0 (npm 11.21.3) and again on the local v27.0.0-alpha pre-release: 60 of 60 tests; domain rules at 100% line, branch and function coverage; 13 JSON files (the ignored `.claude/settings.local.json` no longer counts now that Git lists the files), docs (62 files), site (30 files) and 23 contrast pairs pass; 5 SVG masters and 3 site copies current, with AA colour pairs in both themes; the name list valid, the 100-person workforce current and every rule holding |
+| `npm run check` | Passed on 2026-12-07, on the branch `hur-001-uat-steps`, on Node.js 26.14.0 (npm 11.21.3) and again on the local v27.0.0-alpha pre-release: 60 of 60 tests; domain rules at 100% line, branch and function coverage; 13 JSON files (the ignored `.claude/settings.local.json` no longer counts now that Git lists the files), docs (63 files), site (30 files) and 23 contrast pairs pass; 5 SVG masters and 3 site copies current, with AA colour pairs in both themes; the name list valid, the 100-person workforce current and every rule holding |
 | `npm run eval` | Passed on both on 2026-12-07: 5 of 5 keyword smoke cases |
-| `npm run lint:md` | Passed on both on 2026-12-07: 0 issues in 62 files (markdownlint-cli2 0.24.2) |
+| `npm run lint:md` | Passed on both on 2026-12-07: 0 issues in 63 files (markdownlint-cli2 0.24.2) |
 | `npm run refresh:deps` | Ran on 2026-12-06: every pin already at its latest stable release |
 | Browser, Microsoft Edge 158, local `npm run dev`, 2026-12-06 | Passed by hand: overview; the lifecycle evidence gate (report, then verify with a reference, then complete); reset; corrupted saved state discarded; keyword search in English and Swedish; skip link; `aria-current`; the 404 page; no CSP violation in the console |
 | Animated diagrams, Edge 158, through an `<img>` | Frames captured at points in each loop: the task held at the gate, the reopen path, the offboarding "no" loop, the system pulses, the banner mid-draw. With the SVG opened as a page, emulated reduced motion hides the motion layer |
@@ -257,6 +270,7 @@ repository. The machine's default `node` is still the v27 pre-release.
 | PR 2 merged, 2026-12-07 | GitHub: merged by the maintainer at 20:48:15 UTC as `35a583c`. On `35a583c` the check runs `Checks and tests (Node.js 26)`, `Documentation`, `Secret scan` and `No AI attribution` passed, all from GitHub Actions (app ID 15368) |
 | Repository settings, 2026-12-07 | Before: no ruleset, `main` unprotected, private vulnerability reporting off, vulnerability alerts off (404), automated security fixes off. Set through `gh api`: the ruleset created (ID 28968506), and `PUT` on private vulnerability reporting, vulnerability alerts and automated security fixes, each answered 204. Read back: the rules GitHub applies to `main` are deletion, non-fast-forward, pull request and required status checks, with the four contexts above; the ruleset has no bypass actors and `current_user_can_bypass` is `never`; private vulnerability reporting `true`; vulnerability alerts 204; automated security fixes enabled and not paused; `security_and_analysis` shows Dependabot security updates, secret scanning and push protection enabled. The social preview was then GitHub's generated image (`usesCustomOpenGraphImage` false) |
 | PR 3 and the branches, 2026-12-07 | On PR 3 GitHub marked all four checks required (`isRequired` true), all four passed, and it reported the pull request mergeable (`CLEAN`); the maintainer merged it at 21:01:24 UTC as `a44191f`. Before deleting, `pr-1-follow-up` (`95ed293`) and `record-repository-settings` (`78dac28`) were ancestors of `main`; `pr-1-repository-standard` (`a9e3a7f`) was not, and of its four files the two session records match `main` and the other two were superseded by PR 2. `git push origin --delete` removed all three, and `git ls-remote --heads origin` lists only `main`. The social preview: `usesCustomOpenGraphImage` true, and the image GitHub serves is 1200×630 with the same SHA-256 as `public/assets/brand/social-card.png`. Automatic deletion of head branches on merge is off |
+| UAT dry run (HUR-001), Edge 158, local `npm run dev`, scripted with Playwright, 2026-12-07 | Not a UAT result. From cleared storage: W02 "Offboarding · Simon Nilsson" in review, IT reported, Operations pending, Payroll verified; the IT task offers Verify demo evidence and Reopen. An empty reference and one of spaces each showed "Evidence reference required" and left the task reported; cancelling the prompt changed nothing. DEMO-IT-007 verified IT (workflow still review); Report done, then DEMO-OPS-003, verified Operations, and the workflow became complete; the history listed the three changes. Complete after a reload, review after Reset synthetic workspace. Overview: 8 roster rows; teams 2 + 3 + 2 + 1; Active 6, joining 1, leaving 1; verified workflows 0 / 2. Keyword search: "annual leave" gave P01-EN, "semester" P01-SV. No console message |
 | SonarQube Cloud findings (HUR-016), 2026-12-07 | Read through SonarQube Cloud's public API: `main` analysed once, at 20:34:34 UTC on `63088fd`, with one finding (S4036 in the baseline's `scripts/session.mjs`, a file `main` no longer has); PR 1 analysed once, on `1f1bde9`, with 14 findings and a failed quality gate (security rating C); nothing analysed since, on `main` or on PRs 2 to 4, and no SonarQube Cloud check or status on GitHub. Fixed: `--ignore-scripts` on the three flagged installs and the refresh job's `npm update` (no package in `package-lock.json` has an install script; `npm ci --ignore-scripts` in a clean worktree of `bf3cc24`, then `npm run check`, passed 58 of 58); the three regular expressions (100,000 characters: 48 s before, 13 ms after; the new test fails on the old patterns and passes on the new; SonarQube for IDE in VS Code stopped reporting S8786 on both files); `sourceFolder` in `derive-names.ts`, with a test of eight paths outside the repository. Whether SonarQube Cloud agrees is unconfirmed until it analyses again |
 | Semantic search, same browser | Seen working once: "Hur många semesterdagar har jag?" returned P01-SV, P02-SV and P01-EN. The first model load took 4.9 s. Transformers.js 4.3.2 under the site's CSP |
 
@@ -271,17 +285,20 @@ NOT RUN:
 - the name derivation on the real Statistics Sweden files after HUR-016's folder rule: the archive
   is not kept, and only the unit test ran;
 - the headers on a host, because nothing is deployed;
-- the analyst walkthrough (HUR-001);
+- the analyst walk-through (HUR-001): only the developer's dry run of its steps has run;
 - the checks on each intermediate commit of PR 1: only the final tree was checked;
 - reduced motion inside an `<img>`: neither Playwright's emulation nor Edge's launch switch passed
   the preference into the image, so the behaviour with a real system setting is unknown.
 
 ## Next step
 
-**The maintainer**, in SonarQube Cloud: find out why nothing after PR 1 was analysed (the
-project's Background Tasks, and Administration → Analysis Method), and review the seven findings
-HUR-016 left, with the reasons in the changelog. Then HUR-001: the analyst walks through W02 in `npm run dev` and records the UAT
-result in [docs/ba/UAT.md](docs/ba/UAT.md).
+HUR-001: **the analyst** runs the six cases in [docs/ba/UAT.md](docs/ba/UAT.md), starting with
+W02's offboarding (UAT-01 to UAT-03), and records the date, browser, actual results, defects and
+feedback. The maintainer decides how the analyst reaches the demo. Then the requirements the
+analyst changes are revised, and their contribution is recorded once it is real and reviewed.
+Separately, **the maintainer** looks into SonarQube Cloud: why nothing after PR 1 was analysed
+(the project's Background Tasks, and Administration → Analysis Method), and the seven findings
+HUR-016 left for review.
 
 ## Decisions already made
 
@@ -505,3 +522,9 @@ Known limits, tracked in the backlog:
 
   Session record:
   [docs/sessions/2026-12-07T21-33-28-222Z-claude-ee2689d8.md](docs/sessions/2026-12-07T21-33-28-222Z-claude-ee2689d8.md).
+- 2026-12-07, agent label `claude`, HUR-001, started: the six planned UAT cases dry-run in Edge
+  158 against `npm run dev`; UAT-01 corrected to the seed and every step made to name what the
+  demo shows; the walk-through left to the analyst, on the branch `hur-001-uat-steps`.
+
+  Session record:
+  [docs/sessions/2026-12-07T21-38-48-608Z-claude-42f3b35f.md](docs/sessions/2026-12-07T21-38-48-608Z-claude-42f3b35f.md).

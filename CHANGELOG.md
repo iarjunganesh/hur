@@ -141,6 +141,11 @@ Checked on 2026-12-06 with `npm run check`, `npm run eval` and `npm run lint:md`
 
 ### Fixed
 
+- **The UAT script can be carried out as written** (HUR-001, before the analyst's walk-through).
+  UAT-01 asked the tester to report W02's IT task, which the seed already holds as reported, so
+  there was no button for it. Each step now names the view, task and button the demo shows, and
+  the expected results its counts. A dry run of all six in Edge 158 against `npm run dev` matched
+  every expected result. No step has been run by the analyst.
 - **Saved state fails closed.** Browser state that does not match the seed (unknown workflows or
   tasks, invalid states, a verified task without evidence) is discarded, not trusted. Evidence
   references are trimmed and capped at 120 characters, and the event history at 200 entries. The
