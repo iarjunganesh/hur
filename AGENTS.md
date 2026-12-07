@@ -137,8 +137,7 @@ Copilot), `.vscode/` (shared tasks and extensions) and `.claude/` (shared Claude
 The root holds `LICENSE` (AGPL-3.0-or-later, the code) and `LICENSE-DOCS` (CC BY 4.0, the docs
 and data; [ADR-005](docs/decisions/005-licensing.md)), `tsconfig.json` (type checking, no output), `tsconfig.web.json` (the browser
 build), `vercel.json` (the static deployment and its headers), `codecov.yml` and
-`.sonarcloud.properties` (the coverage service, which reports already, and the code-quality
-service, once activated).
+`.sonarcloud.properties` (the coverage service and the code-quality service).
 
 ## Brand
 
