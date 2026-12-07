@@ -1,0 +1,140 @@
+<!-- Generated from docs/architecture/system.svg by scripts/render-assets.ts (light theme). Edit the master, then run npm run render. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">How the HuR site runs today</title>
+  <desc id="desc">At build time, npm run build compiles the TypeScript in src/web into public/app.js and public/lib, and Vercel runs that build on deploy. In the browser, the UI in app.ts renders five hash-routed views and uses four parts: the pure domain rules in domain.ts, covered completely by tests; localStorage holding simulated state that is validated on load and can be reset; the synthetic seed with eight demo people and eight policies; and the opt-in embedding adapter in ai.ts, which downloads Transformers.js from the jsDelivr CDN at an exact version and model files at a pinned revision from Hugging Face. Separately, the checks run on the current Node.js LTS: the tests, the five-case keyword smoke set, the site safety scan and the contrast check. An animation runs pulses along the build and from the UI to its parts, and marches the dashes of the opt-in routes.</desc>
+  <!-- Hand-placed master; scripts/render-assets.ts writes the -light and -dark variants.
+       The facts are copied from src/web/, package.json and public/data/seed.json. -->
+  <style>
+/* PALETTE (light) */
+svg { --bg:#FFFFFF; --card:#F4F8F7; --inner:#FFFFFF; --edge:#6F8584; --ink:#10292E; --muted:#52666E; --accent:#087E76; --chip:#E5EFEE; }
+/* CONTRAST:
+   text: --ink on --bg
+   text: --muted on --bg
+   text: --ink on --card
+   text: --ink on --inner
+   text: --muted on --inner
+   text: --ink on --chip
+   ui: --edge on --card
+   ui: --accent on --card
+   ui: --edge on --bg
+*/
+.bg { fill: var(--bg); }
+.panel { fill: var(--card); stroke: var(--edge); stroke-width: 2; }
+.box { fill: var(--inner); stroke: var(--edge); stroke-width: 2; }
+.box.core { stroke: var(--accent); stroke-width: 3; }
+.box.optin { stroke-dasharray: 8 6; }
+.chip { fill: var(--chip); }
+.flow { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.dashed { fill: none; stroke: var(--edge); stroke-width: 2; stroke-dasharray: 8 6; }
+.head-flow { fill: var(--accent); }
+.head-dashed { fill: var(--edge); }
+text { font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; fill: var(--ink); }
+.h1 { font-size: 26px; font-weight: 700; }
+.h3 { font-size: 18px; font-weight: 700; }
+.strong { font-size: 15px; font-weight: 700; }
+.small { font-size: 14px; fill: var(--muted); }
+.lede { font-size: 16px; fill: var(--muted); }
+.mono { font-family: Consolas, "SFMono-Regular", Menlo, monospace; font-size: 14px; }
+/* Motion: pulses along the solid flows on a 4-second loop (the layer of class "motion"), and the
+   opt-in routes' dashes marching, because they carry traffic only when a visitor opts in. */
+.pulse { fill: var(--accent); }
+.dashed { animation: march 1.4s linear infinite; }
+@keyframes march { to { stroke-dashoffset: -28; } }
+/* For readers who ask for reduced motion, nothing moves and the static diagram remains. */
+@media (prefers-reduced-motion: reduce) {
+.motion { display: none; }
+.dashed { animation: none; }
+}
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path class="head-flow" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path class="head-dashed" d="M0 0L10 5L0 10z"/></marker>
+  </defs>
+  <rect class="bg" width="1200" height="600" rx="16"/>
+
+  <text class="h1" x="60" y="52">How the site runs today</text>
+  <text class="lede" x="60" y="82">A static site: everything except the build runs in the visitor's browser. No server, account or API key.</text>
+
+  <!-- Build -->
+  <rect class="panel" x="60" y="104" width="1080" height="68" rx="14"/>
+  <text class="h3" x="84" y="145">Build</text>
+  <rect class="chip" x="190" y="121" width="150" height="34" rx="8"/><text class="mono" x="265" y="143" text-anchor="middle">src/web/*.ts</text>
+  <path id="build-1" class="flow" d="M344 138H392" marker-end="url(#arrow)"/>
+  <rect class="chip" x="400" y="121" width="236" height="34" rx="8"/><text class="mono" x="518" y="143" text-anchor="middle">tsc -p tsconfig.web.json</text>
+  <path id="build-2" class="flow" d="M640 138H688" marker-end="url(#arrow)"/>
+  <rect class="chip" x="696" y="121" width="250" height="34" rx="8"/><text class="mono" x="821" y="143" text-anchor="middle">public/app.js, lib/*.js</text>
+  <text class="small" x="1116" y="143" text-anchor="end">Vercel runs it on deploy</text>
+
+  <!-- Browser -->
+  <rect class="panel" x="60" y="196" width="760" height="380" rx="14"/>
+  <text class="h3" x="84" y="228">In the browser</text>
+
+  <rect class="box core" x="88" y="250" width="220" height="296" rx="12"/>
+  <text class="strong" x="108" y="284">UI · app.ts</text>
+  <text class="small" x="108" y="312">Five hash-routed views.</text>
+  <text class="small" x="108" y="334">Escapes every value it</text>
+  <text class="small" x="108" y="356">renders. Sets no inline</text>
+  <text class="small" x="108" y="378">styles or scripts, so the</text>
+  <text class="small" x="108" y="400">strict CSP holds.</text>
+
+  <rect class="box core" x="380" y="250" width="412" height="62" rx="12"/>
+  <text class="strong" x="400" y="276">Domain rules · domain.ts</text>
+  <text class="small" x="400" y="298">Pure functions; tests cover every line and branch.</text>
+  <rect class="box" x="380" y="326" width="412" height="62" rx="12"/>
+  <text class="strong" x="400" y="352">localStorage · simulated state</text>
+  <text class="small" x="400" y="374">Validated against the seed on load; reset by the user.</text>
+  <rect class="box" x="380" y="402" width="412" height="62" rx="12"/>
+  <text class="strong" x="400" y="428">Synthetic seed · data/seed.json</text>
+  <text class="small" x="400" y="450">Eight fictional people, two workflows, eight policies.</text>
+  <rect class="box optin" x="380" y="478" width="412" height="62" rx="12"/>
+  <text class="strong" x="400" y="504">Embedding adapter · ai.ts (opt-in)</text>
+  <text class="small" x="400" y="526">Three nearest passages; similarity, not confidence.</text>
+
+  <path id="ui-rules" class="flow" d="M308 281H372" marker-end="url(#arrow)"/>
+  <path id="ui-state" class="flow" d="M308 357H372" marker-end="url(#arrow)"/>
+  <path id="ui-seed" class="flow" d="M308 433H372" marker-end="url(#arrow)"/>
+  <path class="dashed" d="M308 509H372" marker-end="url(#arrow-dashed)"/>
+
+  <!-- Outside the browser -->
+  <rect class="box optin" x="870" y="402" width="270" height="62" rx="12"/>
+  <text class="strong" x="890" y="428">jsDelivr CDN</text>
+  <text class="small" x="890" y="450">Transformers.js, exact version</text>
+  <rect class="box optin" x="870" y="478" width="270" height="62" rx="12"/>
+  <text class="strong" x="890" y="504">Hugging Face</text>
+  <text class="small" x="890" y="526">Model files, pinned revision</text>
+  <path class="dashed" d="M792 500L862 440" marker-end="url(#arrow-dashed)"/>
+  <path class="dashed" d="M792 509H862" marker-end="url(#arrow-dashed)"/>
+
+  <!-- Checks -->
+  <rect class="panel" x="870" y="196" width="270" height="190" rx="14"/>
+  <text class="h3" x="890" y="228">Checks · Node.js LTS</text>
+  <text class="small" x="890" y="260">Tests: domain rules at 100%</text>
+  <text class="small" x="890" y="286">npm run eval: 5-case smoke set</text>
+  <text class="small" x="890" y="312">check-site: CSP, data scans</text>
+  <text class="small" x="890" y="338">check-contrast: WCAG AA pairs</text>
+  <text class="small" x="890" y="364">typecheck: strict TypeScript</text>
+
+  <!-- Motion, on a 4-second loop: the build left to right, then the UI calling its three parts. -->
+  <g class="motion">
+    <circle class="pulse" r="5" opacity="0">
+      <animateMotion dur="4s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.04;0.24;1"><mpath href="#build-1"/></animateMotion>
+      <animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.04;0.05;0.23;0.24;1"/>
+    </circle>
+    <circle class="pulse" r="5" opacity="0">
+      <animateMotion dur="4s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.3;0.5;1"><mpath href="#build-2"/></animateMotion>
+      <animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.3;0.31;0.49;0.5;1"/>
+    </circle>
+    <circle class="pulse" r="5" opacity="0">
+      <animateMotion dur="4s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.52;0.72;1"><mpath href="#ui-rules"/></animateMotion>
+      <animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.52;0.53;0.71;0.72;1"/>
+    </circle>
+    <circle class="pulse" r="5" opacity="0">
+      <animateMotion dur="4s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.6;0.8;1"><mpath href="#ui-state"/></animateMotion>
+      <animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.6;0.61;0.79;0.8;1"/>
+    </circle>
+    <circle class="pulse" r="5" opacity="0">
+      <animateMotion dur="4s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.68;0.88;1"><mpath href="#ui-seed"/></animateMotion>
+      <animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.68;0.69;0.87;0.88;1"/>
+    </circle>
+  </g>
+</svg>
