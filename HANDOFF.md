@@ -85,6 +85,9 @@ returned no open pull requests at the start of the implementation session.
 After the changes, on Node.js 26.14.0, `npm run check` passed (60 tests, 100% domain line,
 branch and function coverage), `npm run eval` passed 5 of 5 smoke cases, and `npm run lint:md`
 reported zero issues across 37 files. `git diff --check` passed.
+On [GitHub #13](https://github.com/iarjunganesh/hur/pull/13), the browser job and all four required
+checks passed on `b1f1ce6`. SonarQube Cloud flagged the browser setup's `npm exec` (S6505), so CI
+now calls the locked Playwright binary installed by `npm ci --ignore-scripts`.
 
 **Analyst walk-through, started 2026-12-07 (HUR-001).** Before the analyst runs it, the six
 planned cases in [docs/ba/UAT.md](docs/ba/UAT.md) were dry-run in Edge 158 against `npm run dev`,
@@ -373,7 +376,6 @@ repository. The machine's default `node` is still the v27 pre-release.
 
 NOT RUN:
 
-- the browser job on GitHub Actions for HUR-003 at local verification time;
 - other browsers, and mobile widths on a real device (390 pixels was emulated in Edge);
 - a screen reader on the clickable diagrams;
 - the release workflow and its dependency refresh job on GitHub, which run only for a release
@@ -388,8 +390,8 @@ NOT RUN:
 
 ## Next step
 
-Review the HUR-003 browser-test pull request and confirm the browser job passes on GitHub.
-The maintainer approved opening the pull request on 2026-12-09.
+Review the HUR-003 browser-test pull request, [GitHub #13](https://github.com/iarjunganesh/hur/pull/13).
+The maintainer approved opening it on 2026-12-09.
 
 HUR-001 still needs **the analyst** to run the six cases in [docs/ba/UAT.md](docs/ba/UAT.md), starting with
 W02's offboarding (UAT-01 to UAT-03), and records the date, browser, actual results, defects and
@@ -593,4 +595,8 @@ those records were removed then, and Git keeps them; this log is now the only re
   violations on the five views. GitHub Actions and analyst UAT were NOT RUN.
 - 2026-12-09, agent label `codex`, HUR-003: resumed with the maintainer's approval to commit,
   push and open the browser-test pull request. The session-start `npm run check` passed again
-  with 60 tests and 100% domain coverage.
+  with 60 tests and 100% domain coverage. Opened GitHub #13. Its first browser job and the four
+  required checks passed. Updated the CI installer invocation after SonarQube Cloud flagged it.
+  On Node.js 26.14.0, `npm run check` passed again (60 tests, 100% domain coverage) and
+  `npm run lint:md` found zero issues across 37 files. The locked Playwright binary reported
+  the expected headless Chromium build in a Windows installer dry run.

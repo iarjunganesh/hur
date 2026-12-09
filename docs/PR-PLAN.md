@@ -20,7 +20,7 @@ PR 2, because what the analyst finds can change PRs 4 to 6.
 | 0 | The repository: Git, a baseline commit, the GitHub repository and its settings | HUR-005 | Done 2026-12-07 |
 | PR 1 | Repository standard, TypeScript and the scan fixes | HUR-010 | Merged 2026-12-07 as `c6f34e7` |
 | PR 2 | Analyst walk-through: one offboarding UAT case and the requirement changes it causes | HUR-001 | Needs the analyst |
-| PR 3 | Browser tests: Playwright and axe | HUR-003 | Verified locally; awaiting review |
+| PR 3 | Browser tests: Playwright and axe | HUR-003 | [GitHub #13](https://github.com/iarjunganesh/hur/pull/13) open for review |
 | PR 4 | Next.js and React shell, as a static export | HUR-006 | Planned |
 | PR 5 | Zod at every boundary | HUR-011 | Planned |
 | PR 6 | XState for the task and workflow lifecycle | HUR-012 | Planned |
@@ -97,8 +97,9 @@ needs evidence), reset, recovery from corrupted saved state, keyword search in b
 the skip link, and no axe violations at WCAG 2.2 AA. No test downloads the model. These tests
 are the contract PR 4 must keep green without changing them.
 
-The local suite passed in Chrome Headless Shell 159 on Node.js 26.14.0. The proposed browser
-CI job installs the pinned headless Chromium and runs `npm run test:browser`.
+The local suite passed in Chrome Headless Shell 159 on Node.js 26.14.0. The browser CI job
+installs the pinned headless Chromium and runs `npm run test:browser`. Its first run passed
+on [GitHub #13](https://github.com/iarjunganesh/hur/pull/13).
 
 ## PR 4: Next.js and React shell (HUR-006, part 1)
 
