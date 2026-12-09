@@ -115,7 +115,9 @@ Checked on 2026-12-06 with `npm run check`, `npm run eval` and `npm run lint:md`
   in Edge 158: a click on a region and Enter on a button both show the text, the regions are not
   focusable, and the console is clean at 1280 and 390 pixels wide.
 - **A session prompt** at the top of [HANDOFF.md](HANDOFF.md) to paste into any coding agent.
-  `check-docs` requires the section.
+  The agent chooses its task itself: unfinished work that Git or GitHub confirms first, then the
+  first open step in the pull request plan, passing one that waits for a person only where the
+  plan allows. `check-docs` requires the section.
 - **Licences** ([ADR-005](docs/decisions/005-licensing.md)): AGPL-3.0-or-later for the code
   (`LICENSE`) and CC BY 4.0 for the documentation, diagrams and synthetic data (`LICENSE-DOCS`).
   Both are the unmodified texts from gnu.org and creativecommons.org. The HuR name and logo are not

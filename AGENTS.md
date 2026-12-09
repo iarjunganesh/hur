@@ -67,10 +67,11 @@ fictional policies.
 1. Read `HANDOFF.md` and run its start-of-session check. Never assume a previous agent's changes
    were committed.
 2. If another session is active, coordinate with the human; never overwrite another agent's work.
-   Run `npm run session:status`, then `npm run session:start -- --agent claude --task HUR-001`
-   (your agent label and task). Read-only questions need no session.
-3. Choose one task; state its scope and acceptance criteria. A different task or architecture
-   needs an explicit backlog or decision-record update. No unrelated refactors.
+   Run `npm run session:status`. Read-only questions need no session.
+3. Choose one task, in the order the handoff's start-of-session check gives, then run
+   `npm run session:start -- --agent claude --task HUR-001` (your agent label and that task).
+   State its scope and acceptance criteria. A different task or architecture needs an explicit
+   backlog or decision-record update. No unrelated refactors.
 
 ## Commands
 

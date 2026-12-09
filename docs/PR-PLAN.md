@@ -10,6 +10,9 @@ GitHub, a host, an account or money needs that approval in the session where it 
 the Next.js move; Zod and XState land after Next.js, because the static site has no bundler to
 ship npm packages to the browser.
 
+**Waiting steps:** PR 3 may start while PR 2 waits for the analyst. The steps after PR 3 wait for
+PR 2, because what the analyst finds can change PRs 4 to 6.
+
 ## Status
 
 | Step | What | Backlog | Status |

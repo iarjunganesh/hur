@@ -4,9 +4,12 @@ The shared state for every person and coding agent. It is tracked and public: wr
 public-safe state, with no account or billing details, private correspondence or chat transcripts.
 [AGENTS.md](AGENTS.md) holds the rules.
 
-Last update: 2026-12-09. PR 11 merged as `56631b9`, squashed, and its branch is deleted. SonarQube
-Cloud now analyses pull requests too: it passed #11 with no finding, and its check appears beside
-the required ones. Before that, PR 10 merged as `0ea15ed`, squashed. It carried the UAT fix
+Last update: 2026-12-09. On the branch `handoff-pr-analysis-and-prompt`: the session prompt no
+longer asks for today's task. The agent chooses it, by the start-of-session check: unfinished
+work that Git or GitHub confirms, then the first open step in the plan, passing one that waits for
+a person only where the plan allows. PR 11 merged as `56631b9`, squashed, and its branch is
+deleted. SonarQube Cloud now analyses pull requests too: it passed #11 with no finding, and its
+check appears beside the required ones. Before that, PR 10 merged as `0ea15ed`, squashed. It carried the UAT fix
 (HUR-001): Copilot's two review comments on PR 8 were both right, so the UAT
 script now starts from a reset and runs its cases in order, and a second dry run in table order
 matched every expected result; both comments are answered and resolved. HUR-016 is done:
@@ -31,30 +34,42 @@ descriptions; and HUR-015's site names redrawn to widely shared ones.
 
 ## Session prompt
 
-Paste this into any coding agent (Claude Code, Codex, GitHub Copilot) to start a session. Fill in
-the last line, or leave it empty to take the next step below.
+Paste this into any coding agent (Claude Code, Codex, GitHub Copilot) to start a session. The
+agent chooses the task itself, by the start-of-session check below; to give it a different task,
+name it after the prompt.
 
 ```text
-You are working on HuR, in this repository.
-1. Open HANDOFF.md and run its start-of-session check, which has you read the rules in AGENTS.md
-   and start your session. Use claude, codex or copilot as your agent label.
-2. Tell me the result of npm run check, the task you are taking, its scope and its acceptance
-   criteria. Then work on that task only.
-3. Ask me before anything that writes to GitHub, publishes, costs money or needs an account.
-4. Before you stop, follow "End every session" in AGENTS.md.
-Today's task:
+Resume HuR from the shared repository state.
+1. Read AGENTS.md and HANDOFF.md, and run the start-of-session check in HANDOFF.md, including
+   the session lock. Use claude, codex or copilot as your agent label.
+2. Compare the latest entries in the handoff's session log, its Current state and Next step with
+   Git, GitHub and docs/BACKLOG.md, whichever agent wrote them. An ended session alone does not
+   mean its task is complete.
+3. Resume verified unfinished work first. Otherwise select the first unfinished step in
+   docs/PR-PLAN.md order. If it needs a person or an approval, report the blocker, and take a
+   later step only if the plan lets it start first.
+4. Start the session with the selected task ID. Report the task, its scope, its acceptance
+   criteria and the result of npm run check. Then work on that task only.
+5. Ask me before anything that writes to GitHub, publishes, costs money or needs an account.
+6. Before you stop, follow "End every session" in AGENTS.md.
 ```
 
 ## Start-of-session check
 
-1. Read [AGENTS.md](AGENTS.md), then this file, then [docs/BACKLOG.md](docs/BACKLOG.md).
-2. Run `git status` and `git log --oneline -5`, and compare them with this file. Never assume a
-   change was committed, pushed or merged until Git or GitHub shows it.
+1. Read [AGENTS.md](AGENTS.md), then this file, then [docs/BACKLOG.md](docs/BACKLOG.md) and
+   [docs/PR-PLAN.md](docs/PR-PLAN.md).
+2. Run `git status` and `git log --oneline -5`, and list the open pull requests on GitHub if you
+   can. Compare them with the latest session-log entries, Current state and Next step below.
+   Never assume a change was committed, pushed or merged until Git or GitHub shows it, and an
+   ended session does not mean its task is done.
 3. Run `npm run session:status`. If another session holds the lock, stop and ask the maintainer.
-   Otherwise run `npm run session:start -- --agent <label> --task <ID>`.
-4. Run `npm ci` if `node_modules/` is missing or `package-lock.json` changed, then
+4. Choose one task. First, unfinished work that this file describes and Git or GitHub confirms,
+   such as an open pull request. Otherwise, the first step in the plan's status table that is not
+   done. If that step needs a person or an approval, report what blocks it, and take the first
+   later step the plan lets start before it. A task the maintainer names comes first.
+5. Run `npm run session:start -- --agent <label> --task <ID>` with that task's ID.
+6. Run `npm ci` if `node_modules/` is missing or `package-lock.json` changed, then
    `npm run check`.
-5. Take the next step below, and only that.
 
 ## Current state — 2026-12-09
 
@@ -311,7 +326,7 @@ repository. The machine's default `node` is still the v27 pre-release.
 
 | Check | Result |
 | --- | --- |
-| `npm run check` | Passed on 2026-12-09, on the branch `handoff-after-pr-10`, on Node.js 26.14.0 (npm 11.21.3) and again on the local v27.0.0-alpha pre-release: 60 of 60 tests; domain rules at 100% line, branch and function coverage; 13 JSON files (the ignored `.claude/settings.local.json` no longer counts now that Git lists the files), docs (37 files), site (30 files) and 23 contrast pairs pass; 5 SVG masters and 3 site copies current, with AA colour pairs in both themes; the name list valid, the 100-person workforce current and every rule holding |
+| `npm run check` | Passed on 2026-12-09, on the branch `handoff-pr-analysis-and-prompt`, on Node.js 26.14.0 (npm 11.21.3) and again on the local v27.0.0-alpha pre-release: 60 of 60 tests; domain rules at 100% line, branch and function coverage; 13 JSON files (the ignored `.claude/settings.local.json` no longer counts now that Git lists the files), docs (37 files), site (30 files) and 23 contrast pairs pass; 5 SVG masters and 3 site copies current, with AA colour pairs in both themes; the name list valid, the 100-person workforce current and every rule holding |
 | `npm run eval` | Passed on both on 2026-12-09: 5 of 5 keyword smoke cases |
 | `npm run lint:md` | Passed on both on 2026-12-09: 0 issues in 37 files (markdownlint-cli2 0.24.2) |
 | `npm run refresh:deps` | Ran on 2026-12-06: every pin already at its latest stable release |
@@ -364,6 +379,8 @@ HUR-001: **the analyst** runs the six cases in [docs/ba/UAT.md](docs/ba/UAT.md),
 W02's offboarding (UAT-01 to UAT-03), and records the date, browser, actual results, defects and
 feedback. The maintainer decides how the analyst reaches the demo. Then the requirements the
 analyst changes are revised, and their contribution is recorded once it is real and reviewed.
+While HUR-001 waits for the analyst, the next step an agent can take is PR 3, the browser tests
+(HUR-003), which [docs/PR-PLAN.md](docs/PR-PLAN.md) lets start first.
 
 ## Decisions already made
 
@@ -550,3 +567,7 @@ those records were removed then, and Git keeps them; this log is now the only re
 - 2026-12-09, agent label `claude`, HUR-016: after the maintainer gave SonarQube Cloud's GitHub app
   access, its analysis of `main` read with the CLI (gate passed, no open finding) and recorded in
   this handoff, the backlog and the changelog, on the branch `handoff-after-pr-10`.
+- 2026-12-09, agent label `claude`, HUR-010: SonarQube Cloud's analysis of PR 11 and of its merge
+  recorded; the session prompt and the start-of-session check made to choose the task themselves,
+  from the handoff, Git and the plan's order, with AGENTS.md, the plan and the changelog to
+  match, on the branch `handoff-pr-analysis-and-prompt`.
