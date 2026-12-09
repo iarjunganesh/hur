@@ -36,8 +36,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: npm
-      # TypeScript and the Node.js type definitions, exactly as package-lock.json pins them. No
-      # package runs an install script: none needs one, and a compromised release could hide one.
+      # Use the exact lockfile and disable dependency install scripts.
       - name: Install development dependencies
         run: npm ci --ignore-scripts
       # Required files, JSON validity, types, the browser build, docs agree with the repository,
@@ -57,6 +56,25 @@ jobs:
           fail_ci_if_error: false
       - name: Keyword retrieval smoke set
         run: npm run eval
+
+  browser:
+    name: Browser and accessibility tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          cache: npm
+      - name: Install development dependencies
+        run: npm ci --ignore-scripts
+      - name: Install headless Chromium and system dependencies
+        run: npm exec -- playwright install --with-deps chromium --only-shell
+      - name: Run Playwright and axe checks
+        run: npm run test:browser
 
   docs:
     name: Documentation

@@ -4,7 +4,8 @@ The shared state for every person and coding agent. It is tracked and public: wr
 public-safe state, with no account or billing details, private correspondence or chat transcripts.
 [AGENTS.md](AGENTS.md) holds the rules.
 
-Last update: 2026-12-09. On the branch `handoff-pr-analysis-and-prompt`: the session prompt no
+Last update: 2026-12-09. HUR-003 is implemented and verified locally on top of `main` at
+`48c18e4`, the squashed merge of GitHub #12. That pull request changed the session prompt so it no
 longer asks for today's task. The agent chooses it, by the start-of-session check: unfinished
 work that Git or GitHub confirms, then the first open step in the plan, passing one that waits for
 a person only where the plan allows. PR 11 merged as `56631b9`, squashed, and its branch is
@@ -72,6 +73,18 @@ Resume HuR from the shared repository state.
    `npm run check`.
 
 ## Current state — 2026-12-09
+
+**Browser and accessibility tests (HUR-003, planned PR 3).** The local changes add exact-pinned
+Playwright 1.65.2 and axe 4.14.1 as development tools and a browser job in CI. Ten tests passed
+in Chrome Headless Shell 159.0.8154.6 on Node.js 26.14.0 after a clean locked install.
+The suite covers the five views, evidence gating, reload and reset, recovery from malformed JSON
+and an invalid workflow snapshot, English and Swedish keyword retrieval and the keyboard skip
+link. All five views had zero violations in the axe WCAG 2.2 AA scans. Browser requests to
+external origins are blocked during the suite. GitHub confirmed #10, #11 and #12 merged and
+returned no open pull requests at the start of the implementation session.
+After the changes, on Node.js 26.14.0, `npm run check` passed (60 tests, 100% domain line,
+branch and function coverage), `npm run eval` passed 5 of 5 smoke cases, and `npm run lint:md`
+reported zero issues across 37 files. `git diff --check` passed.
 
 **Analyst walk-through, started 2026-12-07 (HUR-001).** Before the analyst runs it, the six
 planned cases in [docs/ba/UAT.md](docs/ba/UAT.md) were dry-run in Edge 158 against `npm run dev`,
@@ -360,7 +373,7 @@ repository. The machine's default `node` is still the v27 pre-release.
 
 NOT RUN:
 
-- automated browser and accessibility tests (PR 3);
+- the browser job on GitHub Actions for HUR-003 at local verification time;
 - other browsers, and mobile widths on a real device (390 pixels was emulated in Edge);
 - a screen reader on the clickable diagrams;
 - the release workflow and its dependency refresh job on GitHub, which run only for a release
@@ -375,12 +388,14 @@ NOT RUN:
 
 ## Next step
 
-HUR-001: **the analyst** runs the six cases in [docs/ba/UAT.md](docs/ba/UAT.md), starting with
+Review the HUR-003 browser-test pull request and confirm the browser job passes on GitHub.
+The maintainer approved opening the pull request on 2026-12-09.
+
+HUR-001 still needs **the analyst** to run the six cases in [docs/ba/UAT.md](docs/ba/UAT.md), starting with
 W02's offboarding (UAT-01 to UAT-03), and records the date, browser, actual results, defects and
 feedback. The maintainer decides how the analyst reaches the demo. Then the requirements the
 analyst changes are revised, and their contribution is recorded once it is real and reviewed.
-While HUR-001 waits for the analyst, the next step an agent can take is PR 3, the browser tests
-(HUR-003), which [docs/PR-PLAN.md](docs/PR-PLAN.md) lets start first.
+The later steps wait for HUR-001 under [docs/PR-PLAN.md](docs/PR-PLAN.md).
 
 ## Decisions already made
 
@@ -571,3 +586,11 @@ those records were removed then, and Git keeps them; this log is now the only re
   recorded; the session prompt and the start-of-session check made to choose the task themselves,
   from the handoff, Git and the plan's order, with AGENTS.md, the plan and the changelog to
   match, on the branch `handoff-pr-analysis-and-prompt`.
+- 2026-12-09, agent label `codex`, HUR-003: reconciled Git and GitHub through #12, then took the
+  browser tests while analyst UAT waited. Added the local Playwright and axe suite and its CI
+  job. The initial restricted Windows run passed all ten tests after the local server was stopped
+  manually. The Node.js 26.14.0 run exited cleanly with ten passing tests and zero axe
+  violations on the five views. GitHub Actions and analyst UAT were NOT RUN.
+- 2026-12-09, agent label `codex`, HUR-003: resumed with the maintainer's approval to commit,
+  push and open the browser-test pull request. The session-start `npm run check` passed again
+  with 60 tests and 100% domain coverage.

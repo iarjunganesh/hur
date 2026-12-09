@@ -35,7 +35,12 @@ Run the same checks as CI:
 npm run check
 npm run eval
 npm run lint:md
+npm exec -- playwright install chromium --only-shell
+npm run test:browser
 ```
+
+Playwright starts the local demo and blocks external requests during browser tests. On Linux,
+add `--with-deps` to the browser install command if system dependencies are missing.
 
 `main` takes changes only through pull requests, and one merges only when CI's Checks and tests,
 Documentation, Secret scan and No AI attribution checks pass.
