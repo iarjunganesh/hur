@@ -4,9 +4,15 @@ The shared state for every person and coding agent. It is tracked and public: wr
 public-safe state, with no account or billing details, private correspondence or chat transcripts.
 [AGENTS.md](AGENTS.md) holds the rules.
 
-Last update: 2026-12-07. On the branch `sonarqube-nosonar` (HUR-016): SonarQube Cloud analysed
-`main` again, confirmed the seven fixes and failed the quality gate on the seven findings left, so
-at the maintainer's request those are suppressed with `NOSONAR` and a reason on each line.
+Last update: 2026-12-09. On the branch `uat-run-order` (HUR-001): Copilot's two review comments
+on PR 8 were both right, so the UAT script now starts from a reset and runs its cases in order,
+and a second dry run in table order matched every expected result. With the maintainer's
+SonarQube CLI (HUR-016): SonarQube Cloud has run nothing since `842de3c`, and its GitHub app gets
+no check suite on this repository's commits, so its access to the repository needs checking.
+At the maintainer's request the session records in `docs/sessions/` are removed, and
+`session:end` no longer writes one. Before that, PR 9 merged as `4f00b06`: the seven SonarQube
+findings left are suppressed with `NOSONAR` and a reason on each line, after SonarQube Cloud
+failed the quality gate on them.
 Before that, HUR-001 started (PR 8, `2c6c943`): the UAT script checked against the demo and
 corrected; the walk-through itself waits for the analyst. HUR-016's fixes merged as PR 5
 (`20076e8`). PR 4 (`ff844cb`) recorded Step 0, and the branches
@@ -46,7 +52,7 @@ Today's task:
    `npm run check`.
 5. Take the next step below, and only that.
 
-## Current state — 2026-12-07
+## Current state — 2026-12-09
 
 **Analyst walk-through, started 2026-12-07 (HUR-001).** Before the analyst runs it, the six
 planned cases in [docs/ba/UAT.md](docs/ba/UAT.md) were dry-run in Edge 158 against `npm run dev`,
@@ -58,6 +64,12 @@ The **Actual / result** column still says NOT RUN for every case: that column is
 and the dry run is not a UAT result. [docs/ba/CONTRIBUTIONS.md](docs/ba/CONTRIBUTIONS.md) is
 unchanged: no analyst contribution exists yet. The BRD, process and KPI drafts were not changed;
 they change only with what the analyst finds.
+
+Copilot's review of #8 then found two real gaps, on the branch `uat-run-order`: the demo restores
+its state from earlier visits in the same browser, so W02 might not start as the script says, and
+in table order UAT-06 reloaded on Policy retrieval, which shows neither W02 nor the reset button.
+The script now says to run the cases in order after a reset, and UAT-06 returns to Lifecycle &
+assurance first; UAT-04 also expects verified workflows 1 / 2, since W02 is complete by then.
 
 **SonarQube Cloud findings, 2026-12-07 (HUR-016).** The maintainer imported the project in
 SonarQube Cloud. Its automatic analysis ran once, at about 20:34 UTC: on `main`, then still the
@@ -86,6 +98,39 @@ request, both already in `main`. SonarQube Cloud did not analyse PR 5 or the mer
     the job's purpose; the maintainer reviews the lockfile it proposes. Accepted. The two now run
     as separate steps, so each `# NOSONAR` is a YAML comment on its command's line.
 
+  PR 9 carried the suppressions and merged at 21:50:42 UTC as `4f00b06`. SonarQube Cloud has not
+  analysed it: on 2026-12-09 its latest analysis was still `842de3c`, with the gate red and the
+  same seven findings open.
+
+**Session records removed, 2026-12-09.** At the maintainer's request the 27 files in
+`docs/sessions/` are deleted: a record per session, the folder's README and a template, all kept
+in Git. `npm run session:end` now checks that the handoff changed and releases the lock, and
+writes nothing; `session:abandon` releases it the same way. The session log below is the only
+record of a session. AGENTS.md, the docs index, the claims, the Copilot instructions, the
+backlog, `.sonarcloud.properties`, `check.ts`, `check-docs.ts` and a test no longer name the
+folder.
+
+**SonarQube Cloud, read with the maintainer's SonarQube CLI, 2026-12-07 and 2026-12-09
+(HUR-016).** The maintainer installed the CLI (1.14.0), signed in to SonarQube Cloud with the
+token in the system keychain. What it shows:
+
+- The gate fails on one condition, security rating C on new code, and its breakdown names only
+  the two S8543 findings in `release.yml`, the only major ones. The five others are minor and do
+  not fail it alone. So the gate passes once SonarQube Cloud reads the two `# NOSONAR` comments
+  there, as SonarQube for IDE already does.
+- SonarQube Cloud has run four analysis jobs for this project, ever: `main` at 20:34 and PR 1 at
+  20:35 on 2026-12-07; `main` at 21:39, failed with "The analysis was done with Automatic
+  Analysis while Automatic Analysis is disabled"; and `main` at 21:40, which succeeded. None for
+  GitHub's #2 to #9 or for any merge after `842de3c`, and its queue is empty. Automatic analysis
+  reads as enabled. So it was off before about 21:40, which explains the gap after PR 1.
+- On GitHub, the Vercel, Codecov and Claude apps get a check suite on each commit to `main`;
+  SonarQube Cloud's app gets none, not even on PR 1's commit, which it analysed. Its app is
+  probably not installed on this repository, or lacks access, so pushes never reach it. That is
+  an inference: the CLI's token cannot list GitHub app installations.
+- The CLI's secrets scan, which runs locally, found no secret in the 166 tracked files. Its
+  server-side analysis of single files ("Vortex") is not available on this connection, so it
+  analysed nothing.
+
 **Repository settings, 2026-12-07 (Step 0, part 4).** At the maintainer's request, through
 GitHub's API:
 
@@ -113,7 +158,7 @@ request to merge under the ruleset. Then, at the maintainer's request, the merge
 `pr-1-repository-standard`, `pr-1-follow-up` and `record-repository-settings` were deleted on
 GitHub and locally. Only `main` remains. The first of them held the ninth commit `a9e3a7f`, never
 merged and now unreachable: PR 2 replaced its `ci.yml` comment and its handoff, and its two
-session records are in `main` unchanged.
+session records reached `main` unchanged.
 
 **PR 2, merged on 2026-12-07.** The follow-up described below, merged by the maintainer as
 `35a583c`.
@@ -254,9 +299,9 @@ repository. The machine's default `node` is still the v27 pre-release.
 
 | Check | Result |
 | --- | --- |
-| `npm run check` | Passed on 2026-12-07, on the branch `sonarqube-nosonar`, on Node.js 26.14.0 (npm 11.21.3) and again on the local v27.0.0-alpha pre-release: 60 of 60 tests; domain rules at 100% line, branch and function coverage; 13 JSON files (the ignored `.claude/settings.local.json` no longer counts now that Git lists the files), docs (64 files), site (30 files) and 23 contrast pairs pass; 5 SVG masters and 3 site copies current, with AA colour pairs in both themes; the name list valid, the 100-person workforce current and every rule holding |
-| `npm run eval` | Passed on both on 2026-12-07: 5 of 5 keyword smoke cases |
-| `npm run lint:md` | Passed on both on 2026-12-07: 0 issues in 64 files (markdownlint-cli2 0.24.2) |
+| `npm run check` | Passed on 2026-12-09, on the branch `uat-run-order`, on Node.js 26.14.0 (npm 11.21.3) and again on the local v27.0.0-alpha pre-release: 60 of 60 tests; domain rules at 100% line, branch and function coverage; 13 JSON files (the ignored `.claude/settings.local.json` no longer counts now that Git lists the files), docs (37 files), site (30 files) and 23 contrast pairs pass; 5 SVG masters and 3 site copies current, with AA colour pairs in both themes; the name list valid, the 100-person workforce current and every rule holding |
+| `npm run eval` | Passed on both on 2026-12-09: 5 of 5 keyword smoke cases |
+| `npm run lint:md` | Passed on both on 2026-12-09: 0 issues in 37 files (markdownlint-cli2 0.24.2) |
 | `npm run refresh:deps` | Ran on 2026-12-06: every pin already at its latest stable release |
 | Browser, Microsoft Edge 158, local `npm run dev`, 2026-12-06 | Passed by hand: overview; the lifecycle evidence gate (report, then verify with a reference, then complete); reset; corrupted saved state discarded; keyword search in English and Swedish; skip link; `aria-current`; the 404 page; no CSP violation in the console |
 | Animated diagrams, Edge 158, through an `<img>` | Frames captured at points in each loop: the task held at the gate, the reopen path, the offboarding "no" loop, the system pulses, the banner mid-draw. With the SVG opened as a page, emulated reduced motion hides the motion layer |
@@ -277,6 +322,8 @@ repository. The machine's default `node` is still the v27 pre-release.
 | Repository settings, 2026-12-07 | Before: no ruleset, `main` unprotected, private vulnerability reporting off, vulnerability alerts off (404), automated security fixes off. Set through `gh api`: the ruleset created (ID 28968506), and `PUT` on private vulnerability reporting, vulnerability alerts and automated security fixes, each answered 204. Read back: the rules GitHub applies to `main` are deletion, non-fast-forward, pull request and required status checks, with the four contexts above; the ruleset has no bypass actors and `current_user_can_bypass` is `never`; private vulnerability reporting `true`; vulnerability alerts 204; automated security fixes enabled and not paused; `security_and_analysis` shows Dependabot security updates, secret scanning and push protection enabled. The social preview was then GitHub's generated image (`usesCustomOpenGraphImage` false) |
 | PR 3 and the branches, 2026-12-07 | On PR 3 GitHub marked all four checks required (`isRequired` true), all four passed, and it reported the pull request mergeable (`CLEAN`); the maintainer merged it at 21:01:24 UTC as `a44191f`. Before deleting, `pr-1-follow-up` (`95ed293`) and `record-repository-settings` (`78dac28`) were ancestors of `main`; `pr-1-repository-standard` (`a9e3a7f`) was not, and of its four files the two session records match `main` and the other two were superseded by PR 2. `git push origin --delete` removed all three, and `git ls-remote --heads origin` lists only `main`. The social preview: `usesCustomOpenGraphImage` true, and the image GitHub serves is 1200×630 with the same SHA-256 as `public/assets/brand/social-card.png`. Automatic deletion of head branches on merge is off |
 | SonarQube Cloud on `main` and the suppressions (HUR-016), 2026-12-07 | Public API: `main` analysed at 21:40:35 UTC on `842de3c` (quality gate red: security rating 3 on new code, threshold 1; the other four conditions pass); 7 open findings, exactly the seven left for review (S8543 at `release.yml` 111 and 112, S4036 at `check-attribution.ts` 31, `lib/repo.ts` 28 and 34 and `session.ts` 48, S5332 at `check-site.ts` 35), and none of the seven fixed ones; no hotspot. After `NOSONAR` was added, SonarQube for IDE in VS Code showed no SonarQube diagnostic on any of the five files, where it had shown S8543 on both refresh lines and S5332 before. SonarQube Cloud's verdict waits for its next analysis of `main` |
+| SonarQube CLI 1.14.0 (HUR-016), 2026-12-07 and 2026-12-09 | Signed in to SonarQube Cloud, organisation `iarjunganesh`. `sonar list issues` on `main`: the seven findings above, from the `842de3c` analysis. `sonar qg status`: failed on security rating on new code (C), its breakdown naming only S8543 at `release.yml` 111 and 112; reliability, maintainability, duplication and hotspots pass. `api/ce/activity`: four jobs, the last at 21:40:56 UTC on 2026-12-07, one failed because automatic analysis was disabled; queue empty on both days; `api/navigation/component`: `autoscanEnabled` true. GitHub's check suites on `4f00b06`, `842de3c` and `1f1bde9`: Vercel, Codecov, Claude and GitHub Actions, no SonarQube Cloud. `sonar analyze secrets` over the 166 tracked files: no secret. `sonar analyze` on the five suppressed files: skipped, Vortex not available |
+| UAT dry run in table order (HUR-001), Edge 158, local `npm run dev`, scripted with Playwright, 2026-12-07 | Not a UAT result. The browser first left as an earlier visit might: W02's IT task verified, the page on Policy retrieval, where there is no reset button. Following the script: Lifecycle & assurance, then Reset synthetic workspace, returned the IT task to reported ("IT · Required", no evidence line). UAT-01 to UAT-06 then in table order: blank and spaces each "Evidence reference required"; W02 review after IT, review after the report, complete after the last, 3 history rows; 8 roster rows, teams 2 + 3 + 2 + 1, Active 6, joining 1, leaving 1, verified workflows 1 / 2; "annual leave" P01-EN, "semester" P01-SV; back on Lifecycle & assurance, complete after the reload and review after the reset. No console message |
 | UAT dry run (HUR-001), Edge 158, local `npm run dev`, scripted with Playwright, 2026-12-07 | Not a UAT result. From cleared storage: W02 "Offboarding · Simon Nilsson" in review, IT reported, Operations pending, Payroll verified; the IT task offers Verify demo evidence and Reopen. An empty reference and one of spaces each showed "Evidence reference required" and left the task reported; cancelling the prompt changed nothing. DEMO-IT-007 verified IT (workflow still review); Report done, then DEMO-OPS-003, verified Operations, and the workflow became complete; the history listed the three changes. Complete after a reload, review after Reset synthetic workspace. Overview: 8 roster rows; teams 2 + 3 + 2 + 1; Active 6, joining 1, leaving 1; verified workflows 0 / 2. Keyword search: "annual leave" gave P01-EN, "semester" P01-SV. No console message |
 | SonarQube Cloud findings (HUR-016), 2026-12-07 | Read through SonarQube Cloud's public API: `main` analysed once, at 20:34:34 UTC on `63088fd`, with one finding (S4036 in the baseline's `scripts/session.mjs`, a file `main` no longer has); PR 1 analysed once, on `1f1bde9`, with 14 findings and a failed quality gate (security rating C); nothing analysed since, on `main` or on PRs 2 to 4, and no SonarQube Cloud check or status on GitHub. Fixed: `--ignore-scripts` on the three flagged installs and the refresh job's `npm update` (no package in `package-lock.json` has an install script; `npm ci --ignore-scripts` in a clean worktree of `bf3cc24`, then `npm run check`, passed 58 of 58); the three regular expressions (100,000 characters: 48 s before, 13 ms after; the new test fails on the old patterns and passes on the new; SonarQube for IDE in VS Code stopped reporting S8786 on both files); `sourceFolder` in `derive-names.ts`, with a test of eight paths outside the repository. Whether SonarQube Cloud agrees is unconfirmed until it analyses again |
 | Semantic search, same browser | Seen working once: "Hur många semesterdagar har jag?" returned P01-SV, P02-SV and P01-EN. The first model load took 4.9 s. Transformers.js 4.3.2 under the site's CSP |
@@ -304,8 +351,9 @@ HUR-001: **the analyst** runs the six cases in [docs/ba/UAT.md](docs/ba/UAT.md),
 W02's offboarding (UAT-01 to UAT-03), and records the date, browser, actual results, defects and
 feedback. The maintainer decides how the analyst reaches the demo. Then the requirements the
 analyst changes are revised, and their contribution is recorded once it is real and reviewed.
-Separately, after the `sonarqube-nosonar` pull request merges, check that SonarQube Cloud's next
-analysis of `main` passes the quality gate.
+Separately, for HUR-016, the maintainer checks the SonarQube Cloud GitHub app's access to this
+repository (GitHub, Settings, Applications), then confirms that SonarQube Cloud analyses `main` at
+`4f00b06` or later and that the quality gate passes.
 
 ## Decisions already made
 
@@ -359,8 +407,11 @@ These need the maintainer:
     Its generated names would fail the name checks, which accept only names from the Statistics
     Sweden list. It is not Swedish, and its generator is not documented. A possible input for the
     research set in PR 9, without the names.
-- **SonarQube Cloud.** It analysed nothing between PR 1 and `842de3c`, and nothing records why it
-  resumed. Whether it analyses pull requests is not yet seen: none after PR 1 has been.
+- **SonarQube Cloud.** It has analysed nothing since `842de3c`, neither PR 9's merge nor any pull
+  request after PR 1. Its automatic analysis was off until about 21:40 UTC on 2026-12-07 and now
+  reads as on, but its GitHub app gets no check suite on this repository's commits, so the app is
+  probably not installed here or lacks access. The maintainer checks it under GitHub's installed
+  applications; the details are under Current state.
 - **Whether to add the `CODECOV_TOKEN` secret** anyway: Codecov has processed every upload so far
   without it.
 - **The `DEPS_BOT_TOKEN` secret** for the dependency refresh ([docs/RELEASING.md](docs/RELEASING.md)).
@@ -385,10 +436,11 @@ Known limits, tracked in the backlog:
 
 ## Session log
 
-- 2026-12-05, initial scaffold:
-  [docs/sessions/2026-12-05-scaffold.md](docs/sessions/2026-12-05-scaffold.md).
-- 2026-12-05, brand kit (HUR-000B):
-  [docs/sessions/2026-12-05-brand-kit.md](docs/sessions/2026-12-05-brand-kit.md).
+Until 2026-12-09 each session also wrote a record in `docs/sessions/`. At the maintainer's request
+those records were removed then, and Git keeps them; this log is now the only record of a session.
+
+- 2026-12-05, initial scaffold.
+- 2026-12-05, brand kit (HUR-000B).
 - 2026-12-05 to 2026-12-06, agent label `claude`, HUR-010:
   - the full scan, the repository standard and the TypeScript conversion;
   - Node.js 26 and the latest versions;
@@ -396,149 +448,92 @@ Known limits, tracked in the backlog:
   - the dependency refresh after each release;
   - the README, the changelog, the claims and this handoff.
 
-  The checks are under Evidence above. Session record:
-  [docs/sessions/2026-12-05T22-48-54-837Z-claude-cfb2948b.md](docs/sessions/2026-12-05T22-48-54-837Z-claude-cfb2948b.md).
+  The checks are under Evidence above.
 - 2026-12-06, agent label `claude`, HUR-010, continued:
   - the diagrams animated, with a motion vocabulary and a reduced-motion rule enforced by
     `check:assets`;
   - a well-formedness check for SVG masters;
   - the evidence gate's reopen route redrawn.
-
-  Session record:
-  [docs/sessions/2026-12-05T23-40-18-945Z-claude-9882eb8a.md](docs/sessions/2026-12-05T23-40-18-945Z-claude-9882eb8a.md).
 - 2026-12-06, agent label `claude`, HUR-005:
   - the licences (ADR-005), with the footer's source link checked in Edge 158;
   - synthetic-hris.com and the Kaggle employee records assessed as data sources, neither adopted;
   - the Node.js claims corrected to the local v27 pre-release.
-
-  Session record:
-  [docs/sessions/2026-12-06T00-04-40-081Z-claude-f2b98c59.md](docs/sessions/2026-12-06T00-04-40-081Z-claude-f2b98c59.md).
 - 2026-12-06, agent label `claude`, HUR-013 and HUR-014:
   - the 100-person synthetic workforce, its generator, `check:data` and tests;
   - the clickable diagrams on the site, checked in Edge 158, and the phone-width overflow fixed;
   - every check run on Node.js 26.14.0;
   - the session prompt at the top of this file; MIT weighed and AGPL-3.0-or-later kept.
-
-  Session record:
-  [docs/sessions/2026-12-06T00-17-35-554Z-claude-cc5807e2.md](docs/sessions/2026-12-06T00-17-35-554Z-claude-cc5807e2.md).
 - 2026-12-06, agent label `claude`, HUR-015:
   - ADR-006 and the Statistics Sweden name list, with its derivation, licence check and checksums;
   - realistic names on the site and in the workforce, with the checks, tests, attribution and
     retaken screenshots;
   - the "everyone but the CEO" error in the workforce description corrected to six team heads.
-
-  Session record:
-  [docs/sessions/2026-12-06T22-22-12-361Z-claude-36bfef14.md](docs/sessions/2026-12-06T22-22-12-361Z-claude-36bfef14.md).
 - 2026-12-06 to 2026-12-07, agent label `claude`, HUR-015, continued:
   - the site's names held to an estimated 20 or more people sharing each, enforced by
     `check-site`, and the eight redrawn;
   - the name list's licence URL, adaptation note and source totals, enforced by `check:data`;
   - ADR-006, the dataset README, the README, the claims, the changelog and the backlog updated;
     the overview and lifecycle screenshots retaken in Edge 158.
-
-  Session record:
-  [docs/sessions/2026-12-06T22-43-32-224Z-claude-b29a9228.md](docs/sessions/2026-12-06T22-43-32-224Z-claude-b29a9228.md).
 - 2026-12-07, agent label `claude`, HUR-010: the banner's lines under the tagline replaced with the
   maintainer's choice, the variants rendered and checked in Edge 158, the README's alt text, the
   brand guidelines and the changelog updated.
-
-  Session record:
-  [docs/sessions/2026-12-07T19-12-54-765Z-claude-3a48faa7.md](docs/sessions/2026-12-07T19-12-54-765Z-claude-3a48faa7.md).
 - 2026-12-07, agent label `claude`, HUR-010: the site's meta description, social-sharing
   description and manifest description matched to the banner, checked in Edge 158.
-
-  Session record:
-  [docs/sessions/2026-12-07T19-20-07-278Z-claude-3bf529ce.md](docs/sessions/2026-12-07T19-20-07-278Z-claude-3bf529ce.md).
 - 2026-12-07, agent label `claude`, HUR-010: the maintainer's confirmation of the social-sharing
   description recorded; no code changed.
-
-  Session record:
-  [docs/sessions/2026-12-07T20-06-23-518Z-claude-6fc248e1.md](docs/sessions/2026-12-07T20-06-23-518Z-claude-6fc248e1.md).
 - 2026-12-07, agent label `claude`, HUR-005: Step 0, parts 1 and 2, at the maintainer's go-ahead:
   `git init` and the baseline commit, then `60a68b3`; this handoff, the plan and the backlog
   updated.
-
-  Session record:
-  [docs/sessions/2026-12-07T20-10-36-499Z-claude-a7c01bd3.md](docs/sessions/2026-12-07T20-10-36-499Z-claude-a7c01bd3.md).
 - 2026-12-07, agent label `claude`, HUR-010: the checks no longer stop on a tracked file deleted
   but not yet staged, with a unit test; the never-committed check still sees every tracked file.
-
-  Session record:
-  [docs/sessions/2026-12-07T20-15-32-391Z-claude-fe8d7ed8.md](docs/sessions/2026-12-07T20-15-32-391Z-claude-fe8d7ed8.md).
 - 2026-12-07, agent label `claude`, HUR-005: the licence commit, then `ebdca83`, at the
   maintainer's go-ahead; this handoff, the plan and the backlog updated.
-
-  Session record:
-  [docs/sessions/2026-12-07T20-18-27-257Z-claude-7bc20d0a.md](docs/sessions/2026-12-07T20-18-27-257Z-claude-7bc20d0a.md).
 - 2026-12-07, agent label `claude`, HUR-005: Step 0, part 3, at the maintainer's go-ahead: the
   public repository created, the two commits re-made with GitHub's no-reply address (now
   `c85d3e3` and `63088fd`), and `main` pushed; the baseline's CI passed.
-
-  Session record:
-  [docs/sessions/2026-12-07T20-22-54-433Z-claude-14575b03.md](docs/sessions/2026-12-07T20-22-54-433Z-claude-14575b03.md).
 - 2026-12-07, agent label `claude`, HUR-010: PR 1's eight commits made locally on the branch
   `pr-1-repository-standard`, split by file; the final tree checked in a clean worktree.
-
-  Session record:
-  [docs/sessions/2026-12-07T20-30-36-192Z-claude-10d88e0a.md](docs/sessions/2026-12-07T20-30-36-192Z-claude-10d88e0a.md).
 - 2026-12-07, agent label `claude`, HUR-010: the branch pushed and PR 1 opened at the
   maintainer's go-ahead; every check passed.
-
-  Session record:
-  [docs/sessions/2026-12-07T20-34-10-847Z-claude-6af0325a.md](docs/sessions/2026-12-07T20-34-10-847Z-claude-6af0325a.md).
 - 2026-12-07, agent label `claude`, HUR-010: the Codecov comment in `ci.yml` corrected, this
   handoff committed to the PR 1 branch and pushed, and the pull request description corrected, at
   the maintainer's go-ahead.
-
-  Session record:
-  [docs/sessions/2026-12-07T20-37-32-179Z-claude-1a38230f.md](docs/sessions/2026-12-07T20-37-32-179Z-claude-1a38230f.md).
 
   PR 1 had been merged before that push, so the commit is not in `main`.
 - 2026-12-07, agent label `claude`, HUR-010: the follow-up branch `pr-1-follow-up` and its pull
   request, at the maintainer's go-ahead: the Codecov wording corrected across the repository and
   this handoff brought up to date after the merge.
-
-  Session record:
-  [docs/sessions/2026-12-07T20-43-24-872Z-claude-7fd7133a.md](docs/sessions/2026-12-07T20-43-24-872Z-claude-7fd7133a.md).
 - 2026-12-07, agent label `claude`, HUR-005: Step 0, part 4, at the maintainer's request: the
   ruleset on `main`, private vulnerability reporting and Dependabot security updates set through
   GitHub's API and read back; the social preview left to the maintainer; this handoff, the plan,
   the backlog, CONTRIBUTING, RELEASING and the changelog updated on the branch
   `record-repository-settings`.
-
-  Session record:
-  [docs/sessions/2026-12-07T20-49-27-321Z-claude-cf0baf42.md](docs/sessions/2026-12-07T20-49-27-321Z-claude-cf0baf42.md).
 - 2026-12-07, agent label `claude`, HUR-005: PR 3 merged; the three merged branches deleted on
   GitHub and locally at the maintainer's request, after checking each against `main`; the
   maintainer's social preview checked against the social card; this handoff, the plan and the
   backlog updated on the branch `handoff-after-pr-3`.
-
-  Session record:
-  [docs/sessions/2026-12-07T21-02-48-280Z-claude-ed37fed6.md](docs/sessions/2026-12-07T21-02-48-280Z-claude-ed37fed6.md).
 - 2026-12-07, agent label `claude`, HUR-016: SonarQube Cloud's 14 findings on PR 1 read through
   its public API; seven fixed on the branch `sonarqube-findings` (install scripts off in CI, three
   regular expressions made linear, the name derivation confined to the repository), with tests;
   seven left for the maintainer's review, with reasons.
-
-  Session record:
-  [docs/sessions/2026-12-07T21-23-30-313Z-claude-a52d50f3.md](docs/sessions/2026-12-07T21-23-30-313Z-claude-a52d50f3.md).
 - 2026-12-07, agent label `claude`, HUR-016: PR 5 merged; the merged branches `handoff-after-pr-3`
   and `sonarqube-findings` deleted on GitHub and locally at the maintainer's request, after
   checking both against `main`; this handoff and the backlog updated on the branch
   `handoff-after-pr-5`.
-
-  Session record:
-  [docs/sessions/2026-12-07T21-33-28-222Z-claude-ee2689d8.md](docs/sessions/2026-12-07T21-33-28-222Z-claude-ee2689d8.md).
 - 2026-12-07, agent label `claude`, HUR-001, started: the six planned UAT cases dry-run in Edge
   158 against `npm run dev`; UAT-01 corrected to the seed and every step made to name what the
   demo shows; the walk-through left to the analyst, on the branch `hur-001-uat-steps`.
-
-  Session record:
-  [docs/sessions/2026-12-07T21-38-48-608Z-claude-42f3b35f.md](docs/sessions/2026-12-07T21-38-48-608Z-claude-42f3b35f.md).
 - 2026-12-07, agent label `claude`, HUR-016, continued: SonarQube Cloud's first analysis of
   `main` since PR 1 read through its public API; at the maintainer's request the seven findings it
   failed the quality gate on suppressed with `NOSONAR` and a reason on each line, on the branch
   `sonarqube-nosonar`.
-
-  Session record:
-  [docs/sessions/2026-12-07T21-47-32-249Z-claude-40cfa882.md](docs/sessions/2026-12-07T21-47-32-249Z-claude-40cfa882.md).
+- 2026-12-07, agent label `claude`, HUR-001, continued: Copilot's two review comments on PR 8
+  checked and both found right; the UAT script now starts from a reset, runs in order and returns
+  to Lifecycle & assurance for UAT-06, and a second dry run in table order in Edge 158 matched
+  every expected result; on the branch `uat-run-order`. SonarQube Cloud had not analysed PR 9's
+  merge by 21:55 UTC.
+- 2026-12-07 to 2026-12-09, agent label `claude`, HUR-016: SonarQube Cloud read with the
+  maintainer's SonarQube CLI (the gate, its findings, its analysis history and the missing GitHub
+  check suites); at the maintainer's request the session records removed and `session:end` made
+  to write none; committed on the branch `uat-run-order` with the UAT fix, at the maintainer's
+  go-ahead.

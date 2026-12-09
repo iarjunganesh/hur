@@ -3,7 +3,7 @@
 - **Reviewed:** 2026-12-06, against the working tree of PR 1 (not yet committed or deployed).
 - **Purpose:** the gate for every public statement about HuR: the README, the site, a CV, a post
   or a Hugging Face card. `Implemented` and `Tested` describe the code; `Observed` means someone
-  watched it work in a real browser or deployment and the handoff or a session record says so.
+  watched it work in a real browser or deployment and the handoff says so.
   A claim marked **No** in the last column must not be made; a **Narrowed** claim must use the
   wording in the final column.
 - `npm run check:docs` rejects a short list of claims HuR must never make (for example

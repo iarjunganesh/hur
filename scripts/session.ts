@@ -1,19 +1,20 @@
 /**
- * Local session lock and session records for agents and people working on this checkout.
+ * Local session lock for agents and people working on this checkout.
  *
  *   npm run session:status
  *   npm run session:start -- --agent claude --task HUR-001
- *   npm run session:end -- --summary "what changed" --checks "commands and outcomes" --next "next task"
+ *   npm run session:end
  *   npm run session:abandon -- --confirm yes
  *
  * The lock is local, not distributed: it stops two writers on one checkout, nothing more. `end`
- * refuses to finish until HANDOFF.md has changed since `start` (its modification time; the content
- * is not validated) and writes docs/sessions/<id>.md. Agent labels name the tool that held the
- * lock; they are not authorship or attribution.
+ * refuses to release it until HANDOFF.md has changed since `start` (its modification time; the
+ * content is not validated). The handoff's session log is the record of each session; nothing
+ * else is written. Agent labels name the tool that held the lock; they are not authorship or
+ * attribution.
  */
 import {execFileSync} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
-import {existsSync, mkdirSync, readFileSync, statSync, unlinkSync, writeFileSync} from 'node:fs';
+import {existsSync, readFileSync, statSync, unlinkSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {ROOT, errorMessage} from './lib/repo.ts';
 
@@ -30,7 +31,6 @@ interface Session {
 
 const LOCK = join(ROOT, '.hur-session.lock');
 const HANDOFF = join(ROOT, 'HANDOFF.md');
-const SESSIONS = join(ROOT, 'docs', 'sessions');
 const [command, ...args] = process.argv.slice(2);
 
 function flag(name: string): string | undefined {
@@ -51,10 +51,9 @@ function git(...gitArgs: string[]): string {
   }
 }
 
-/** One line, at most 2000 characters: arguments end up in a Markdown list item. */
+/** One line, at most 2000 characters. */
 const clean = (value: string): string => value.replaceAll(/[\r\n]/g, ' ').slice(0, 2000);
 const readLock = (): Session => JSON.parse(readFileSync(LOCK, 'utf8')) as Session;
-const indent = (text: string): string => text.split('\n').map(line => '    ' + line).join('\n');
 
 function start(): void {
   const agent = need(flag('agent'), 'agent'), task = need(flag('task'), 'task');
@@ -72,45 +71,17 @@ function start(): void {
 
 function end(): void {
   const entry = readLock();
-  const summary = need(flag('summary'), 'summary'), checks = need(flag('checks'), 'checks'), next = need(flag('next'), 'next');
   if (statSync(HANDOFF).mtimeMs <= entry.handoffMtime) throw new Error('Update HANDOFF.md before ending (even if no code changed).');
-  mkdirSync(SESSIONS, {recursive: true});
-  const path = join(SESSIONS, entry.id + '.md');
-  const record = [
-    `# Session ${entry.id}`, '',
-    `- Agent: ${clean(entry.agent)}`,
-    `- Task: ${clean(entry.task)}`,
-    `- Started: ${entry.started}`,
-    `- Ended: ${new Date().toISOString()}`,
-    `- Starting branch: ${clean(entry.branch)}`,
-    `- Starting commit: ${clean(entry.commit)}`,
-    `- Summary: ${clean(summary)}`,
-    `- Checks: ${clean(checks)}`,
-    `- Next: ${clean(next)}`,
-    '- Handoff file updated: yes (modification time checked; content not validated)', '',
-    '## Git status at end', '',
-    indent(git('status', '--short', '--branch')), '',
-  ].join('\n');
-  writeFileSync(path, record, {flag: 'wx'});
   unlinkSync(LOCK);
-  console.log('Saved', path, '- commit it with the related changes when the maintainer approves.');
+  console.log('Ended', entry.id, '- commit HANDOFF.md with the related changes when the maintainer approves.');
 }
 
 function abandon(): void {
   if (flag('confirm') !== 'yes') throw new Error('Check that no one else is editing first; then use abandon --confirm yes.');
   const entry = readLock();
-  mkdirSync(SESSIONS, {recursive: true});
-  const path = join(SESSIONS, entry.id + '-interrupted.md');
-  const record = [
-    '# Interrupted session', '',
-    `- Agent: ${clean(entry.agent)}`,
-    `- Task: ${clean(entry.task)}`,
-    `- Started: ${entry.started}`,
-    '- Reconcile Git and HANDOFF.md before proceeding. No verification claimed.', '',
-  ].join('\n');
-  writeFileSync(path, record, {flag: 'wx'});
   unlinkSync(LOCK);
-  console.log('Recorded interrupted session', path);
+  console.log(`Released the lock of ${entry.id} (${clean(entry.agent)}, ${clean(entry.task)}, started ${entry.started}).`,
+    '\nReconcile Git and HANDOFF.md before proceeding, and note the interrupted session in its session log.');
 }
 
 function status(): void {
@@ -126,6 +97,6 @@ try {
   run();
 } catch (error) {
   const exists = (error as NodeJS.ErrnoException).code === 'EEXIST';
-  console.error(exists ? 'Active lock or existing session record; run session:status and coordinate.' : errorMessage(error));
+  console.error(exists ? 'A session is active on this checkout; run session:status and coordinate.' : errorMessage(error));
   process.exitCode = 1;
 }
