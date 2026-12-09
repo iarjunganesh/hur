@@ -4,8 +4,10 @@ The shared state for every person and coding agent. It is tracked and public: wr
 public-safe state, with no account or billing details, private correspondence or chat transcripts.
 [AGENTS.md](AGENTS.md) holds the rules.
 
-Last update: 2026-12-09. PR 10 merged as `0ea15ed`, squashed, and its branch is deleted. It
-carried the UAT fix (HUR-001): Copilot's two review comments on PR 8 were both right, so the UAT
+Last update: 2026-12-09. PR 11 merged as `56631b9`, squashed, and its branch is deleted. SonarQube
+Cloud now analyses pull requests too: it passed #11 with no finding, and its check appears beside
+the required ones. Before that, PR 10 merged as `0ea15ed`, squashed. It carried the UAT fix
+(HUR-001): Copilot's two review comments on PR 8 were both right, so the UAT
 script now starts from a reset and runs its cases in order, and a second dry run in table order
 matched every expected result; both comments are answered and resolved. HUR-016 is done:
 SonarQube Cloud's GitHub app had no access to this repository, so pushes never reached it; the
@@ -106,6 +108,11 @@ request, both already in `main`. SonarQube Cloud did not analyse PR 5 or the mer
   every `NOSONAR`, the two YAML comments included. The quality gate turned green: no open finding,
   and every condition passes, security rating A on new code among them. Its app now posts a
   "SonarCloud Code Analysis" check on GitHub, which no commit had before.
+
+  It analyses pull requests too. The first push after the fix, to #11, was analysed at 21:22:58
+  UTC, a minute later: the gate passed with no finding, and the check passed on GitHub beside the
+  four required ones. It is not one of the ruleset's required checks. #11 merged as `56631b9`,
+  and SonarQube Cloud's analysis of `main` there passed too.
 
 **Session records removed, 2026-12-09.** At the maintainer's request the 27 files in
 `docs/sessions/` are deleted: a record per session, the folder's README and a template, all kept
@@ -328,6 +335,7 @@ repository. The machine's default `node` is still the v27 pre-release.
 | PR 3 and the branches, 2026-12-07 | On PR 3 GitHub marked all four checks required (`isRequired` true), all four passed, and it reported the pull request mergeable (`CLEAN`); the maintainer merged it at 21:01:24 UTC as `a44191f`. Before deleting, `pr-1-follow-up` (`95ed293`) and `record-repository-settings` (`78dac28`) were ancestors of `main`; `pr-1-repository-standard` (`a9e3a7f`) was not, and of its four files the two session records match `main` and the other two were superseded by PR 2. `git push origin --delete` removed all three, and `git ls-remote --heads origin` lists only `main`. The social preview: `usesCustomOpenGraphImage` true, and the image GitHub serves is 1200×630 with the same SHA-256 as `public/assets/brand/social-card.png`. Automatic deletion of head branches on merge is off |
 | SonarQube Cloud on `main` and the suppressions (HUR-016), 2026-12-07 | Public API: `main` analysed at 21:40:35 UTC on `842de3c` (quality gate red: security rating 3 on new code, threshold 1; the other four conditions pass); 7 open findings, exactly the seven left for review (S8543 at `release.yml` 111 and 112, S4036 at `check-attribution.ts` 31, `lib/repo.ts` 28 and 34 and `session.ts` 48, S5332 at `check-site.ts` 35), and none of the seven fixed ones; no hotspot. After `NOSONAR` was added, SonarQube for IDE in VS Code showed no SonarQube diagnostic on any of the five files, where it had shown S8543 on both refresh lines and S5332 before. SonarQube Cloud's verdict waits for its next analysis of `main` |
 | PR 10 merged, 2026-12-09 | GitHub: squashed and merged by the maintainer at 21:04:11 UTC as `0ea15ed` (head `57491d8`); on `0ea15ed` the four required checks passed, all from GitHub Actions (app ID 15368), and `codecov/patch` passed; CI and Attribution passed on `main`. GitHub deleted the branch `uat-run-order`, and `git ls-remote --heads origin` lists only `main`; the local branch, whose tree matched `main`'s, was deleted at the maintainer's request. Copilot's two comments on #8 answered and both threads resolved (`isResolved` true). SonarQube Cloud: no check on #10 and no analysis job since 2026-12-07 21:40:56 UTC |
+| SonarQube Cloud on PR 11 and its merge, 2026-12-09 | SonarQube CLI: `api/ce/activity` shows PR 11 analysed from a job submitted at 21:22:58 UTC, a minute after the push, and `main` from one at 21:24:04 UTC; `sonar qg status --pull-request 11`: passed; `sonar list issues --pull-request 11`: 0; `api/project_analyses/search`: `main` analysed at 21:23:43 UTC on `56631b9`, and `sonar qg status` on `main` passed. GitHub: on #11 the check "SonarCloud Code Analysis" passed beside the four required checks, and on `56631b9` all five passed. The ruleset's required checks are still the four |
 | SonarQube Cloud after the app's access was fixed (HUR-016), 2026-12-09 | SonarQube CLI: `api/ce/activity` shows a job submitted at 21:17:45 UTC, succeeded; `api/project_analyses/search` shows `main` analysed at 21:17:23 UTC on `0ea15ed`, with the event "QUALITY_GATE: Green (was Red)". `sonar qg status --all`: passed, all five conditions, security rating A on new code. `sonar list issues` on `main`: 0 open; `api/issues/search` with status closed lists the seven as FIXED at 21:17:23 UTC. GitHub: on `0ea15ed` a check suite from `sonarqubecloud` and its check run "SonarCloud Code Analysis", success |
 | SonarQube CLI 1.14.0 (HUR-016), 2026-12-07 and 2026-12-09 | Signed in to SonarQube Cloud, organisation `iarjunganesh`. `sonar list issues` on `main`: the seven findings above, from the `842de3c` analysis. `sonar qg status`: failed on security rating on new code (C), its breakdown naming only S8543 at `release.yml` 111 and 112; reliability, maintainability, duplication and hotspots pass. `api/ce/activity`: four jobs, the last at 21:40:56 UTC on 2026-12-07, one failed because automatic analysis was disabled; queue empty on both days; `api/navigation/component`: `autoscanEnabled` true. GitHub's check suites on `4f00b06`, `842de3c` and `1f1bde9`: Vercel, Codecov, Claude and GitHub Actions, no SonarQube Cloud. `sonar analyze secrets` over the 166 tracked files: no secret. `sonar analyze` on the five suppressed files: skipped, Vortex not available |
 | UAT dry run in table order (HUR-001), Edge 158, local `npm run dev`, scripted with Playwright, 2026-12-07 | Not a UAT result. The browser first left as an earlier visit might: W02's IT task verified, the page on Policy retrieval, where there is no reset button. Following the script: Lifecycle & assurance, then Reset synthetic workspace, returned the IT task to reported ("IT · Required", no evidence line). UAT-01 to UAT-06 then in table order: blank and spaces each "Evidence reference required"; W02 review after IT, review after the report, complete after the last, 3 history rows; 8 roster rows, teams 2 + 3 + 2 + 1, Active 6, joining 1, leaving 1, verified workflows 1 / 2; "annual leave" P01-EN, "semester" P01-SV; back on Lifecycle & assurance, complete after the reload and review after the reset. No console message |
@@ -342,7 +350,6 @@ NOT RUN:
 - a screen reader on the clickable diagrams;
 - the release workflow and its dependency refresh job on GitHub, which run only for a release
   tag;
-- SonarQube Cloud on a pull request since its app's access was fixed: none has been analysed yet;
 - the name derivation on the real Statistics Sweden files after HUR-016's folder rule: the archive
   is not kept, and only the unit test ran;
 - the headers on a host, because nothing is deployed;
@@ -410,8 +417,9 @@ These need the maintainer:
     Its generated names would fail the name checks, which accept only names from the Statistics
     Sweden list. It is not Swedish, and its generator is not documented. A possible input for the
     research set in PR 9, without the names.
-- **SonarQube Cloud on pull requests.** Since the maintainer gave its GitHub app access on
-  2026-12-09 it analyses `main`; whether it analyses pull requests is not yet seen.
+- **Whether to require SonarQube Cloud's check.** `SonarCloud Code Analysis` now runs on every
+  pull request, but the ruleset does not require it. Requiring it would also block merges
+  whenever SonarQube Cloud is slow or down.
 - **Whether to add the `CODECOV_TOKEN` secret** anyway: Codecov has processed every upload so far
   without it.
 - **The `DEPS_BOT_TOKEN` secret** for the dependency refresh ([docs/RELEASING.md](docs/RELEASING.md)).

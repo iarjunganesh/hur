@@ -33,7 +33,8 @@ Checked on 2026-12-06 with `npm run check`, `npm run eval` and `npm run lint:md`
   `main` at the licence commit and PR 1, then nothing until `main` at `842de3c`, whose analysis
   confirmed seven fixes and failed the quality gate on the seven findings since suppressed (under
   Security). Pushes reached it only after the maintainer gave its GitHub app access to the
-  repository on 2026-12-09; its analysis of `main` at `0ea15ed` then passed the quality gate.
+  repository on 2026-12-09; its analysis of `main` at `0ea15ed` then passed the quality gate, and
+  it has analysed pull requests since, starting with #11.
 - **Theme-aware SVG diagrams and a README banner** in place of the Mermaid diagrams. Each master
   holds a light and a dark palette; `npm run render` writes the variants, and `npm run check:assets`
   fails if a variant is stale or a declared colour pair misses WCAG AA in either theme.
