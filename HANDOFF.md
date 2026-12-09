@@ -4,9 +4,10 @@ The shared state for every person and coding agent. It is tracked and public: wr
 public-safe state, with no account or billing details, private correspondence or chat transcripts.
 [AGENTS.md](AGENTS.md) holds the rules.
 
-Last update: 2026-12-09. On the branch `uat-run-order` (HUR-001): Copilot's two review comments
-on PR 8 were both right, so the UAT script now starts from a reset and runs its cases in order,
-and a second dry run in table order matched every expected result. With the maintainer's
+Last update: 2026-12-09. PR 10 merged as `0ea15ed`, squashed, and its branch is deleted. It
+carried the UAT fix (HUR-001): Copilot's two review comments on PR 8 were both right, so the UAT
+script now starts from a reset and runs its cases in order, and a second dry run in table order
+matched every expected result; both comments are answered and resolved. With the maintainer's
 SonarQube CLI (HUR-016): SonarQube Cloud has run nothing since `842de3c`, and its GitHub app gets
 no check suite on this repository's commits, so its access to the repository needs checking.
 At the maintainer's request the session records in `docs/sessions/` are removed, and
@@ -65,7 +66,7 @@ and the dry run is not a UAT result. [docs/ba/CONTRIBUTIONS.md](docs/ba/CONTRIBU
 unchanged: no analyst contribution exists yet. The BRD, process and KPI drafts were not changed;
 they change only with what the analyst finds.
 
-Copilot's review of #8 then found two real gaps, on the branch `uat-run-order`: the demo restores
+Copilot's review of #8 then found two real gaps, fixed in PR 10 (`0ea15ed`): the demo restores
 its state from earlier visits in the same browser, so W02 might not start as the script says, and
 in table order UAT-06 reloaded on Policy retrieval, which shows neither W02 nor the reset button.
 The script now says to run the cases in order after a reset, and UAT-06 returns to Lifecycle &
@@ -99,8 +100,8 @@ request, both already in `main`. SonarQube Cloud did not analyse PR 5 or the mer
     as separate steps, so each `# NOSONAR` is a YAML comment on its command's line.
 
   PR 9 carried the suppressions and merged at 21:50:42 UTC as `4f00b06`. SonarQube Cloud has not
-  analysed it: on 2026-12-09 its latest analysis was still `842de3c`, with the gate red and the
-  same seven findings open.
+  analysed it, nor PR 10 or its merge: on 2026-12-09 after 21:04 UTC its latest analysis was still
+  `842de3c`, with the gate red and the same seven findings open.
 
 **Session records removed, 2026-12-09.** At the maintainer's request the 27 files in
 `docs/sessions/` are deleted: a record per session, the folder's README and a template, all kept
@@ -299,7 +300,7 @@ repository. The machine's default `node` is still the v27 pre-release.
 
 | Check | Result |
 | --- | --- |
-| `npm run check` | Passed on 2026-12-09, on the branch `uat-run-order`, on Node.js 26.14.0 (npm 11.21.3) and again on the local v27.0.0-alpha pre-release: 60 of 60 tests; domain rules at 100% line, branch and function coverage; 13 JSON files (the ignored `.claude/settings.local.json` no longer counts now that Git lists the files), docs (37 files), site (30 files) and 23 contrast pairs pass; 5 SVG masters and 3 site copies current, with AA colour pairs in both themes; the name list valid, the 100-person workforce current and every rule holding |
+| `npm run check` | Passed on 2026-12-09, on the branch `handoff-after-pr-10`, on Node.js 26.14.0 (npm 11.21.3) and again on the local v27.0.0-alpha pre-release: 60 of 60 tests; domain rules at 100% line, branch and function coverage; 13 JSON files (the ignored `.claude/settings.local.json` no longer counts now that Git lists the files), docs (37 files), site (30 files) and 23 contrast pairs pass; 5 SVG masters and 3 site copies current, with AA colour pairs in both themes; the name list valid, the 100-person workforce current and every rule holding |
 | `npm run eval` | Passed on both on 2026-12-09: 5 of 5 keyword smoke cases |
 | `npm run lint:md` | Passed on both on 2026-12-09: 0 issues in 37 files (markdownlint-cli2 0.24.2) |
 | `npm run refresh:deps` | Ran on 2026-12-06: every pin already at its latest stable release |
@@ -322,6 +323,7 @@ repository. The machine's default `node` is still the v27 pre-release.
 | Repository settings, 2026-12-07 | Before: no ruleset, `main` unprotected, private vulnerability reporting off, vulnerability alerts off (404), automated security fixes off. Set through `gh api`: the ruleset created (ID 28968506), and `PUT` on private vulnerability reporting, vulnerability alerts and automated security fixes, each answered 204. Read back: the rules GitHub applies to `main` are deletion, non-fast-forward, pull request and required status checks, with the four contexts above; the ruleset has no bypass actors and `current_user_can_bypass` is `never`; private vulnerability reporting `true`; vulnerability alerts 204; automated security fixes enabled and not paused; `security_and_analysis` shows Dependabot security updates, secret scanning and push protection enabled. The social preview was then GitHub's generated image (`usesCustomOpenGraphImage` false) |
 | PR 3 and the branches, 2026-12-07 | On PR 3 GitHub marked all four checks required (`isRequired` true), all four passed, and it reported the pull request mergeable (`CLEAN`); the maintainer merged it at 21:01:24 UTC as `a44191f`. Before deleting, `pr-1-follow-up` (`95ed293`) and `record-repository-settings` (`78dac28`) were ancestors of `main`; `pr-1-repository-standard` (`a9e3a7f`) was not, and of its four files the two session records match `main` and the other two were superseded by PR 2. `git push origin --delete` removed all three, and `git ls-remote --heads origin` lists only `main`. The social preview: `usesCustomOpenGraphImage` true, and the image GitHub serves is 1200×630 with the same SHA-256 as `public/assets/brand/social-card.png`. Automatic deletion of head branches on merge is off |
 | SonarQube Cloud on `main` and the suppressions (HUR-016), 2026-12-07 | Public API: `main` analysed at 21:40:35 UTC on `842de3c` (quality gate red: security rating 3 on new code, threshold 1; the other four conditions pass); 7 open findings, exactly the seven left for review (S8543 at `release.yml` 111 and 112, S4036 at `check-attribution.ts` 31, `lib/repo.ts` 28 and 34 and `session.ts` 48, S5332 at `check-site.ts` 35), and none of the seven fixed ones; no hotspot. After `NOSONAR` was added, SonarQube for IDE in VS Code showed no SonarQube diagnostic on any of the five files, where it had shown S8543 on both refresh lines and S5332 before. SonarQube Cloud's verdict waits for its next analysis of `main` |
+| PR 10 merged, 2026-12-09 | GitHub: squashed and merged by the maintainer at 21:04:11 UTC as `0ea15ed` (head `57491d8`); on `0ea15ed` the four required checks passed, all from GitHub Actions (app ID 15368), and `codecov/patch` passed; CI and Attribution passed on `main`. GitHub deleted the branch `uat-run-order`, and `git ls-remote --heads origin` lists only `main`; the local branch, whose tree matched `main`'s, was deleted at the maintainer's request. Copilot's two comments on #8 answered and both threads resolved (`isResolved` true). SonarQube Cloud: no check on #10 and no analysis job since 2026-12-07 21:40:56 UTC |
 | SonarQube CLI 1.14.0 (HUR-016), 2026-12-07 and 2026-12-09 | Signed in to SonarQube Cloud, organisation `iarjunganesh`. `sonar list issues` on `main`: the seven findings above, from the `842de3c` analysis. `sonar qg status`: failed on security rating on new code (C), its breakdown naming only S8543 at `release.yml` 111 and 112; reliability, maintainability, duplication and hotspots pass. `api/ce/activity`: four jobs, the last at 21:40:56 UTC on 2026-12-07, one failed because automatic analysis was disabled; queue empty on both days; `api/navigation/component`: `autoscanEnabled` true. GitHub's check suites on `4f00b06`, `842de3c` and `1f1bde9`: Vercel, Codecov, Claude and GitHub Actions, no SonarQube Cloud. `sonar analyze secrets` over the 166 tracked files: no secret. `sonar analyze` on the five suppressed files: skipped, Vortex not available |
 | UAT dry run in table order (HUR-001), Edge 158, local `npm run dev`, scripted with Playwright, 2026-12-07 | Not a UAT result. The browser first left as an earlier visit might: W02's IT task verified, the page on Policy retrieval, where there is no reset button. Following the script: Lifecycle & assurance, then Reset synthetic workspace, returned the IT task to reported ("IT · Required", no evidence line). UAT-01 to UAT-06 then in table order: blank and spaces each "Evidence reference required"; W02 review after IT, review after the report, complete after the last, 3 history rows; 8 roster rows, teams 2 + 3 + 2 + 1, Active 6, joining 1, leaving 1, verified workflows 1 / 2; "annual leave" P01-EN, "semester" P01-SV; back on Lifecycle & assurance, complete after the reload and review after the reset. No console message |
 | UAT dry run (HUR-001), Edge 158, local `npm run dev`, scripted with Playwright, 2026-12-07 | Not a UAT result. From cleared storage: W02 "Offboarding · Simon Nilsson" in review, IT reported, Operations pending, Payroll verified; the IT task offers Verify demo evidence and Reopen. An empty reference and one of spaces each showed "Evidence reference required" and left the task reported; cancelling the prompt changed nothing. DEMO-IT-007 verified IT (workflow still review); Report done, then DEMO-OPS-003, verified Operations, and the workflow became complete; the history listed the three changes. Complete after a reload, review after Reset synthetic workspace. Overview: 8 roster rows; teams 2 + 3 + 2 + 1; Active 6, joining 1, leaving 1; verified workflows 0 / 2. Keyword search: "annual leave" gave P01-EN, "semester" P01-SV. No console message |
@@ -537,3 +539,5 @@ those records were removed then, and Git keeps them; this log is now the only re
   check suites); at the maintainer's request the session records removed and `session:end` made
   to write none; committed on the branch `uat-run-order` with the UAT fix, at the maintainer's
   go-ahead.
+- 2026-12-09, agent label `claude`, HUR-001: PR 10's squashed merge recorded, the merged local
+  branch deleted at the maintainer's request, on the branch `handoff-after-pr-10`.
