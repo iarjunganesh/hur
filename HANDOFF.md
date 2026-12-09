@@ -4,8 +4,13 @@ The shared state for every person and coding agent. It is tracked and public: wr
 public-safe state, with no account or billing details, private correspondence or chat transcripts.
 [AGENTS.md](AGENTS.md) holds the rules.
 
-Last update: 2026-12-09. PR 10 merged as `0ea15ed`, squashed, and its branch is deleted. It
-carried the UAT fix (HUR-001): Copilot's two review comments on PR 8 were both right, so the UAT
+Last update: 2026-12-09. On the branch `handoff-pr-analysis-and-prompt`: the session prompt no
+longer asks for today's task. The agent chooses it, by the start-of-session check: unfinished
+work that Git or GitHub confirms, then the first open step in the plan, passing one that waits for
+a person only where the plan allows. PR 11 merged as `56631b9`, squashed, and its branch is
+deleted. SonarQube Cloud now analyses pull requests too: it passed #11 with no finding, and its
+check appears beside the required ones. Before that, PR 10 merged as `0ea15ed`, squashed. It carried the UAT fix
+(HUR-001): Copilot's two review comments on PR 8 were both right, so the UAT
 script now starts from a reset and runs its cases in order, and a second dry run in table order
 matched every expected result; both comments are answered and resolved. HUR-016 is done:
 SonarQube Cloud's GitHub app had no access to this repository, so pushes never reached it; the
@@ -29,30 +34,42 @@ descriptions; and HUR-015's site names redrawn to widely shared ones.
 
 ## Session prompt
 
-Paste this into any coding agent (Claude Code, Codex, GitHub Copilot) to start a session. Fill in
-the last line, or leave it empty to take the next step below.
+Paste this into any coding agent (Claude Code, Codex, GitHub Copilot) to start a session. The
+agent chooses the task itself, by the start-of-session check below; to give it a different task,
+name it after the prompt.
 
 ```text
-You are working on HuR, in this repository.
-1. Open HANDOFF.md and run its start-of-session check, which has you read the rules in AGENTS.md
-   and start your session. Use claude, codex or copilot as your agent label.
-2. Tell me the result of npm run check, the task you are taking, its scope and its acceptance
-   criteria. Then work on that task only.
-3. Ask me before anything that writes to GitHub, publishes, costs money or needs an account.
-4. Before you stop, follow "End every session" in AGENTS.md.
-Today's task:
+Resume HuR from the shared repository state.
+1. Read AGENTS.md and HANDOFF.md, and run the start-of-session check in HANDOFF.md, including
+   the session lock. Use claude, codex or copilot as your agent label.
+2. Compare the latest entries in the handoff's session log, its Current state and Next step with
+   Git, GitHub and docs/BACKLOG.md, whichever agent wrote them. An ended session alone does not
+   mean its task is complete.
+3. Resume verified unfinished work first. Otherwise select the first unfinished step in
+   docs/PR-PLAN.md order. If it needs a person or an approval, report the blocker, and take a
+   later step only if the plan lets it start first.
+4. Start the session with the selected task ID. Report the task, its scope, its acceptance
+   criteria and the result of npm run check. Then work on that task only.
+5. Ask me before anything that writes to GitHub, publishes, costs money or needs an account.
+6. Before you stop, follow "End every session" in AGENTS.md.
 ```
 
 ## Start-of-session check
 
-1. Read [AGENTS.md](AGENTS.md), then this file, then [docs/BACKLOG.md](docs/BACKLOG.md).
-2. Run `git status` and `git log --oneline -5`, and compare them with this file. Never assume a
-   change was committed, pushed or merged until Git or GitHub shows it.
+1. Read [AGENTS.md](AGENTS.md), then this file, then [docs/BACKLOG.md](docs/BACKLOG.md) and
+   [docs/PR-PLAN.md](docs/PR-PLAN.md).
+2. Run `git status` and `git log --oneline -5`, and list the open pull requests on GitHub if you
+   can. Compare them with the latest session-log entries, Current state and Next step below.
+   Never assume a change was committed, pushed or merged until Git or GitHub shows it, and an
+   ended session does not mean its task is done.
 3. Run `npm run session:status`. If another session holds the lock, stop and ask the maintainer.
-   Otherwise run `npm run session:start -- --agent <label> --task <ID>`.
-4. Run `npm ci` if `node_modules/` is missing or `package-lock.json` changed, then
+4. Choose one task. First, unfinished work that this file describes and Git or GitHub confirms,
+   such as an open pull request. Otherwise, the first step in the plan's status table that is not
+   done. If that step needs a person or an approval, report what blocks it, and take the first
+   later step the plan lets start before it. A task the maintainer names comes first.
+5. Run `npm run session:start -- --agent <label> --task <ID>` with that task's ID.
+6. Run `npm ci` if `node_modules/` is missing or `package-lock.json` changed, then
    `npm run check`.
-5. Take the next step below, and only that.
 
 ## Current state — 2026-12-09
 
@@ -106,6 +123,11 @@ request, both already in `main`. SonarQube Cloud did not analyse PR 5 or the mer
   every `NOSONAR`, the two YAML comments included. The quality gate turned green: no open finding,
   and every condition passes, security rating A on new code among them. Its app now posts a
   "SonarCloud Code Analysis" check on GitHub, which no commit had before.
+
+  It analyses pull requests too. The first push after the fix, to #11, was analysed at 21:22:58
+  UTC, a minute later: the gate passed with no finding, and the check passed on GitHub beside the
+  four required ones. It is not one of the ruleset's required checks. #11 merged as `56631b9`,
+  and SonarQube Cloud's analysis of `main` there passed too.
 
 **Session records removed, 2026-12-09.** At the maintainer's request the 27 files in
 `docs/sessions/` are deleted: a record per session, the folder's README and a template, all kept
@@ -304,7 +326,7 @@ repository. The machine's default `node` is still the v27 pre-release.
 
 | Check | Result |
 | --- | --- |
-| `npm run check` | Passed on 2026-12-09, on the branch `handoff-after-pr-10`, on Node.js 26.14.0 (npm 11.21.3) and again on the local v27.0.0-alpha pre-release: 60 of 60 tests; domain rules at 100% line, branch and function coverage; 13 JSON files (the ignored `.claude/settings.local.json` no longer counts now that Git lists the files), docs (37 files), site (30 files) and 23 contrast pairs pass; 5 SVG masters and 3 site copies current, with AA colour pairs in both themes; the name list valid, the 100-person workforce current and every rule holding |
+| `npm run check` | Passed on 2026-12-09, on the branch `handoff-pr-analysis-and-prompt`, on Node.js 26.14.0 (npm 11.21.3) and again on the local v27.0.0-alpha pre-release: 60 of 60 tests; domain rules at 100% line, branch and function coverage; 13 JSON files (the ignored `.claude/settings.local.json` no longer counts now that Git lists the files), docs (37 files), site (30 files) and 23 contrast pairs pass; 5 SVG masters and 3 site copies current, with AA colour pairs in both themes; the name list valid, the 100-person workforce current and every rule holding |
 | `npm run eval` | Passed on both on 2026-12-09: 5 of 5 keyword smoke cases |
 | `npm run lint:md` | Passed on both on 2026-12-09: 0 issues in 37 files (markdownlint-cli2 0.24.2) |
 | `npm run refresh:deps` | Ran on 2026-12-06: every pin already at its latest stable release |
@@ -328,6 +350,7 @@ repository. The machine's default `node` is still the v27 pre-release.
 | PR 3 and the branches, 2026-12-07 | On PR 3 GitHub marked all four checks required (`isRequired` true), all four passed, and it reported the pull request mergeable (`CLEAN`); the maintainer merged it at 21:01:24 UTC as `a44191f`. Before deleting, `pr-1-follow-up` (`95ed293`) and `record-repository-settings` (`78dac28`) were ancestors of `main`; `pr-1-repository-standard` (`a9e3a7f`) was not, and of its four files the two session records match `main` and the other two were superseded by PR 2. `git push origin --delete` removed all three, and `git ls-remote --heads origin` lists only `main`. The social preview: `usesCustomOpenGraphImage` true, and the image GitHub serves is 1200×630 with the same SHA-256 as `public/assets/brand/social-card.png`. Automatic deletion of head branches on merge is off |
 | SonarQube Cloud on `main` and the suppressions (HUR-016), 2026-12-07 | Public API: `main` analysed at 21:40:35 UTC on `842de3c` (quality gate red: security rating 3 on new code, threshold 1; the other four conditions pass); 7 open findings, exactly the seven left for review (S8543 at `release.yml` 111 and 112, S4036 at `check-attribution.ts` 31, `lib/repo.ts` 28 and 34 and `session.ts` 48, S5332 at `check-site.ts` 35), and none of the seven fixed ones; no hotspot. After `NOSONAR` was added, SonarQube for IDE in VS Code showed no SonarQube diagnostic on any of the five files, where it had shown S8543 on both refresh lines and S5332 before. SonarQube Cloud's verdict waits for its next analysis of `main` |
 | PR 10 merged, 2026-12-09 | GitHub: squashed and merged by the maintainer at 21:04:11 UTC as `0ea15ed` (head `57491d8`); on `0ea15ed` the four required checks passed, all from GitHub Actions (app ID 15368), and `codecov/patch` passed; CI and Attribution passed on `main`. GitHub deleted the branch `uat-run-order`, and `git ls-remote --heads origin` lists only `main`; the local branch, whose tree matched `main`'s, was deleted at the maintainer's request. Copilot's two comments on #8 answered and both threads resolved (`isResolved` true). SonarQube Cloud: no check on #10 and no analysis job since 2026-12-07 21:40:56 UTC |
+| SonarQube Cloud on PR 11 and its merge, 2026-12-09 | SonarQube CLI: `api/ce/activity` shows PR 11 analysed from a job submitted at 21:22:58 UTC, a minute after the push, and `main` from one at 21:24:04 UTC; `sonar qg status --pull-request 11`: passed; `sonar list issues --pull-request 11`: 0; `api/project_analyses/search`: `main` analysed at 21:23:43 UTC on `56631b9`, and `sonar qg status` on `main` passed. GitHub: on #11 the check "SonarCloud Code Analysis" passed beside the four required checks, and on `56631b9` all five passed. The ruleset's required checks are still the four |
 | SonarQube Cloud after the app's access was fixed (HUR-016), 2026-12-09 | SonarQube CLI: `api/ce/activity` shows a job submitted at 21:17:45 UTC, succeeded; `api/project_analyses/search` shows `main` analysed at 21:17:23 UTC on `0ea15ed`, with the event "QUALITY_GATE: Green (was Red)". `sonar qg status --all`: passed, all five conditions, security rating A on new code. `sonar list issues` on `main`: 0 open; `api/issues/search` with status closed lists the seven as FIXED at 21:17:23 UTC. GitHub: on `0ea15ed` a check suite from `sonarqubecloud` and its check run "SonarCloud Code Analysis", success |
 | SonarQube CLI 1.14.0 (HUR-016), 2026-12-07 and 2026-12-09 | Signed in to SonarQube Cloud, organisation `iarjunganesh`. `sonar list issues` on `main`: the seven findings above, from the `842de3c` analysis. `sonar qg status`: failed on security rating on new code (C), its breakdown naming only S8543 at `release.yml` 111 and 112; reliability, maintainability, duplication and hotspots pass. `api/ce/activity`: four jobs, the last at 21:40:56 UTC on 2026-12-07, one failed because automatic analysis was disabled; queue empty on both days; `api/navigation/component`: `autoscanEnabled` true. GitHub's check suites on `4f00b06`, `842de3c` and `1f1bde9`: Vercel, Codecov, Claude and GitHub Actions, no SonarQube Cloud. `sonar analyze secrets` over the 166 tracked files: no secret. `sonar analyze` on the five suppressed files: skipped, Vortex not available |
 | UAT dry run in table order (HUR-001), Edge 158, local `npm run dev`, scripted with Playwright, 2026-12-07 | Not a UAT result. The browser first left as an earlier visit might: W02's IT task verified, the page on Policy retrieval, where there is no reset button. Following the script: Lifecycle & assurance, then Reset synthetic workspace, returned the IT task to reported ("IT · Required", no evidence line). UAT-01 to UAT-06 then in table order: blank and spaces each "Evidence reference required"; W02 review after IT, review after the report, complete after the last, 3 history rows; 8 roster rows, teams 2 + 3 + 2 + 1, Active 6, joining 1, leaving 1, verified workflows 1 / 2; "annual leave" P01-EN, "semester" P01-SV; back on Lifecycle & assurance, complete after the reload and review after the reset. No console message |
@@ -342,7 +365,6 @@ NOT RUN:
 - a screen reader on the clickable diagrams;
 - the release workflow and its dependency refresh job on GitHub, which run only for a release
   tag;
-- SonarQube Cloud on a pull request since its app's access was fixed: none has been analysed yet;
 - the name derivation on the real Statistics Sweden files after HUR-016's folder rule: the archive
   is not kept, and only the unit test ran;
 - the headers on a host, because nothing is deployed;
@@ -357,6 +379,8 @@ HUR-001: **the analyst** runs the six cases in [docs/ba/UAT.md](docs/ba/UAT.md),
 W02's offboarding (UAT-01 to UAT-03), and records the date, browser, actual results, defects and
 feedback. The maintainer decides how the analyst reaches the demo. Then the requirements the
 analyst changes are revised, and their contribution is recorded once it is real and reviewed.
+While HUR-001 waits for the analyst, the next step an agent can take is PR 3, the browser tests
+(HUR-003), which [docs/PR-PLAN.md](docs/PR-PLAN.md) lets start first.
 
 ## Decisions already made
 
@@ -410,8 +434,9 @@ These need the maintainer:
     Its generated names would fail the name checks, which accept only names from the Statistics
     Sweden list. It is not Swedish, and its generator is not documented. A possible input for the
     research set in PR 9, without the names.
-- **SonarQube Cloud on pull requests.** Since the maintainer gave its GitHub app access on
-  2026-12-09 it analyses `main`; whether it analyses pull requests is not yet seen.
+- **Whether to require SonarQube Cloud's check.** `SonarCloud Code Analysis` now runs on every
+  pull request, but the ruleset does not require it. Requiring it would also block merges
+  whenever SonarQube Cloud is slow or down.
 - **Whether to add the `CODECOV_TOKEN` secret** anyway: Codecov has processed every upload so far
   without it.
 - **The `DEPS_BOT_TOKEN` secret** for the dependency refresh ([docs/RELEASING.md](docs/RELEASING.md)).
@@ -542,3 +567,7 @@ those records were removed then, and Git keeps them; this log is now the only re
 - 2026-12-09, agent label `claude`, HUR-016: after the maintainer gave SonarQube Cloud's GitHub app
   access, its analysis of `main` read with the CLI (gate passed, no open finding) and recorded in
   this handoff, the backlog and the changelog, on the branch `handoff-after-pr-10`.
+- 2026-12-09, agent label `claude`, HUR-010: SonarQube Cloud's analysis of PR 11 and of its merge
+  recorded; the session prompt and the start-of-session check made to choose the task themselves,
+  from the handoff, Git and the plan's order, with AGENTS.md, the plan and the changelog to
+  match, on the branch `handoff-pr-analysis-and-prompt`.

@@ -33,7 +33,8 @@ Checked on 2026-12-06 with `npm run check`, `npm run eval` and `npm run lint:md`
   `main` at the licence commit and PR 1, then nothing until `main` at `842de3c`, whose analysis
   confirmed seven fixes and failed the quality gate on the seven findings since suppressed (under
   Security). Pushes reached it only after the maintainer gave its GitHub app access to the
-  repository on 2026-12-09; its analysis of `main` at `0ea15ed` then passed the quality gate.
+  repository on 2026-12-09; its analysis of `main` at `0ea15ed` then passed the quality gate, and
+  it has analysed pull requests since, starting with #11.
 - **Theme-aware SVG diagrams and a README banner** in place of the Mermaid diagrams. Each master
   holds a light and a dark palette; `npm run render` writes the variants, and `npm run check:assets`
   fails if a variant is stale or a declared colour pair misses WCAG AA in either theme.
@@ -114,7 +115,9 @@ Checked on 2026-12-06 with `npm run check`, `npm run eval` and `npm run lint:md`
   in Edge 158: a click on a region and Enter on a button both show the text, the regions are not
   focusable, and the console is clean at 1280 and 390 pixels wide.
 - **A session prompt** at the top of [HANDOFF.md](HANDOFF.md) to paste into any coding agent.
-  `check-docs` requires the section.
+  The agent chooses its task itself: unfinished work that Git or GitHub confirms first, then the
+  first open step in the pull request plan, passing one that waits for a person only where the
+  plan allows. `check-docs` requires the section.
 - **Licences** ([ADR-005](docs/decisions/005-licensing.md)): AGPL-3.0-or-later for the code
   (`LICENSE`) and CC BY 4.0 for the documentation, diagrams and synthetic data (`LICENSE-DOCS`).
   Both are the unmodified texts from gnu.org and creativecommons.org. The HuR name and logo are not
