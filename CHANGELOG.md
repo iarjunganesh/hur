@@ -147,6 +147,12 @@ Checked on 2026-12-06 with `npm run check`, `npm run eval` and `npm run lint:md`
   there was no button for it. Each step now names the view, task and button the demo shows, and
   the expected results its counts. A dry run of all six in Edge 158 against `npm run dev` matched
   every expected result. No step has been run by the analyst.
+  - **In order, from any browser.** Copilot's review of #8 found two gaps: the browser keeps the
+    demo's state from earlier visits, which could change W02's starting point, and UAT-06 reloaded
+    on Policy retrieval, where W02 and the reset button are not shown. The script now resets the
+    workspace before UAT-01 and returns to Lifecycle & assurance for UAT-06. A second dry run,
+    from a browser left with W02's IT task verified and on Policy retrieval, ran all six in table
+    order and matched every expected result.
 - **Saved state fails closed.** Browser state that does not match the seed (unknown workflows or
   tasks, invalid states, a verified task without evidence) is discarded, not trusted. Evidence
   references are trimmed and capped at 120 characters, and the event history at 200 entries. The
