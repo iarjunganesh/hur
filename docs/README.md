@@ -38,8 +38,3 @@ work on it. [`HANDOFF.md`](../HANDOFF.md) holds the current state and the next s
 
 - [screenshots/](screenshots/README.md): the README's screenshots of the running demo, with the
   date and browser they were taken in.
-
-## Sessions
-
-- [sessions/](sessions/README.md): one record per scripted working session, written by
-  `npm run session:end`.

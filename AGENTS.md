@@ -24,7 +24,7 @@ fictional policies.
 ## Rules that must not be broken
 
 - **Synthetic data only.** No real CVs, employee or candidate details, permit records, personal
-  identity numbers or other personal identifiers in the repository, tests, sessions, issues or
+  identity numbers or other personal identifiers in the repository, tests, the handoff, issues or
   Hugging Face uploads. `scripts/check-site.ts` scans the deployable files for these shapes;
   the scan reduces risk and proves nothing. Every person is fictional. Names come only from the
   Statistics Sweden list, drawn at random by `scripts/lib/names.ts`, never typed in or chosen
@@ -128,7 +128,7 @@ A change is done when:
 | `public/` | The deployable static site: `index.html`, `styles.css`, `data/seed.json` (synthetic records), `assets/brand/`, `assets/diagrams/` (copies that `npm run render` writes), the 404 page, manifest, robots and sitemap, and the generated, Git-ignored `app.js` and `lib/*.js` |
 | `scripts/` | TypeScript run by Node: the local server, the checks (`check*.ts`), the SVG renderer, the workforce generator, the name-list derivation, the evaluation, the session CLI, release notes, the dependency refresh and the attribution check; `lib/` holds their shared helpers |
 | `tests/` | Node test runner suites, in TypeScript, for the domain rules and the scripts |
-| `docs/` | Product, backlog, roadmap, claims, releasing and the dependency refresh report, the pull request plan, architecture diagrams, decisions, brand, BA templates, screenshots and session records; indexed in `docs/README.md` |
+| `docs/` | Product, backlog, roadmap, claims, releasing and the dependency refresh report, the pull request plan, architecture diagrams, decisions, brand, BA templates and screenshots; indexed in `docs/README.md` |
 | `huggingface/` | The synthetic retrieval smoke set, the generated 100-person synthetic workforce, the Statistics Sweden name list it draws on, and the plans for an optional dataset and Space |
 
 `scripts/check-docs.ts` fails if a top-level directory is missing from this table, or if the
@@ -151,7 +151,9 @@ record brand changes in the handoff.
   check, current state, next step, decisions, open items and the session log. Conversation
   history does not move between tools. It is tracked and public: write only public-safe state, no
   account or billing details, no private correspondence and no chat transcripts.
-- `docs/sessions/` keeps one record per scripted session, written by `npm run session:end`.
+- `npm run session:start` takes a local lock, the ignored `.hur-session.lock`, so that two writers
+  never share a checkout. The agent label names the tool that held it; it is not authorship. The
+  handoff's session log is the only record of a session: nothing else is written.
 - `.local/` is the ignored home for what cannot be published: account and billing notes, private
   measurements, notes about one machine. It is durable: never delete or clear it without the
   maintainer asking, and never commit it.
@@ -164,9 +166,8 @@ record brand changes in the handoff.
    Inspect the diff and the changed files.
 2. Update `HANDOFF.md` (current state, actual evidence, open items, one concrete next step and a
    session-log entry), `docs/BACKLOG.md`, `CHANGELOG.md` and decision records if applicable.
-3. Run `npm run session:end -- --summary "what changed" --checks "commands and outcomes" --next "next task"`.
-   It writes the session record and releases the local lock. Commit the handoff and session
-   record with the changes only when the maintainer approves.
+3. Run `npm run session:end`. It refuses until the handoff has changed, then releases the local
+   lock. Commit the handoff with the changes only when the maintainer approves.
 4. If a session was interrupted, the next agent reconciles the files and Git with the handoff
    (`npm run session:abandon -- --confirm yes` only after checking no one else is editing). Locks
    are local, not distributed: never run two writers on one checkout.

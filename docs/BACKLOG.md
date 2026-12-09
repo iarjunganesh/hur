@@ -4,7 +4,7 @@ One task at a time. [`PR-PLAN.md`](PR-PLAN.md) orders the open tasks into pull r
 
 | ID | Status | Outcome and acceptance | Pull request |
 | --- | --- | --- | --- |
-| HUR-000 | Done | Source, synthetic demo, checks, handoff and documentation present. Verification in the session records of 2026-12-05. | Baseline |
+| HUR-000 | Done | Source, synthetic demo, checks, handoff and documentation present. Its verification was recorded in the scaffold's session records, which Git keeps from the baseline commit `c85d3e3`. | Baseline |
 | HUR-000B | Done | Brand SVGs, PNG icons, social preview, design tokens, guidelines and UI integration. | Baseline |
 | HUR-010 | Done; merged with PR 1 | The maintainer's repository standard ([ADR-003](decisions/003-repository-standard.md)), the TypeScript conversion ([ADR-004](decisions/004-typescript-and-target-stack.md)) and the fixes from the full scan. Accepted when `npm run check`, `eval` and `lint:md` pass and the UI is checked in a browser. | PR 1 |
 | HUR-013 | Done; merged with PR 1 | A 100-person synthetic workforce generated from a fixed seed, with no protected characteristics or pay. Accepted when the generator is deterministic, `check:data` fails on drift or a broken rule, and the tests hold every rule. Wiring it into the site is not part of this task. | PR 1 |

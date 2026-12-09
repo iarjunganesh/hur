@@ -139,6 +139,12 @@ Checked on 2026-12-06 with `npm run check`, `npm run eval` and `npm run lint:md`
   stack and the architecture, all matching the claim matrix.
 - **The Swedish offboarding policy** (P03-SV) now says, like the English one, that a reported
   success is not enough on its own.
+- **No session records.** At the maintainer's request `docs/sessions/` is gone, with its
+  per-session records, README and template, which Git keeps. `npm run session:end` now refuses
+  until the handoff has changed and then releases the lock, without writing a file or taking
+  flags, and `session:abandon` releases the lock the same way. The handoff's session log is the
+  only record of a session. Checked by running `session:start` and `session:end` and by
+  `npm run check`, which no longer requires the folder's README.
 
 ### Fixed
 

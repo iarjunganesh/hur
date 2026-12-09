@@ -50,7 +50,6 @@ export function checkLinks(rel: string, text: string, exists = (p: string): bool
 
 export function checkUnfinished(rel: string, text: string): string[] {
   if (!PUBLIC_DOCS.some(p => rel === p || (p.endsWith('/') && rel.startsWith(p)))) return [];
-  if (rel === 'docs/sessions/TEMPLATE.md') return [];
   return text.split('\n').flatMap((line, i) => (UNFINISHED.test(line) ? [`${rel}:${i + 1}: unfinished marker: ${line.trim().slice(0, 80)}`] : []));
 }
 

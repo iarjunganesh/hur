@@ -89,7 +89,6 @@ test('docs checks: links, unfinished markers and claims', () => {
   assert.deepEqual(checkLinks('docs/a.md', '[ok](b.md) [web](https://x.y) [anchor](#top) [bad](missing.md#x)', p => p.endsWith('b.md')), ['docs/a.md:1: broken link to missing.md#x']);
   assert.deepEqual(checkLinks('docs/a.md', '<source srcset="b-dark.svg"><img src="gone.svg" alt="x"> <img src="https://x.y/i.png">', p => p.endsWith('b-dark.svg')), ['docs/a.md:1: broken link to gone.svg']);
   assert.equal(checkUnfinished('docs/a.md', 'Owner: TBD').length, 1);
-  assert.equal(checkUnfinished('docs/sessions/TEMPLATE.md', 'TBD').length, 0);
   assert.equal(checkUnfinished('HANDOFF.md', 'TBD').length, 0);
   assert.equal(checkClaims('README.md', 'HuR is GDPR-compliant.').length, 1);
   assert.equal(checkClaims('README.md', 'The history is not tamper-proof.').length, 0);
