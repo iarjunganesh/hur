@@ -32,7 +32,8 @@ Checked on 2026-12-06 with `npm run check`, `npm run eval` and `npm run lint:md`
   Cloud's automatic analysis. The maintainer imported the project on 2026-12-07; it analysed
   `main` at the licence commit and PR 1, then nothing until `main` at `842de3c`, whose analysis
   confirmed seven fixes and failed the quality gate on the seven findings since suppressed (under
-  Security).
+  Security). Pushes reached it only after the maintainer gave its GitHub app access to the
+  repository on 2026-12-09; its analysis of `main` at `0ea15ed` then passed the quality gate.
 - **Theme-aware SVG diagrams and a README banner** in place of the Mermaid diagrams. Each master
   holds a light and a dark palette; `npm run render` writes the variants, and `npm run check:assets`
   fails if a variant is stale or a declared colour pair misses WCAG AA in either theme.
@@ -215,8 +216,9 @@ Checked on 2026-12-06 with `npm run check`, `npm run eval` and `npm run lint:md`
     `PATH` in four places in the scripts, which must find Git wherever it is installed, and the
     refresh job's two commands that resolve new versions, which is its purpose (now one step
     each, so each comment sits on its command's line). A false positive: the `http://` XML
-    namespace names the site check exempts. SonarQube for IDE stopped reporting all seven; the
-    quality gate in SonarQube Cloud is checked once `main` is analysed again.
+    namespace names the site check exempts. SonarQube for IDE stopped reporting all seven, and
+    SonarQube Cloud's analysis of `main` at `0ea15ed` closed all seven and passed the quality gate,
+    with no open finding.
 
 ## [0.1.1] - 2026-12-05
 
