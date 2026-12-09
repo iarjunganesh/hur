@@ -92,6 +92,7 @@ npm run build          # src/web/*.ts to public/*.js (ignored by Git; Vercel run
 npm run render         # write the light and dark variants of every SVG master (banner and diagrams)
 npm run generate:workforce   # write the 100-person synthetic workforce CSV from its fixed seed
 npm test               # the tests alone
+npm run test:browser   # Playwright and axe, after npm exec -- playwright install chromium --only-shell
 npm run refresh:deps   # report what the post-release dependency refresh would move (changes nothing else)
 npm run release:notes -- vX.Y.Z   # check a release tag and write its notes (docs/RELEASING.md)
 ```
@@ -128,7 +129,7 @@ A change is done when:
 | `src/` | The TypeScript source of the browser app: `web/app.ts` (UI) and `web/lib/` (the domain rules and the embedding adapter), compiled into `public/` |
 | `public/` | The deployable static site: `index.html`, `styles.css`, `data/seed.json` (synthetic records), `assets/brand/`, `assets/diagrams/` (copies that `npm run render` writes), the 404 page, manifest, robots and sitemap, and the generated, Git-ignored `app.js` and `lib/*.js` |
 | `scripts/` | TypeScript run by Node: the local server, the checks (`check*.ts`), the SVG renderer, the workforce generator, the name-list derivation, the evaluation, the session CLI, release notes, the dependency refresh and the attribution check; `lib/` holds their shared helpers |
-| `tests/` | Node test runner suites, in TypeScript, for the domain rules and the scripts |
+| `tests/` | Node test runner suites for the domain rules and scripts, and Playwright and axe suites for the browser |
 | `docs/` | Product, backlog, roadmap, claims, releasing and the dependency refresh report, the pull request plan, architecture diagrams, decisions, brand, BA templates and screenshots; indexed in `docs/README.md` |
 | `huggingface/` | The synthetic retrieval smoke set, the generated 100-person synthetic workforce, the Statistics Sweden name list it draws on, and the plans for an optional dataset and Space |
 

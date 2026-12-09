@@ -102,7 +102,7 @@ independent proof**, and the event history is local and editable, not an audit t
 | Security headers | A strict Content-Security-Policy and the usual headers, in `vercel.json` and sent by the local server | Observed on a host: nothing is deployed yet |
 | Synthetic workforce | A [100-person workforce](huggingface/dataset/README.md) generated from a fixed seed, with no protected characteristics and no pay; `npm run check` fails if the file drifts from its generator | Used by the site, which still counts its eight demo people; published on Hugging Face |
 | Fictional people | Realistic names on the site and in the dataset: a first name and a surname drawn independently from names that at least 200 people in Sweden carry (Statistics Sweden, 2020), with nothing else depending on the name. Each name on the site is one an estimated 20 or more people share ([ADR-006](docs/decisions/006-realistic-names.md)) | A guarantee: each common name is also some real people's, and a pasted real record made of two listed parts would pass the name check |
-| Accessibility | WCAG AA colour contrast checked for the site and both themes of every diagram; skip link; every clickable diagram region has a matching button | A full audit and automated browser tests (PR 3) |
+| Accessibility | axe checks all five views against its WCAG 2.2 AA rules in headless Chromium; Playwright exercises the keyboard skip link; declared colour pairs are checked for the site and both diagram themes | Full accessibility audit |
 | Stack | TypeScript, strict, compiled to a static site | Next.js, React, Zod, XState, PostgreSQL with pgvector, Python research (planned) |
 
 ## Where HuR is heading
@@ -140,7 +140,7 @@ A static site: no server, no accounts and no API keys. The browser code is stric
 Requires Node.js 26+. Works the same in PowerShell, Git Bash, macOS and Linux.
 
 ```sh
-npm ci        # TypeScript and the Node.js type definitions, nothing else
+npm ci --ignore-scripts  # installs the pinned development tools
 npm run dev   # builds, then serves http://localhost:3000 with the headers vercel.json declares
 ```
 
@@ -154,6 +154,8 @@ The checks CI runs:
 npm run check     # types, build, docs, site safety, contrast, diagrams, the workforce data, tests with 100% domain coverage
 npm run eval      # the keyword-retrieval smoke set (5 synthetic cases; not a benchmark)
 npm run lint:md   # Markdown lint
+npm exec -- playwright install chromium --only-shell  # once per pinned browser version
+npm run test:browser  # five views, lifecycle, search, keyboard navigation and axe
 ```
 
 ## Documentation

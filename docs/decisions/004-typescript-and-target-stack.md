@@ -15,8 +15,9 @@
 - The configuration is strict (`strict`, `noUncheckedIndexedAccess`), and `erasableSyntaxOnly`
   keeps every file runnable by type stripping: no enums, namespaces or parameter properties.
 - Imports carry their `.ts` extension; the browser build rewrites them to `.js`.
-- The only packages are development dependencies pinned to exact versions: `typescript` 7.0.2
-  and `@types/node` 26.6.11. The site ships no npm code; the opt-in model adapter imports
+- The direct packages are exact-pinned development dependencies. TypeScript and the Node.js
+  types support the build, and Playwright and axe support the browser suite. The site ships
+  no npm code; the opt-in model adapter imports
   Transformers.js 4.3.2 from the jsDelivr CDN at that exact version.
 
 **Target.** HuR grows into this stack, each layer in its own pull request with its own tests and
@@ -31,7 +32,7 @@ versions below are the latest stable ones on 2026-12-06.
 | AI inference | Transformers.js · Hugging Face | Transformers.js 4.3.2 | Built as an opt-in browser adapter; one Swedish query observed in Edge 158 |
 | Persistence | PostgreSQL · pgvector | Chosen when PR 8 is written | Planned; browser storage today |
 | AI research and evaluation | Python · PyTorch · Hugging Face | Chosen when PR 9 is written | Planned; a five-case keyword smoke set today |
-| Browser tests | Playwright · axe | Playwright 1.65.2, axe 4.14.1 | Planned (PR 3) |
+| Browser tests | Playwright · axe | Playwright 1.65.2, axe 4.14.1 | Implemented locally in PR 3 (HUR-003) |
 
 ## Context
 

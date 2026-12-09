@@ -13,6 +13,10 @@ Checked on 2026-12-06 with `npm run check`, `npm run eval` and `npm run lint:md`
 
 ### Added
 
+- **Browser and accessibility tests (HUR-003).** Ten Playwright scenarios passed in headless
+  Chromium 159 on Node.js 26.14.0. They exercise navigation, evidence gating, persistence and reset,
+  corrupted saved state, bilingual keyword search and the keyboard skip link. The five axe scans
+  found zero violations under the WCAG 2.2 AA rules tested. CI has a browser job for the suite.
 - **The maintainer's repository standard** ([ADR-003](docs/decisions/003-repository-standard.md)):
   AGENTS.md as the one rulebook for people and coding agents, CONTRIBUTING, SECURITY with private
   vulnerability reporting, a code of conduct, issue and pull request templates, CODEOWNERS, and a
