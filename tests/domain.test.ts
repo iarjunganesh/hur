@@ -21,6 +21,9 @@ test('all required evidence yields complete and original stays unchanged', () =>
   assert.equal(x.tasks[1]!.evidence, 'DEMO-2');
   x = transitionTask(x, 'T3', 'reported');
   x = transitionTask(x, 'T3', 'verified', 'DEMO-3');
+  assert.equal(workflowStatus(x), 'review');
+  x = transitionTask(x, 'T5', 'reported');
+  x = transitionTask(x, 'T5', 'verified', 'DEMO-5');
   assert.equal(workflowStatus(x), 'complete');
   assert.equal(workflowStatus(w()), 'review');
   const reopened = transitionTask(x, 'T3', 'pending');
@@ -36,11 +39,12 @@ test('unknown task and invalid state rejected', () => {
 
 test('saved state restores status and evidence only, from the seed shape', () => {
   const state = saved();
-  state[0]!.tasks[1] = {...state[0]!.tasks[1], status: 'verified', evidence: ' DEMO-9 ', label: 'Injected label', required: false};
+  state[0]!.tasks[1] = {...state[0]!.tasks[1], status: 'verified', evidence: ' DEMO-9 ', label: 'Injected label', required: false, guidance: 'Injected guidance'};
   const task = restoreWorkflows(state, seed.workflows)?.[0]?.tasks[1];
   assert.equal(task?.status, 'verified');
   assert.equal(task?.evidence, 'DEMO-9');
   assert.equal(task?.label, seed.workflows[0]!.tasks[1]!.label);
+  assert.equal(task?.guidance, seed.workflows[0]!.tasks[1]!.guidance);
   assert.equal(task?.required, true);
 });
 test('saved evidence on a task that is not verified is dropped', () => {

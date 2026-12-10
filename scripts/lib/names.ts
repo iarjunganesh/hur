@@ -1,5 +1,5 @@
 /**
- * Realistic, fictional names ([ADR-006](../../docs/decisions/006-realistic-names.md)).
+ * Realistic, fictional names ([ADR-006](../../docs/engineering/decisions/006-realistic-names.md)).
  *
  * The list holds the women's and men's first names and the surnames carried by at least
  * MINIMUM_CARRIERS people registered in Sweden on 31 December 2020, with how many people carry

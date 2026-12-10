@@ -12,5 +12,5 @@
 ## Also
 
 - [ ] `CHANGELOG.md` `[Unreleased]` says what became true and how it was checked
-- [ ] README, `docs/`, `docs/CLAIMS.md` and `HANDOFF.md` still match the code
+- [ ] README, `docs/`, `docs/product/claims.md` and `HANDOFF.md` still match the code
 - [ ] No real personal data, credentials or AI attribution in the diff, commits or this description

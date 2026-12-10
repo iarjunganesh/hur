@@ -101,7 +101,7 @@ test('docs checks: repository map, docs index, handoff and never-committed files
   const agents = '## Repository map\n\n| Path | What |\n| --- | --- |\n| `docs/` | x |\n| `gone/` | y |\n\nMore';
   assert.deepEqual(checkRepoMap(agents, ['docs/a.md', 'public/i.html', '.github/x', 'README.md']), ['AGENTS.md repository map is missing public/', 'AGENTS.md repository map lists gone/, which does not exist']);
   assert.deepEqual(checkRepoMap('# none', []), ['AGENTS.md has no "## Repository map" section']);
-  assert.deepEqual(checkDocsIndex('[A](A.md) [ba](ba/)', ['docs/README.md', 'docs/A.md', 'docs/ba/x.md', 'docs/B.md']), ['docs/README.md does not link B.md']);
+  assert.deepEqual(checkDocsIndex('[A](A.md) [Lifecycle](lifecycle/)', ['docs/README.md', 'docs/A.md', 'docs/lifecycle/x.md', 'docs/B.md']), ['docs/README.md does not link B.md']);
   assert.equal(checkHandoff('## Session prompt\n## Start-of-session check\n## Current state — x\n## Next step\n## Decisions already made\n## Open items\n## Session log').length, 0);
   assert.equal(checkHandoff('# empty').length, 7);
   assert.deepEqual(checkNeverTracked(['.env', '.env.example', '.local/notes.md', 'README.md', '.hur-session.lock']), ['.env must not be committed', '.local/notes.md must not be committed', '.hur-session.lock must not be committed']);

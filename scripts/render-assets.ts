@@ -24,10 +24,10 @@ import {ROOT, isMain, report} from './lib/repo.ts';
 /** Every master, relative to the repository root. Its variants sit beside it as -light.svg and -dark.svg. */
 export const MASTERS = [
   'public/assets/brand/banner.svg',
-  'docs/architecture/evidence-gate.svg',
-  'docs/architecture/stack.svg',
-  'docs/architecture/system.svg',
-  'docs/ba/offboarding-process.svg',
+  'docs/engineering/architecture/evidence-gate.svg',
+  'docs/engineering/architecture/stack.svg',
+  'docs/engineering/architecture/system.svg',
+  'docs/lifecycle/diagrams/offboarding-process.svg',
 ];
 
 export type Theme = 'light' | 'dark';
@@ -62,9 +62,9 @@ export const variantPath = (master: string, theme: Theme): string => master.repl
  * variant there.
  */
 export const SITE_COPIES: Readonly<Record<string, string>> = {
-  'docs/architecture/evidence-gate.svg': 'public/assets/diagrams/evidence-gate.svg',
-  'docs/architecture/system.svg': 'public/assets/diagrams/system.svg',
-  'docs/ba/offboarding-process.svg': 'public/assets/diagrams/offboarding-process.svg',
+  'docs/engineering/architecture/evidence-gate.svg': 'public/assets/diagrams/evidence-gate.svg',
+  'docs/engineering/architecture/system.svg': 'public/assets/diagrams/system.svg',
+  'docs/lifecycle/diagrams/offboarding-process.svg': 'public/assets/diagrams/offboarding-process.svg',
 };
 
 // Motion: SMIL animation elements or CSS keyframes. A master that moves must stop for readers who

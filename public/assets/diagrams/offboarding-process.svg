@@ -1,9 +1,9 @@
-<!-- Generated from docs/ba/offboarding-process.svg by scripts/render-assets.ts (light theme). Edit the master, then run npm run render. -->
+<!-- Generated from docs/lifecycle/diagrams/offboarding-process.svg by scripts/render-assets.ts (light theme). Edit the master, then run npm run render. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540" role="img" aria-labelledby="title desc">
   <title id="title">Offboarding: the as-is hypothesis and the to-be proposal</title>
   <desc id="desc">As-is, a hypothesis not observed at a real company: HR requests offboarding, IT, payroll and operations report done, and HR marks the case complete, so a report is taken as proof. To-be proposal: start offboarding, assign the required tasks, a department reports done, and someone checks whether an evidence reference was reviewed. If not, the task stays open and evidence is requested. If so, the task is verified. When every required task is verified the demo workflow closes; otherwise the remaining tasks are assigned again. Real verification is outside version 0.1. An animation runs one case through each: the as-is case closes straight through on reports, while the to-be task is sent back once for evidence, then verified and closed.</desc>
   <!-- Hand-placed master; scripts/render-assets.ts writes the -light and -dark variants.
-       A draft for the analyst's review (docs/ba/PROCESS.md); not analyst work until reviewed. -->
+       A draft for the analyst's review (docs/lifecycle/process.md); not analyst work until reviewed. -->
   <style>
 /* PALETTE (light) */
 svg { --bg:#FFFFFF; --card:#F4F8F7; --edge:#6F8584; --ink:#10292E; --muted:#52666E; --accent:#087E76; --amber:#8F5B00; --risk:#8A1C1C; }

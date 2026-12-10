@@ -1,0 +1,164 @@
+<!-- Generated from docs/lifecycle/diagrams/offboarding-process.svg by scripts/render-assets.ts (dark theme). Edit the master, then run npm run render. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">Offboarding: the as-is hypothesis and the to-be proposal</title>
+  <desc id="desc">As-is, a hypothesis not observed at a real company: HR requests offboarding, IT, payroll and operations report done, and HR marks the case complete, so a report is taken as proof. To-be proposal: start offboarding, assign the required tasks, a department reports done, and someone checks whether an evidence reference was reviewed. If not, the task stays open and evidence is requested. If so, the task is verified. When every required task is verified the demo workflow closes; otherwise the remaining tasks are assigned again. Real verification is outside version 0.1. An animation runs one case through each: the as-is case closes straight through on reports, while the to-be task is sent back once for evidence, then verified and closed.</desc>
+  <!-- Hand-placed master; scripts/render-assets.ts writes the -light and -dark variants.
+       A draft for the analyst's review (docs/lifecycle/process.md); not analyst work until reviewed. -->
+  <style>
+/* PALETTE (dark) */
+svg { --bg:#0D1117; --card:#13262A; --edge:#8FA8A6; --ink:#EAF4F2; --muted:#A9C2BF; --accent:#69D9C8; --amber:#F0B44C; --risk:#F5A8A8; }
+/* CONTRAST:
+   text: --ink on --bg
+   text: --muted on --bg
+   text: --ink on --card
+   text: --risk on --bg
+   text: --amber on --bg
+   ui: --edge on --bg
+   ui: --accent on --bg
+   ui: --amber on --bg
+*/
+.bg { fill: var(--bg); }
+.step { fill: var(--card); stroke: var(--edge); stroke-width: 2; }
+.step.end { stroke: var(--accent); stroke-width: 3; }
+.decision { fill: var(--card); stroke: var(--amber); stroke-width: 3; }
+.flow { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.plain { fill: none; stroke: var(--edge); stroke-width: 2.5; }
+.no { fill: none; stroke: var(--amber); stroke-width: 2.5; stroke-dasharray: 8 6; }
+.head-flow { fill: var(--accent); }
+.head-plain { fill: var(--edge); }
+.head-no { fill: var(--amber); }
+.divider { stroke: var(--edge); stroke-width: 1; stroke-dasharray: 2 6; }
+text { font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; fill: var(--ink); }
+.h1 { font-size: 26px; font-weight: 700; }
+.lane { font-size: 18px; font-weight: 700; }
+.box-text { font-size: 15px; font-weight: 600; }
+.small { font-size: 14px; fill: var(--muted); }
+.lede { font-size: 16px; fill: var(--muted); }
+.risk { font-size: 14px; font-weight: 700; fill: var(--risk); }
+.answer { font-size: 13px; font-weight: 700; fill: var(--amber); }
+.yes { font-size: 13px; font-weight: 700; fill: var(--muted); }
+/* Motion: one case through each process on a 12-second loop (the layer of class "motion"), and
+   the dashes of the "no" routes marching. */
+.ball-flow { fill: var(--accent); }
+.ball-plain { fill: var(--edge); }
+.ball-no { fill: var(--amber); }
+.glow { fill: none; stroke-width: 8; }
+.glow-flow { stroke: var(--accent); }
+.glow-risk { stroke: var(--risk); }
+.no { animation: march 1.4s linear infinite; }
+@keyframes march { to { stroke-dashoffset: -28; } }
+/* For readers who ask for reduced motion, nothing moves and the static diagram remains. */
+@media (prefers-reduced-motion: reduce) {
+.motion { display: none; }
+.no { animation: none; }
+}
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path class="head-flow" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="arrow-plain" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path class="head-plain" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="arrow-no" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path class="head-no" d="M0 0L10 5L0 10z"/></marker>
+  </defs>
+  <rect class="bg" width="1200" height="540" rx="16"/>
+
+  <text class="h1" x="60" y="52">Offboarding: as-is hypothesis and to-be proposal</text>
+  <text class="lede" x="60" y="82">Drafts for the analyst's review. The as-is is a hypothesis, not observed at a real company.</text>
+
+  <!-- As-is -->
+  <text class="lane" x="60" y="155">As-is</text>
+  <rect class="step" x="160" y="118" width="280" height="64" rx="12"/>
+  <text class="box-text" x="300" y="155" text-anchor="middle">HR requests offboarding</text>
+  <path id="asis-1" class="plain" d="M440 150H492" marker-end="url(#arrow-plain)"/>
+  <rect class="step" x="500" y="118" width="320" height="64" rx="12"/>
+  <text class="box-text" x="660" y="146" text-anchor="middle">IT, payroll and operations</text>
+  <text class="box-text" x="660" y="166" text-anchor="middle">report done</text>
+  <path id="asis-2" class="plain" d="M820 150H872" marker-end="url(#arrow-plain)"/>
+  <rect class="step" x="880" y="118" width="260" height="64" rx="12"/>
+  <text class="box-text" x="1010" y="155" text-anchor="middle">HR marks the case complete</text>
+  <text class="risk" x="660" y="210" text-anchor="middle">Risk: a report is taken as proof that the work happened.</text>
+
+  <line class="divider" x1="60" y1="236" x2="900" y2="236"/>
+
+  <!-- To-be, first row -->
+  <text class="lane" x="60" y="300">To-be</text>
+  <rect class="step" x="160" y="264" width="200" height="64" rx="12"/>
+  <text class="box-text" x="260" y="301" text-anchor="middle">Start offboarding</text>
+  <path id="tobe-1" class="flow" d="M360 296H392" marker-end="url(#arrow)"/>
+  <rect class="step" x="400" y="264" width="220" height="64" rx="12"/>
+  <text class="box-text" x="510" y="301" text-anchor="middle">Assign required tasks</text>
+  <path id="tobe-2" class="flow" d="M620 296H652" marker-end="url(#arrow)"/>
+  <rect class="step" x="660" y="264" width="240" height="64" rx="12"/>
+  <text class="box-text" x="780" y="301" text-anchor="middle">Department reports done</text>
+  <path id="tobe-3" class="flow" d="M900 296H932" marker-end="url(#arrow)"/>
+  <rect class="decision" x="940" y="264" width="200" height="64" rx="30"/>
+  <text class="box-text" x="1040" y="292" text-anchor="middle">Evidence reference</text>
+  <text class="box-text" x="1040" y="312" text-anchor="middle">reviewed?</text>
+  <!-- No: stay open and request evidence, back into the same check. -->
+  <path id="tobe-no" class="no" d="M1100 264C1100 226 980 226 980 258" marker-end="url(#arrow-no)"/>
+  <text class="answer" x="1040" y="222" text-anchor="middle">No: stay open, request evidence</text>
+
+  <!-- To-be, second row, right to left -->
+  <path id="tobe-yes" class="flow" d="M1040 328V372" marker-end="url(#arrow)"/>
+  <text class="yes" x="1052" y="356">Yes</text>
+  <rect class="step" x="940" y="380" width="200" height="64" rx="12"/>
+  <text class="box-text" x="1040" y="417" text-anchor="middle">Verify the task</text>
+  <path id="tobe-4" class="flow" d="M940 412H908" marker-end="url(#arrow)"/>
+  <rect class="decision" x="660" y="380" width="240" height="64" rx="30"/>
+  <text class="box-text" x="780" y="408" text-anchor="middle">All required tasks</text>
+  <text class="box-text" x="780" y="428" text-anchor="middle">verified?</text>
+  <path id="tobe-5" class="flow" d="M660 412H628" marker-end="url(#arrow)"/>
+  <text class="yes" x="644" y="400" text-anchor="middle">Yes</text>
+  <rect class="step end" x="400" y="380" width="220" height="64" rx="12"/>
+  <text class="box-text" x="510" y="417" text-anchor="middle">Close the demo workflow</text>
+  <path class="no" d="M720 380V354H560V336" marker-end="url(#arrow-no)"/>
+  <text class="answer" x="728" y="368">No</text>
+
+  <text class="small" x="60" y="500">Real verification is outside v0.1: in the demo, a person types the evidence reference. It is simulated, not independent evidence.</text>
+
+  <!-- Motion, on a 12-second loop. As-is: the case runs straight through on reports and closes
+       (0.03-0.16), and the closing step glows in the risk colour. To-be: the task reaches the check,
+       is sent back once for evidence (0.28-0.40), then is verified and closes (to 0.69). -->
+  <g class="motion">
+    <circle class="ball-plain" r="6" opacity="0">
+      <animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.03;0.08;1"><mpath href="#asis-1"/></animateMotion>
+      <animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.03;0.04;0.07;0.08;1"/>
+    </circle>
+    <circle class="ball-plain" r="6" opacity="0">
+      <animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.11;0.16;1"><mpath href="#asis-2"/></animateMotion>
+      <animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.11;0.12;0.15;0.16;1"/>
+    </circle>
+    <rect class="glow glow-risk" x="880" y="118" width="260" height="64" rx="12" opacity="0">
+      <animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;0.4;0.4;0;0" keyTimes="0;0.16;0.19;0.29;0.32;1"/>
+    </rect>
+    <circle class="ball-flow" r="6" opacity="0">
+      <animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.03;0.08;1"><mpath href="#tobe-1"/></animateMotion>
+      <animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.03;0.04;0.07;0.08;1"/>
+    </circle>
+    <circle class="ball-flow" r="6" opacity="0">
+      <animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.11;0.16;1"><mpath href="#tobe-2"/></animateMotion>
+      <animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.11;0.12;0.15;0.16;1"/>
+    </circle>
+    <circle class="ball-flow" r="6" opacity="0">
+      <animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.19;0.24;1"><mpath href="#tobe-3"/></animateMotion>
+      <animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.19;0.2;0.23;0.24;1"/>
+    </circle>
+    <circle class="ball-no" r="6" opacity="0">
+      <animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.28;0.4;1"><mpath href="#tobe-no"/></animateMotion>
+      <animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.28;0.29;0.39;0.4;1"/>
+    </circle>
+    <circle class="ball-flow" r="6" opacity="0">
+      <animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.45;0.51;1"><mpath href="#tobe-yes"/></animateMotion>
+      <animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.45;0.46;0.5;0.51;1"/>
+    </circle>
+    <circle class="ball-flow" r="6" opacity="0">
+      <animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.55;0.6;1"><mpath href="#tobe-4"/></animateMotion>
+      <animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.55;0.56;0.59;0.6;1"/>
+    </circle>
+    <circle class="ball-flow" r="6" opacity="0">
+      <animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.64;0.69;1"><mpath href="#tobe-5"/></animateMotion>
+      <animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.64;0.65;0.68;0.69;1"/>
+    </circle>
+    <rect class="glow glow-flow" x="400" y="380" width="220" height="64" rx="12" opacity="0">
+      <animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;0.4;0.4;0;0" keyTimes="0;0.69;0.72;0.83;0.86;1"/>
+    </rect>
+  </g>
+</svg>

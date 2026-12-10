@@ -11,7 +11,7 @@ const REQUIRED = [
   'LICENSE', 'LICENSE-DOCS', 'AGENTS.md', 'CLAUDE.md', 'HANDOFF.md', 'README.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', 'SECURITY.md',
   '.github/copilot-instructions.md', '.github/workflows/ci.yml', '.claude/settings.json', '.gitattributes',
   'tsconfig.json', 'tsconfig.web.json', 'package-lock.json',
-  'docs/README.md', 'docs/CLAIMS.md', 'docs/brand/GUIDELINES.md', 'docs/decisions/README.md',
+  'docs/README.md', 'docs/product/claims.md', 'docs/design/brand.md', 'docs/engineering/decisions/README.md',
   'src/web/app.ts', 'src/web/lib/domain.ts', 'src/web/lib/ai.ts',
   'public/index.html', 'public/404.html', 'public/manifest.webmanifest', 'public/robots.txt', 'public/sitemap.xml',
   'public/assets/brand/logo-dark.svg', 'public/assets/brand/logo-light.svg', 'public/assets/brand/icon.svg',

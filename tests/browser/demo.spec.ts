@@ -1,16 +1,26 @@
 import AxeBuilder from '@axe-core/playwright';
 import {expect, test} from '@playwright/test';
+import type {Page} from '@playwright/test';
 
 const views = [
-  ['Overview', 'Your operations at a glance'],
-  ['Lifecycle & assurance', 'Employee lifecycle'],
-  ['Policy retrieval', 'Ask the fictional policy library'],
+  ['Workforce', 'Workforce overview'],
+  ['Lifecycle', 'Lifecycle workspace'],
+  ['Policies', 'Policy library'],
   ['Business analysis', 'Business analysis'],
   ['Engineering', 'Project 0x4852'],
 ] as const;
 
+const panel = (page: Page) => page.locator('.case-panel');
+const task = (page: Page, name: string) => panel(page).getByRole('listitem')
+  .filter({has: page.getByRole('heading', {name, exact: true})});
+const button = (page: Page, name: string) => page.getByRole('button', {name, exact: true});
+const checkAccessibility = async (page: Page): Promise<void> => {
+  const {violations} = await new AxeBuilder({page})
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(violations).toEqual([]);
+};
+
 test.beforeEach(async ({context, baseURL}) => {
-  // Keep the suite entirely local, even if a future regression opts into the model.
   await context.route(url => url.origin !== baseURL, route => route.abort());
 });
 
@@ -23,66 +33,123 @@ for (const [label, title] of views) {
     await expect(page.getByRole('main').getByRole('heading', {level: 1, name: title})).toBeVisible();
     await expect(link).toHaveAttribute('aria-current', 'page');
     await expect(navigation.locator('[aria-current="page"]')).toHaveCount(1);
-
-    const {violations} = await new AxeBuilder({page})
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(violations).toEqual([]);
+    await checkAccessibility(page);
   });
 }
 
-test('offboarding requires evidence, persists after reload, and resets to the seed', async ({page}) => {
-  await page.goto('/#lifecycle');
-  const workflow = page.locator('section').filter({has: page.getByText(/^W02 · employee /)});
-  const it = workflow.locator('.task').filter({has: page.getByRole('heading', {name: 'Revoke account access'})});
-  const operations = workflow.locator('.task').filter({has: page.getByRole('heading', {name: 'Confirm asset return'})});
-  const review = workflow.getByText('review', {exact: true});
-  const complete = workflow.getByText('complete', {exact: true});
-  const history = page.getByRole('table');
+async function submit(page: Page, owner: string, label: string, reference: string): Promise<void> {
+  await button(page, 'Task owner').click();
+  await page.getByLabel('Team', {exact: true}).selectOption(owner);
+  await button(page, `Submit evidence for ${label}`).click();
+  await page.getByLabel('Synthetic evidence reference').fill(reference);
+  await button(page, 'Submit for review').click();
+  await expect(task(page, label)).toContainText('Awaiting review');
+  await expect(task(page, label)).toContainText(reference);
+  await button(page, 'HR reviewer').click();
+}
 
-  await expect(review).toBeVisible();
-  await expect(it.getByText('reported', {exact: true})).toBeVisible();
-  const verifyIT = it.getByRole('button', {name: 'Verify demo evidence'});
+async function verify(page: Page, label: string, reference?: string): Promise<void> {
+  await button(page, `Review evidence for ${label}`).click();
+  if (reference) await page.getByLabel('Synthetic evidence reference').fill(reference);
+  await button(page, 'Verify evidence').click();
+  await expect(task(page, label)).toContainText('Verified reference');
+}
+
+test('offboarding returns incomplete evidence, verifies required tasks, and reopens a closed case', async ({page}) => {
+  await page.goto('/#lifecycle/W02');
+  const it = 'Revoke account access';
+  await button(page, 'Review next task').click();
+  await expect(page.getByRole('dialog')).toContainText('Transfer work and ownership');
+  await page.keyboard.press('Escape');
+  await button(page, `Review evidence for ${it}`).click();
   for (const reference of ['', '   ']) {
-    page.once('dialog', dialog => dialog.accept(reference));
-    await verifyIT.click();
-    await expect(page.getByRole('status')).toHaveText('Evidence reference required');
-    await expect(it.getByText('reported', {exact: true})).toBeVisible();
-    await expect(review).toBeVisible();
+    await page.getByLabel('Synthetic evidence reference').fill(reference);
+    await button(page, 'Verify evidence').click();
+    await expect(page.getByRole('alert')).toHaveText('Evidence reference required.');
   }
-  await expect(history.getByText('No changes yet.')).toBeVisible();
-
-  page.once('dialog', dialog => dialog.accept('DEMO-IT-007'));
-  await verifyIT.click();
-  await expect(it.getByText('evidence DEMO-IT-007')).toBeVisible();
-  await expect(review).toBeVisible();
-
-  await operations.getByRole('button', {name: 'Report done'}).click();
-  await expect(operations.getByText('reported', {exact: true})).toBeVisible();
-  await expect(review).toBeVisible();
-
-  page.once('dialog', dialog => dialog.accept('DEMO-OPS-003'));
-  await operations.getByRole('button', {name: 'Verify demo evidence'}).click();
-  await expect(operations.getByText('evidence DEMO-OPS-003')).toBeVisible();
-  await expect(complete).toBeVisible();
-  await expect(history.getByRole('row')).toHaveCount(4);
-  await expect(history.getByRole('cell', {name: 'reported → verified'})).toHaveCount(2);
-  await expect(history.getByRole('cell', {name: 'pending → reported'})).toHaveCount(1);
-
+  await page.keyboard.press('Escape');
+  await expect(task(page, it)).toContainText('Awaiting review');
+  await button(page, `Return to owner for ${it}`).click();
+  await page.getByLabel('Reason').selectOption('Evidence incomplete');
+  await button(page, 'Return task').click();
+  await expect(task(page, it)).toContainText('Review reason: Evidence incomplete');
   await page.reload();
-  await expect(complete).toBeVisible();
-  await expect(history.getByRole('row')).toHaveCount(4);
+  await expect(task(page, it)).toContainText('Review reason: Evidence incomplete');
 
+  await submit(page, 'IT', it, 'DEMO-IT-007');
+  await verify(page, it);
+  await submit(page, 'Operations', 'Confirm asset return', 'DEMO-OPS-003');
+  await verify(page, 'Confirm asset return');
+  await expect(panel(page).getByText('In progress', {exact: true})).toBeVisible();
+  await verify(page, 'Transfer work and ownership', 'DEMO-MGR-002');
+  await expect(task(page, 'Offer exit interview')).toContainText('To do');
+  await expect(panel(page).getByText('Closed', {exact: true})).toBeVisible();
+  await page.getByRole('link', {name: 'Workforce', exact: true}).click();
+  await expect(page.getByText('1 / 2')).toBeVisible();
+  await page.getByRole('link', {name: 'Lifecycle', exact: true}).click();
+  await page.reload();
+  await expect(panel(page).getByText('Closed', {exact: true})).toBeVisible();
+  await button(page, `Reopen for ${it}`).click();
+  await page.getByLabel('Reason').selectOption('Evidence disputed');
+  await button(page, 'Reopen task').click();
+  await expect(task(page, it)).toContainText('Review reason: Evidence disputed');
+  await expect(task(page, it)).not.toContainText('DEMO-IT-007');
+  await expect(panel(page).getByText('In progress', {exact: true})).toBeVisible();
+  await page.getByText('Case activity', {exact: true}).click();
+  await expect(page.getByRole('cell', {name: 'verified → pending'})).toBeVisible();
+  await expect(page.getByRole('cell', {name: /Evidence disputed/})).toBeVisible();
+  await page.getByRole('link', {name: 'Workforce', exact: true}).click();
+  await expect(page.getByText('0 / 2')).toBeVisible();
+  await page.getByRole('link', {name: 'Lifecycle', exact: true}).click();
   page.once('dialog', dialog => dialog.accept());
-  await page.getByRole('button', {name: 'Reset synthetic workspace'}).click();
-  await expect(page.getByRole('status')).toHaveText('Synthetic workspace restored.');
-  await expect(review).toBeVisible();
-  await expect(it.getByText('reported', {exact: true})).toBeVisible();
-  await expect(operations.getByText('pending', {exact: true})).toBeVisible();
-  await expect(history.getByText('No changes yet.')).toBeVisible();
+  await button(page, 'Reset synthetic workspace').click();
+  await expect(page.locator('#status')).toHaveText('Synthetic workspace restored.');
+  await expect(task(page, it)).toContainText('Awaiting review');
+});
+
+test('onboarding closes with first-month follow-up pending', async ({page}) => {
+  await page.goto('/#lifecycle/W01');
+  await verify(page, 'Provision account', 'DEMO-IT-001');
+  await submit(page, 'Payroll', 'Confirm payroll setup', 'DEMO-PAY-001');
+  await verify(page, 'Confirm payroll setup');
+  await expect(panel(page).getByText('In progress', {exact: true})).toBeVisible();
+  await submit(page, 'Line manager', 'Complete role and workplace induction', 'DEMO-MGR-001');
+  await verify(page, 'Complete role and workplace induction');
+  await expect(panel(page).getByText('Closed', {exact: true})).toBeVisible();
+  await expect(task(page, 'Hold onboarding follow-up')).toContainText('To do');
+});
+
+test('new synthetic cases persist and can be found with the queue filters', async ({page}) => {
+  await page.goto('/');
+  await button(page, 'New case').click();
+  await checkAccessibility(page);
+  await page.getByLabel('Effective date').fill('2026-12-15');
+  await button(page, 'Create case').click();
+  await expect(page.locator('#status')).toHaveText('Case W03 created.');
+  await expect(panel(page)).toContainText('2026-12-15');
+  await expect(panel(page)).toContainText('0 of 5 required verified');
   await page.reload();
-  await expect(review).toBeVisible();
-  await expect(history.getByText('No changes yet.')).toBeVisible();
+  await expect(panel(page)).toContainText('W03');
+  await page.getByLabel('Filter cases').selectOption('Closed');
+  await expect(page.getByText('No cases match this filter.')).toBeVisible();
+  await page.getByLabel('Filter cases').selectOption('Open');
+  await expect(page.getByRole('link', {name: /^W03/})).toBeVisible();
+
+  await button(page, 'New case').click();
+  await page.getByLabel('Effective date').fill('2026-12-16');
+  await button(page, 'Create case').click();
+  await expect(page.getByRole('alert')).toHaveText('This person already has a case of that type.');
+});
+
+test('the mobile workspace keeps the task-owner actions in the viewport', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await page.goto('/#lifecycle/W02');
+  await button(page, 'Task owner').click();
+  await expect(task(page, 'Revoke account access')).toBeVisible();
+  await expect(task(page, 'Confirm asset return')).toHaveCount(0);
+  await expect(button(page, 'Review evidence for Revoke account access')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await checkAccessibility(page);
 });
 
 for (const [scenario, saved] of [
@@ -91,13 +158,12 @@ for (const [scenario, saved] of [
 ] as const) {
   test(`recovers from ${scenario} in browser storage`, async ({page}) => {
     await page.addInitScript(value => localStorage.setItem('hur-demo-v1', value), saved);
-    await page.goto('/#lifecycle');
+    await page.goto('/#lifecycle/W02');
     await expect(page.getByRole('status').filter({hasText: 'synthetic workspace was restored'})).toBeVisible();
-    const workflow = page.locator('section').filter({has: page.getByText(/^W02 · employee /)});
-    await expect(workflow.getByText('review', {exact: true})).toBeVisible();
-    await expect(workflow.getByRole('heading', {name: 'Revoke account access'})).toBeVisible();
-    await expect(workflow.getByRole('button', {name: 'Verify demo evidence'})).toBeVisible();
-    await expect(page.getByRole('table').getByText('No changes yet.')).toBeVisible();
+    await expect(panel(page).getByText('In progress', {exact: true})).toBeVisible();
+    await expect(task(page, 'Revoke account access')).toContainText('Awaiting review');
+    await page.getByText('Case activity', {exact: true}).click();
+    await expect(page.getByRole('cell', {name: 'No changes yet.'})).toBeVisible();
   });
 }
 
@@ -106,10 +172,12 @@ test('keyword search returns English and Swedish policy passages', async ({page}
   await expect(page.getByLabel('Search method')).toHaveValue('lexical');
   const query = page.getByRole('searchbox', {name: 'Example policy question'});
   const results = page.getByRole('status').getByRole('article');
-
-  for (const [phrase, id] of [['annual leave', 'P01-EN'], ['semester', 'P01-SV']] as const) {
+  for (const [phrase, id] of [
+    ['annual leave', 'P01-EN'], ['semester', 'P01-SV'],
+    ['offboarding', 'P03-EN'], ['introduktion', 'P02-SV'],
+  ] as const) {
     await query.fill(phrase);
-    await page.getByRole('button', {name: 'Search policies'}).click();
+    await button(page, 'Search policies').click();
     await expect(results).toHaveCount(1);
     await expect(results.getByRole('heading')).toContainText(id);
     await expect(results).toContainText('Keyword overlap:');
@@ -121,7 +189,6 @@ test('the first Tab reaches the skip link and Enter focuses the current view', a
   const main = page.getByRole('main');
   const heading = main.getByRole('heading', {level: 1, name: 'Project 0x4852'});
   await expect(heading).toBeVisible();
-
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', {name: 'Skip to content'})).toBeFocused();
   await page.keyboard.press('Enter');

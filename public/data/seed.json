@@ -11,16 +11,36 @@
     {"id":"E08","name":"Michelle Persson","team":"People","status":"Active","type":"Permanent"}
   ],
   "workflows": [
-    {"id":"W01","employee":"E06","kind":"Onboarding","tasks":[{"id":"T1","label":"Confirm start date","owner":"HR","required":true,"status":"verified","evidence":"DEMO-HR-001"},{"id":"T2","label":"Provision account","owner":"IT","required":true,"status":"reported","evidence":null},{"id":"T3","label":"Confirm payroll setup","owner":"Payroll","required":true,"status":"pending","evidence":null}]},
-    {"id":"W02","employee":"E05","kind":"Offboarding","tasks":[{"id":"T1","label":"Revoke account access","owner":"IT","required":true,"status":"reported","evidence":null},{"id":"T2","label":"Confirm asset return","owner":"Operations","required":true,"status":"pending","evidence":null},{"id":"T3","label":"Confirm final payroll handover","owner":"Payroll","required":true,"status":"verified","evidence":"DEMO-PAY-002"}]}
+    {
+      "id": "W01", "employee": "E06", "kind": "Onboarding",
+      "tasks": [
+        {"id":"T1","label":"Confirm start date","owner":"HR","required":true,"status":"verified","evidence":"DEMO-HR-001","guidance":"Before start · Confirm the agreed date and hand off to the manager, IT and payroll. Evidence: HR handoff reference."},
+        {"id":"T2","label":"Provision account","owner":"IT","required":true,"status":"reported","evidence":null,"guidance":"By first day · Check that access matches the approved role. Evidence: role access checklist with provisioning outcome."},
+        {"id":"T3","label":"Confirm payroll setup","owner":"Payroll","required":true,"status":"pending","evidence":null,"guidance":"Before the first payroll cutoff · Confirm the setup handoff was accepted. Evidence: payroll acknowledgment reference."},
+        {"id":"T4","label":"Confirm equipment readiness","owner":"Operations","required":true,"status":"verified","evidence":"DEMO-OPS-001","guidance":"By first day · Confirm the starter kit is ready for use. Evidence: equipment issue receipt."},
+        {"id":"T5","label":"Complete role and workplace induction","owner":"Line manager","required":true,"status":"pending","evidence":null,"guidance":"First week · Walk through duties, safe working procedures and support contacts. Evidence: manager induction checklist."},
+        {"id":"T6","label":"Hold onboarding follow-up","owner":"Line manager","required":false,"status":"pending","evidence":null,"guidance":"First month · Review role readiness and agree any follow-up actions. Evidence: check-in record reference."}
+      ]
+    },
+    {
+      "id": "W02", "employee": "E05", "kind": "Offboarding",
+      "tasks": [
+        {"id":"T4","label":"Confirm departure and notify owners","owner":"HR","required":true,"status":"verified","evidence":"DEMO-HR-002","guidance":"Before departure · Confirm the last working day and agreed access cutoff. Evidence: approved departure handoff."},
+        {"id":"T5","label":"Transfer work and ownership","owner":"Line manager","required":true,"status":"reported","evidence":null,"guidance":"Before departure · Identify open work and its receiving owners. Evidence: handover acknowledged by the recipient."},
+        {"id":"T1","label":"Revoke account access","owner":"IT","required":true,"status":"reported","evidence":null,"guidance":"At agreed cutoff · Check each in-scope system, including any separately managed application. Evidence: timestamped revocation record and system checklist."},
+        {"id":"T2","label":"Confirm asset return","owner":"Operations","required":true,"status":"pending","evidence":null,"guidance":"At return · Reconcile the issued equipment and badge. Evidence: matched receipt. Shipment in transit leaves this task open."},
+        {"id":"T3","label":"Confirm final payroll handover","owner":"Payroll","required":true,"status":"verified","evidence":"DEMO-PAY-002","guidance":"By agreed payroll cutoff · Acknowledge the handoff and any unresolved items. Evidence: payroll acknowledgment reference."},
+        {"id":"T6","label":"Offer exit interview","owner":"HR","required":false,"status":"pending","evidence":null,"guidance":"Before or shortly after departure · Record the offer or a decline without recording interview content. Evidence: invitation reference."}
+      ]
+    }
   ],
   "policies": [
     {"id":"P01-EN","language":"en","title":"Annual leave","text":"In this fictional company, annual leave requests are submitted to a line manager at least two weeks before the proposed start date. HR records the approved leave."},
     {"id":"P01-SV","language":"sv","title":"Semester","text":"I detta fiktiva företag lämnas semesteransökan till närmaste chef minst två veckor före planerad ledighet. HR registrerar godkänd semester."},
-    {"id":"P02-EN","language":"en","title":"Onboarding","text":"Before the first working day, HR confirms the start date, IT provisions the account, and payroll confirms employee setup. Each required task must have evidence."},
-    {"id":"P02-SV","language":"sv","title":"Introduktion","text":"Före första arbetsdagen bekräftar HR startdatum, IT skapar kontot och lön bekräftar registreringen. Varje obligatorisk uppgift kräver underlag."},
-    {"id":"P03-EN","language":"en","title":"Offboarding","text":"At departure, IT verifies account revocation, Operations confirms asset return and payroll records the final handover. A reported success is not sufficient evidence."},
-    {"id":"P03-SV","language":"sv","title":"Avslut av anställning","text":"När en anställning avslutas verifierar IT att åtkomsten har återkallats, drift bekräftar återlämning av utrustning och lön dokumenterar överlämningen. En rapporterad framgång räcker inte som underlag."},
+    {"id":"P02-EN","language":"en","title":"Onboarding","text":"HR confirms the start date. IT and Operations prepare approved access and equipment for the first day. Payroll acknowledges setup by the agreed cutoff. The line manager records role and workplace induction during the first week. Required tasks need evidence; the first-month follow-up is optional in this demo."},
+    {"id":"P02-SV","language":"sv","title":"Introduktion","text":"HR bekräftar startdatum. IT och drift förbereder godkänd åtkomst och utrustning inför första arbetsdagen. Lönefunktionen bekräftar registreringen före överenskommet brytdatum. Närmaste chef dokumenterar introduktionen till rollen och arbetsplatsen under första veckan. Obligatoriska uppgifter kräver underlag. Uppföljningen under första månaden är frivillig i demon."},
+    {"id":"P03-EN","language":"en","title":"Offboarding","text":"HR confirms the departure and access cutoff. The line manager confirms knowledge handover with the receiving owner. IT records account revocation at the agreed time. Operations verifies asset return against a receipt; a shipment in transit leaves the task open. Payroll acknowledges the final handover. A reported success is not sufficient evidence. The exit interview is optional in this demo."},
+    {"id":"P03-SV","language":"sv","title":"Avslut av anställning","text":"HR bekräftar avslutet och tidpunkten då åtkomsten ska stängas. Närmaste chef bekräftar kunskapsöverlämningen med mottagaren. IT dokumenterar att åtkomsten har återkallats vid överenskommen tid. Drift bekräftar återlämningen mot ett kvitto. Utrustning som fortfarande är på väg lämnar uppgiften öppen. Lönefunktionen bekräftar den slutliga överlämningen. En rapporterad framgång räcker inte som underlag. Avslutssamtalet är frivilligt i demon."},
     {"id":"P04-EN","language":"en","title":"AI use","text":"AI may assist with policy retrieval and drafting. Humans review consequential decisions. Do not enter real employee or candidate information into this demonstration."},
     {"id":"P04-SV","language":"sv","title":"AI-användning","text":"AI kan stödja policysökning och utkast. Människor granskar beslut med betydande konsekvenser. Ange inga verkliga personuppgifter i demonstrationen."}
   ]
