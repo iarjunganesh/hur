@@ -7,7 +7,7 @@ records current work, and the [delivery plan](plan.md) defines PR order and acce
 
 | ID | Status | Work |
 | --- | --- | --- |
-| HUR-006 | Local platform verified | Migrate to Next.js and React static export under the strict CSP (PR 4). Add local PostgreSQL and pgvector later (PR 8). |
+| HUR-006 | Local platform merged (#14) | Migrate to Next.js and React static export under the strict CSP (PR 4). Add local PostgreSQL and pgvector later (PR 8). |
 | HUR-011 | Planned | Validate seed, saved state, evidence and search input with Zod (PR 5). |
 | HUR-012 | Planned | Model the lifecycle with XState and test its paths (PR 6). |
 | HUR-002 | Planned | Bundle embeddings in a browser worker and measure bilingual retrieval against keyword search (PR 7). |
