@@ -72,6 +72,10 @@ export function restoreWorkspace(raw: unknown, seed: Seed): Workspace | null {
   }
   const workflows = restoreWorkflows(raw.workflows, workspace.workflows);
   if (!workflows) return null;
+  // A verified task must carry a reference that live verification would accept.
+  if (workflows.some(workflow => workflow.tasks.some(task => task.status === 'verified' && !isDemoReference(task.evidence ?? '')))) {
+    return null;
+  }
   workspace.workflows = workflows;
   const actors = new Set(['HR reviewer', ...seed.workflows.flatMap(workflow => workflow.tasks.map(task => task.owner))]);
   if (Array.isArray(raw.audit)) workspace.audit = raw.audit.flatMap((entry: unknown) => {

@@ -7,7 +7,7 @@ The [handoff](../../HANDOFF.md) records verification and `npm run check:docs` fl
 | --- | --- | --- |
 | Evidence gate | Every required task needs a verified reference before closure. Domain tests cover all lines, branches and functions. | A person supplies the simulated reference. It is not independent proof. |
 | Lifecycle workspace | Local case queue, synthetic case creation and simulated owner and reviewer views. | Roles are selected by the visitor. Timing guidance is illustrative. |
-| Saved state and activity | Malformed saved state fails closed. Local activity is capped at 200 events. | Browser storage is editable. |
+| Saved state and activity | Malformed saved state fails closed, including a verified task whose reference live verification would reject. Local activity is capped at 200 events. | Browser storage is editable. |
 | Keyword retrieval | English and Swedish keyword search passed 5 of 5 synthetic smoke cases. | The score counts term overlap. The cases are not a benchmark. |
 | Semantic retrieval | Opt-in embedding search worked for one Swedish query in Edge 158. Library and model revision are pinned. | It retrieves passages. Scores are similarities. Automated model tests and comparative measurements are planned. |
 | Synthetic data | Fictional people use randomly drawn name parts from a credited Statistics Sweden list. Tests check eligible names, record shape and the site's sharing threshold. | Matching names can belong to real people. Pattern scans reduce risk. [ADR-006](../engineering/decisions/006-realistic-names.md). |

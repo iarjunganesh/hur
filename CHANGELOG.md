@@ -62,6 +62,11 @@ suite passed on `648ac14`. [Verification history](docs/engineering/sessions.md).
 
 ### Fixed
 
+- Saved progress fails closed when a verified task carries a reference that live verification
+  would reject, such as `NOT-A-DEMO-REFERENCE`; it could close a case before. New unit tests
+  cover that rule and the restore of saved cases: invalid dates, unknown workflow types or
+  people, duplicates, mismatched IDs and malformed lists. The repository checks (68 tests) and
+  the browser suite passed.
 - The task-owner list sorts with `localeCompare`, which clears SonarQube's reliability finding
   `typescript:S2871` on #14. The order of the five seed owners is unchanged; the repository
   checks and the browser suite passed.
