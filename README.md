@@ -85,6 +85,8 @@ for what these checks support.
 
 - [Architecture](docs/engineering/architecture/overview.md) and [PR plan](docs/product/plan.md) explain the static
   TypeScript app and the planned Next.js and React migration.
+- [Product overview](docs/product/overview.md) and [ADR-007](docs/engineering/decisions/007-evidence-layer.md)
+  describe the direction: an evidence layer between HR, IT and payroll systems, planned, not built.
 - [Docs index](docs/README.md), [changelog](CHANGELOG.md) and [handoff](HANDOFF.md) record
   decisions and current work.
 - [Agent and contributor rules](AGENTS.md) cover checks, session locks and approval gates.

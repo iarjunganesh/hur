@@ -30,6 +30,9 @@ workflow rules ahead of the analyst workshop. The workspace uses the current sta
 TypeScript build and browser storage. The Next.js and React migration follows as a separate
 slice. This keeps the current CSP available for verifying the new workflow.
 
+On 2026-12-10 the maintainer also added department agents over A2A to the target, local first
+and without big-cloud services ([ADR-008](008-department-agents-a2a.md)).
+
 | Layer | Technology | Latest stable on 2026-12-06 | Status |
 | --- | --- | --- | --- |
 | HuR application | Next.js · React · TypeScript | Next.js 16.5.0, React 19.3.1, TypeScript 7.0.2 | TypeScript built; Next.js and React planned |
@@ -37,6 +40,7 @@ slice. This keeps the current CSP available for verifying the new workflow.
 | AI inference | Transformers.js · Hugging Face | Transformers.js 4.3.2 | Built as an opt-in browser adapter; one Swedish query observed in Edge 158 |
 | Persistence | PostgreSQL · pgvector | Chosen when PR 8 is written | Planned; browser storage today |
 | AI research and evaluation | Python · PyTorch · Hugging Face | Chosen when PR 9 is written | Planned; a five-case keyword smoke set today |
+| Department agents | A2A · `@a2a-js/sdk` | Chosen when PR 11 is written | Planned ([ADR-008](008-department-agents-a2a.md), added 2026-12-10) |
 | Browser tests | Playwright · axe | Playwright 1.65.2, axe 4.14.1 | Implemented locally in PR 3 (HUR-003) |
 
 ## Context

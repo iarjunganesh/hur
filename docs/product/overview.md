@@ -1,6 +1,13 @@
 # HuR — product vision
 
-H∪R: technology as a resource for humans. Engineering codename 0x4852. A collaborative HR domain and applied AI portfolio, not an HRIS replacement. Target: HR operations / BA / HRIS and SDE roles. Future business is conditional on customer validation.
+H∪R: technology as a resource for humans. Engineering codename 0x4852.
+
+HuR is designed as an **evidence layer for the employee lifecycle**. It sits between the systems
+that run HR, IT and payroll, and closes onboarding and offboarding only on evidence, not on
+reports ([ADR-007](../engineering/decisions/007-evidence-layer.md)). It does not replace an HR
+platform. Today it is a collaborative HR domain and applied AI portfolio on synthetic data; the
+connectors and agents are planned. Target roles: HR operations, HRIS, BA and SDE. Business use
+waits for the validation gate in ADR-007.
 
 ## v0.1 scope
 
@@ -11,10 +18,26 @@ H∪R: technology as a resource for humans. Engineering codename 0x4852. A colla
 3. Policy retrieval: synthetic English/Swedish text, lexical baseline, optional browser embeddings, source IDs, visible limitations.
 4. Analyst deliverables: stakeholder assumptions, process maps, BRD, KPIs, traceability, UAT, contribution record.
 
+## Direction (planned)
+
+- **Connectors and agents** collect evidence from the systems that own each task and report it;
+  a person verifies it (HUR-007 in the [backlog](backlog.md)).
+- **AI where it is safe:** gathering evidence, chasing task owners, summarising what holds a case
+  up, cited policy answers and finding where processes stall. Opt-in, labelled, local models
+  first.
+- **Discovery:** the [HR process lead](../lifecycle/hr-lead.md) interviews practitioners with the
+  [interview guide](../lifecycle/interview-guide.md) to test the problem before any commercial
+  step (HUR-009).
+
 ## Non-goals
 
-Production hiring, automated selection/ranking, payroll processing, live employee data, commercial SaaS, certification, AI agents, model training, autonomous changes to external systems. No claim to replace Workday/Teamtailor. A future assurance layer needs independently observed effects, authenticated reviewers and verified integrations.
+Production hiring, automated selection or ranking, employee monitoring, decisions about people,
+payroll processing, live employee data, certification, model training, and replacing an HR
+platform such as Workday or Teamtailor. Agents never verify a task, and nothing changes an
+external system without a person's approval. Commercial use waits for the validation gate. A
+production evidence layer needs independently observed effects, authenticated reviewers and
+verified integrations.
 
 ## Success criteria
 
-Recruiter can view a working demo without sign-in; user can reproduce the baseline without API keys; every required task needs evidence for complete; analyst can independently explain requirements, KPIs and actual UAT. Publish only consented, synthetic data and honest attribution.
+Recruiter can view a working demo without sign-in; user can reproduce the baseline without API keys; every required task needs evidence for complete; the HR process lead (the analyst in earlier documents) can independently explain requirements, KPIs and actual UAT. Publish only consented, synthetic data and honest attribution.

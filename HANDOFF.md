@@ -3,30 +3,13 @@
 Public shared state. Follow [AGENTS.md](AGENTS.md). Keep private material in the ignored
 `.local/` directory.
 
-Last update: 2026-12-10. The local lifecycle platform is verified and uncommitted.
-The analyst UAT run is complete. Review the local changes before the framework migration.
+Last update: 2026-12-10. The local lifecycle platform and the evidence-layer documents are
+committed on the local branch `local-platform-and-evidence-layer`, not pushed. Review them
+before the framework migration.
 
 ## Session prompt
 
-Paste this into any coding agent (Claude Code, Codex, GitHub Copilot) to start a session. The
-agent chooses the task itself, by the start-of-session check below; to give it a different task,
-name it after the prompt.
-
-```text
-Resume HuR from the shared repository state.
-1. Read AGENTS.md and HANDOFF.md, and run the start-of-session check in HANDOFF.md, including
-   the session lock. Use claude, codex or copilot as your agent label.
-2. Compare the latest entries in the handoff's session log, its Current state and Next step with
-   Git, GitHub and docs/product/backlog.md, whichever agent wrote them. An ended session alone does not
-   mean its task is complete.
-3. Resume verified unfinished work first. Otherwise select the first unfinished step in
-   docs/product/plan.md order. If it needs a person or an approval, report the blocker, and take a
-   later step only if the plan lets it start first.
-4. Start the session with the selected task ID. Report the task, its scope, its acceptance
-   criteria and the result of npm run check. Then work on that task only.
-5. Ask me before anything that writes to GitHub, publishes, costs money or needs an account.
-6. Before you stop, follow "End every session" in AGENTS.md.
-```
+The prompt to paste into any coding agent is in [sessions](docs/engineering/sessions.md#session-prompt).
 
 ## Start-of-session check
 
@@ -47,9 +30,11 @@ Resume HuR from the shared repository state.
 
 ## Current state — 2026-12-10
 
-- **Git.** Local `main` tracks `origin/main` at `648ac14`, the squash merge of
-  [GitHub #13](https://github.com/iarjunganesh/hur/pull/13). The platform and documentation
-  changes are in the working tree. Only `main` remains. The merge passed all six checks.
+- **Git.** `main` tracks `origin/main` at `648ac14`, the squash merge of
+  [GitHub #13](https://github.com/iarjunganesh/hur/pull/13), which passed all six checks. The
+  local branch `local-platform-and-evidence-layer` adds two commits on it, not pushed: the
+  platform, UAT record and docs reorganisation first, then the handoff shortening, ADR-007,
+  ADR-008 and the HR process lead guides.
 - **HUR-006.** The static TypeScript app opens on a case queue. A simulated HR reviewer can
   create cases from the fictional roster, verify references, return tasks with a reason and
   reopen verified work. Task owners submit references by team. Progress and activity live in
@@ -59,19 +44,18 @@ Resume HuR from the shared repository state.
   credits participation.
 - **HUR-003.** Playwright and axe run in the browser CI job. The installer uses the locked
   Playwright binary. The suite blocks external browser requests.
+- **HUR-009.** [ADR-007](docs/engineering/decisions/007-evidence-layer.md) positions HuR as a
+  planned evidence layer between HR, IT and payroll systems, with a validation gate due
+  2027-06-10. The [HR process lead guide](docs/lifecycle/hr-lead.md) and the
+  [interview guide](docs/lifecycle/interview-guide.md) are ready; the interviews need the HR
+  process lead.
+- **HUR-007.** [ADR-008](docs/engineering/decisions/008-department-agents-a2a.md) plans IT,
+  Payroll and Operations as local A2A agents whose replies only report a task, with no
+  big-cloud service. It is PR 11 in the plan and runs after PR 8.
 - **Hosting.** There is no public demo or published release. The local server uses the CSP
   declared in `vercel.json`. [Claims](docs/product/claims.md) describes the tested boundaries.
 
-### Evidence
-
-| Check | Latest recorded result |
-| --- | --- |
-| Repository checks | Node.js 26.14.0, 60 tests passed with 100% domain line, branch and function coverage. |
-| Browser suite for the local platform | Chrome Headless Shell 159.0.8154.6, 13 passed. Five views, the new-case dialog and a mobile task-owner view passed axe checks. |
-| Layout | Chromium at 1440 and 390 pixels. No horizontal overflow at 390 pixels. [Screenshots](docs/design/screenshots/README.md). |
-| Retrieval | Keyword smoke set: 5 of 5. One Swedish embedding query worked in Edge 158 on 2026-12-06. Model evaluation is planned. |
-| Markdown and diff | Markdown lint found zero issues across 37 files. `git diff --check` passed. |
-| Remote checks | On `648ac14`: Checks and tests (Node.js 26), browser and accessibility, Documentation, Secret scan, No AI attribution and SonarCloud Code Analysis all passed. |
+Latest check results: [sessions](docs/engineering/sessions.md#latest-check-results).
 
 **NOT RUN:** GitHub CI for the local platform, live hosting headers, release and dependency
 refresh workflows on a release tag, screen-reader testing, mobile on a real device, and reduced
@@ -80,19 +64,15 @@ for rerunning the derivation after its folder restriction. PR 1 was checked as a
 
 ## Next step
 
-Review the uncommitted local platform and documentation before starting the Next.js static
-export in [planned PR 4](docs/product/plan.md). Apply the approval rules in [AGENTS.md](AGENTS.md).
+Review the two commits on `local-platform-and-evidence-layer`. Pushing the branch and opening a
+pull request need the maintainer's go-ahead. Then start the Next.js static export in
+[planned PR 4](docs/product/plan.md). Apply the approval rules in [AGENTS.md](AGENTS.md).
+In parallel, the HR process lead can start the discovery interviews (HUR-009); they need a
+person, not an agent.
 
 ## Decisions already made
 
-- [ADR-002](docs/engineering/decisions/002-evidence.md) defines the evidence gate and its simulation boundary.
-- [ADR-003](docs/engineering/decisions/003-repository-standard.md) governs CI, coverage, SonarQube Cloud,
-  theme-aware SVG and the dependency refresh.
-- [ADR-004](docs/engineering/decisions/004-typescript-and-target-stack.md) sets the stack. The maintainer
-  approved the local TypeScript platform before the framework migration.
-- [ADR-005](docs/engineering/decisions/005-licensing.md) covers AGPL-3.0-or-later code, CC BY 4.0 docs and data,
-  and the reserved brand. Citation metadata and Zenodo are planned for the first release.
-- [ADR-006](docs/engineering/decisions/006-realistic-names.md) defines Statistics Sweden name draws and checks.
+See the [decision records](docs/engineering/decisions/README.md).
 
 ## Open items
 
@@ -105,26 +85,22 @@ export in [planned PR 4](docs/product/plan.md). Apply the approval rules in [AGE
   for verification. A system installation needs administrator access.
 - **Names.** Review the eight site and 100 workforce draws for recognisable people. Add any
   exclusions in `scripts/lib/names.ts` and regenerate. Check the HuR name and trademark before launch.
-- **Other data sources.** Statistics Sweden is the only external name source adopted.
-  Synthetic-hris.com requires an account and lacked redistribution permission. The CC0 Kaggle
-  employee dataset could inform research after review. Its names and generator do not meet
-  HuR's current rules.
+- **Other data sources.** Only Statistics Sweden's name list is adopted. Synthetic-hris.com
+  (needs an account, no redistribution licence) and the CC0 Kaggle employee dataset (its names
+  fail HuR's rules) were assessed and not adopted.
+- **Validation gate.** Commercial steps wait for the gate in ADR-007 (2027-06-10). Then the
+  maintainer decides who owns the code and the brand, and the privacy and security design for a
+  pilot.
 - **Retrieval.** Transformers.js still loads from a CDN. Bundling and comparative evaluation
   are tracked in the plan.
 
 ## Session log
 
-Earlier details are available in Git. Separate session files stopped at `0ea15ed`.
+The newest three entries. Older ones are in the [full log](docs/engineering/sessions.md#session-log);
+when you add an entry, move the oldest there.
 
 | Date | Session and outcome |
 | --- | --- |
-| Dec 5–7, 2026 | `claude`: scaffold, repository standard, TypeScript, diagrams, synthetic workforce, Statistics Sweden names, licence, and repository settings. Baseline `c85d3e3`, licences `63088fd`, PR 1 `c6f34e7`, and follow-ups #2–#4. |
-| Dec 7–9, 2026 | `claude`: HUR-016 fixed seven SonarQube findings in #5 and recorded seven approved suppressions in #9. Restored the SonarQube check after the maintainer fixed app access. #10 corrected UAT order and removed separate session files. #11–#12 updated handoff and task selection. |
-| 2026-12-09 | `codex`: HUR-003 built and verified browser CI, fixed the installer invocation after SonarQube flagged it, and opened #13. Ten browser tests passed on the merge. Verified and deleted the merged feature branch, with a recovery bundle kept locally. |
-| Dec 9–10, 2026 | `codex`: HUR-001 expanded the two synthetic workflows and seven workshop cases. 11 local browser tests passed on that iteration. |
-| 2026-12-10 | `codex`: HUR-006 redesigned the local platform. Repository checks, 13 browser tests, five keyword smoke cases and Markdown lint passed. Desktop and mobile inspected in Chromium. GitHub CI was NOT RUN. |
-| 2026-12-10 | `codex`: HUR-001 recorded completion of all seven analyst UAT cases. Repository checks, retrieval smoke cases and Markdown lint passed. Automated browser tests were NOT RUN for the record update. |
-| 2026-12-10 | `codex`: HUR-010 shortened the largest docs and kept the resume instructions. `npm run check` passed (60 tests, 100% domain coverage), `npm run eval` passed 5 of 5, and `npm run lint:md` found zero issues across 37 files. Browser tests were NOT RUN for this docs-only change. |
-| 2026-12-10 | `codex`: HUR-010 moved the UAT worksheet to [HR lifecycle](docs/lifecycle/UAT.md) and repaired punctuation from the earlier edit. Searched for old references and checked all seven completed run statuses. Repository checks (60 tests, 100% domain coverage), evaluation (5 of 5) and Markdown lint (37 files) passed. Browser tests were NOT RUN. |
-| 2026-12-10 | `codex`: HUR-010 reorganized [docs](docs/README.md) by purpose, moved 36 files, updated paths and regenerated SVGs. No stale paths remained. Repository checks (60 tests, 100% domain coverage), browser suite (13 in Chromium 159), retrieval smoke set (5 of 5) and Markdown lint (37 files) passed. GitHub CI and release workflow were NOT RUN. |
-| 2026-12-10 | `codex`: HUR-010 shortened the [backlog](docs/product/backlog.md), kept all 18 task IDs and put open work first. Repository checks (60 tests, 100% domain coverage), retrieval smoke set (5 of 5) and Markdown lint (37 files) passed. Browser tests were NOT RUN for this docs-only change. |
+| 2026-12-10 | `claude`: HUR-009 recorded the position in [ADR-007](docs/engineering/decisions/007-evidence-layer.md): an evidence layer between HR, IT and payroll systems, AI for evidence work only, and a validation gate due 2027-06-10. Rewrote the product overview; added the HR process lead guide and the discovery interview guide; updated the claims, roadmap, backlog, README, AGENTS.md and changelog. On the local Node.js v27.0.0-alpha pre-release, `npm run check` passed (60 tests, 100% domain coverage), `npm run eval` 5 of 5 and `npm run lint:md` 0 issues in 41 files. Node.js 26.14.0 and browser tests were NOT RUN for this docs-only change. |
+| 2026-12-10 | `claude`: HUR-007 recorded [ADR-008](docs/engineering/decisions/008-department-agents-a2a.md): IT, Payroll and Operations as local A2A agents with fixed rules, whose replies only report a task, with no Microsoft Azure, AWS or Google Cloud service. Added PR 11 to the plan after PR 8 and the agent layer to ADR-004, the architecture seams, claims, backlog, AGENTS.md and changelog. On the local Node.js v27.0.0-alpha pre-release, `npm run check` passed (60 tests, 100% domain coverage), `npm run eval` 5 of 5 and `npm run lint:md` 0 issues in 42 files. Node.js 26.14.0 and browser tests were NOT RUN for this docs-only change; the stack diagram does not yet show the agent layer. |
+| 2026-12-10 | `claude`: HUR-010 committed the working tree on the local branch `local-platform-and-evidence-layer` in two commits, not pushed: first the platform, UAT record and docs reorganisation as they stood before this session, then this session's handoff shortening, ADR-007, ADR-008 and HR process lead guides. The first commit's tree, checked in a separate worktree, passed `npm run check` (60 tests, 100% domain coverage), `npm run eval` 5 of 5 and `npm run lint:md` 0 issues in 37 files on the local Node.js v27.0.0-alpha pre-release. Node.js 26.14.0 and browser tests were NOT RUN. |

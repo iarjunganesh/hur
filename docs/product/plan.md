@@ -28,6 +28,7 @@ changes before the subsequent schema and state-machine work.
 | PR 6 | XState for the task and workflow lifecycle | HUR-012 | Planned |
 | PR 7 | Transformers.js bundled, in a worker, and measured | HUR-002 | Planned |
 | PR 8 | PostgreSQL and pgvector, local first | HUR-006 | Planned; hosting needs approval |
+| PR 11 | Department agents over A2A, local first ([ADR-008](../engineering/decisions/008-department-agents-a2a.md)) | HUR-007 | Planned; added 2026-12-10, runs after PR 8 |
 | PR 9 | Python research and evaluation | HUR-008 | Planned |
 | PR 10 | Deployment and the custom domain | HUR-005 | Planned; needs approval |
 | Step 0, PR 1 | Licence: AGPL-3.0-or-later for code, CC BY 4.0 for docs and data ([ADR-005](../engineering/decisions/005-licensing.md)) | HUR-005 | Decided 2026-12-06; on `main` since 2026-12-07 |
@@ -100,6 +101,16 @@ repository interface that the browser-storage version also implements. Workflow 
 server-side, append-only table; policy embeddings move to pgvector. **Hosting is a separate
 decision:** a hosted database is an account and possibly a cost, so it waits for the maintainer.
 Until then the deployed site stays static.
+
+## PR 11: department agents over A2A (HUR-007)
+
+Added on 2026-12-10 with [ADR-007](../engineering/decisions/007-evidence-layer.md) and
+[ADR-008](../engineering/decisions/008-department-agents-a2a.md); it runs after PR 8, which
+brings server code. IT, Payroll and Operations become local A2A agents with fixed rules on
+synthetic data. Their replies make a task reported, never verified, and only the HR reviewer
+verifies through the PR 6 state machine. Receipts carry the case, task and attempt; replays,
+malformed replies, unknown agents and timeouts fail closed. No language model is required, and
+no big-cloud service is used.
 
 ## PR 9: Python research and evaluation (HUR-008)
 

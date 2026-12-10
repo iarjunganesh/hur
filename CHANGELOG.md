@@ -8,10 +8,21 @@ how it was checked. No version has been tagged or released yet ([docs/engineerin
 
 Local verification on Node.js 26.14.0 passed 60 repository tests with 100% domain coverage, 13
 Chromium browser tests, five keyword smoke cases and Markdown lint. The merged browser CI
-suite passed on `648ac14`. [Verification history](HANDOFF.md).
+suite passed on `648ac14`. [Verification history](docs/engineering/sessions.md).
 
 ### Added
 
+- **Position and discovery (HUR-009).** [ADR-007](docs/engineering/decisions/007-evidence-layer.md)
+  positions HuR as a planned evidence layer between HR, IT and payroll systems, where AI gathers
+  evidence and never decides about people, with a validation gate due 2027-06-10. A
+  [guide for the HR process lead](docs/lifecycle/hr-lead.md) and a
+  [discovery interview guide](docs/lifecycle/interview-guide.md) prepare the interviews. The
+  documentation checks and Markdown lint passed; no code changed.
+- **Department agents, planned (HUR-007).**
+  [ADR-008](docs/engineering/decisions/008-department-agents-a2a.md) and PR 11 in the
+  [plan](docs/product/plan.md) define IT, Payroll and Operations as local A2A agents with fixed
+  rules, whose replies make a task reported and never verified, with no big-cloud service,
+  account or SDK. Nothing is built yet; the documentation checks and Markdown lint passed.
 - **Lifecycle workspace (HUR-006).** Create synthetic cases, switch between simulated team and
   HR reviewer views, and submit, return, verify or reopen evidence. Playwright checked the
   handoffs, persistence, case creation and filters, and mobile layout.
@@ -32,6 +43,11 @@ suite passed on `648ac14`. [Verification history](HANDOFF.md).
 
 ### Changed
 
+- The handoff, which Claude Code loads into every session, keeps only the start-of-session
+  check, current state, next step, open items and the newest three session-log entries (130 to
+  89 lines). The session prompt, the latest check results and older entries moved word for word
+  to [docs/engineering/sessions.md](docs/engineering/sessions.md). The documentation checks and
+  Markdown lint passed.
 - Put open work first in the backlog and moved completed items into a compact record.
 - Grouped documentation into Product, HR Lifecycle, Engineering and Design. The repository checks
   resolved the updated links and verified the regenerated diagrams.

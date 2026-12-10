@@ -13,6 +13,7 @@ The [handoff](../../HANDOFF.md) records verification and `npm run check:docs` fl
 | Synthetic data | Fictional people use randomly drawn name parts from a credited Statistics Sweden list. Tests check eligible names, record shape and the site's sharing threshold. | Matching names can belong to real people. Pattern scans reduce risk. [ADR-006](../engineering/decisions/006-realistic-names.md). |
 | Security headers | The strict CSP and other headers are declared in `vercel.json` and observed locally. | The proposed host, `hur.arjunganesh.dev`, is undeployed. |
 | Accessibility | Five views have automated axe WCAG 2.2 AA checks, keyboard skip-link coverage and contrast checks. | A full audit and reduced motion inside README images remain unverified. |
-| Stack | Strict TypeScript compiles to a static site. | Next.js, React, Zod, XState, PostgreSQL, pgvector and Python research are planned. [PR plan](plan.md). |
+| Stack | Strict TypeScript compiles to a static site. | Next.js, React, Zod, XState, PostgreSQL, pgvector, department agents over A2A and Python research are planned. [PR plan](plan.md). |
+| Positioning | HuR is designed as an evidence layer between HR, IT and payroll systems ([ADR-007](../engineering/decisions/007-evidence-layer.md)). | Connectors and agents are planned. The problem it addresses is a hypothesis until the discovery interviews report. |
 | Analyst contribution | The analyst and maintainer completed seven synthetic onboarding and offboarding UAT cases. | Cite the [contribution record](../lifecycle/contributions.md) for what the analyst did. |
 | Decisions about people | HuR is a synthetic workflow portfolio with human review. | No compliance claim or automated rejection, ranking or employee surveillance. |

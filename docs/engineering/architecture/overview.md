@@ -72,5 +72,7 @@ Dashed chips show planned work.
 - **Evidence.** Define the expected effect of each task, and bind a receipt to the task, the
   subject, a correlation ID and the attempt; a separate observer checks the effect. The simulated
   reference in the demo does not meet this future contract.
+- **Agents.** IT, Payroll and Operations become local A2A agents whose replies only report a
+  task; a person verifies ([ADR-008](../decisions/008-department-agents-a2a.md), planned).
 - **AI.** Pin the model revision, licence and dependency hashes; compare multilingual retrieval on
   a held-out set; add abstention criteria and avoid confidence claims.

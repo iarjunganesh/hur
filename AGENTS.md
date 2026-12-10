@@ -16,10 +16,13 @@ portfolio: a static browser app with a synthetic workforce, evidence-gated onboa
 offboarding workflows, and English/Swedish policy retrieval with a keyword baseline and an
 opt-in in-browser embedding model. It is written in TypeScript and is a developer scaffold, not a
 released product: no server, accounts or database yet. The target stack (Next.js and React,
-Zod and XState, PostgreSQL with pgvector, Python research tooling) is planned in
+Zod and XState, PostgreSQL with pgvector, department agents over A2A, Python research tooling)
+is planned in
 [ADR-004](docs/engineering/decisions/004-typescript-and-target-stack.md) and arrives one pull request at a
-time ([`docs/product/plan.md`](docs/product/plan.md)). English documentation; Swedish and English
-fictional policies.
+time ([`docs/product/plan.md`](docs/product/plan.md)). Its direction is an evidence layer between
+HR, IT and payroll systems, where AI gathers evidence and never decides about people
+([ADR-007](docs/engineering/decisions/007-evidence-layer.md)); that layer is planned, not built.
+English documentation; Swedish and English fictional policies.
 
 ## Rules that must not be broken
 
@@ -150,12 +153,14 @@ record brand changes in the handoff.
 ## Shared state and private material
 
 - [`HANDOFF.md`](HANDOFF.md) is the shared record for every tool and person: start-of-session
-  check, current state, next step, decisions, open items and the session log. Conversation
-  history does not move between tools. It is tracked and public: write only public-safe state, no
+  check, current state, next step, open items and the newest three session-log entries;
+  [`docs/engineering/sessions.md`](docs/engineering/sessions.md) holds the session prompt, the
+  latest check results and older entries. Conversation history does not move between tools. It is tracked and public: write only public-safe state, no
   account or billing details, no private correspondence and no chat transcripts.
 - `npm run session:start` takes a local lock, the ignored `.hur-session.lock`, so that two writers
   never share a checkout. The agent label names the tool that held it; it is not authorship. The
-  handoff's session log is the only record of a session: nothing else is written.
+  session log, in the handoff and in `docs/engineering/sessions.md`, is the only record of a
+  session: nothing else is written.
 - `.local/` is the ignored home for what cannot be published: account and billing notes, private
   measurements, notes about one machine. It is durable: never delete or clear it without the
   maintainer asking, and never commit it.
@@ -166,8 +171,10 @@ record brand changes in the handoff.
 
 1. Run the relevant checks and record exact outcomes, including failures and checks not run.
    Inspect the diff and the changed files.
-2. Update `HANDOFF.md` (current state, actual evidence, open items, one concrete next step and a
-   session-log entry), `docs/product/backlog.md`, `CHANGELOG.md` and decision records if applicable.
+2. Update `HANDOFF.md`: current state, open items, one concrete next step and a session-log entry
+   with the actual evidence. Move the oldest entry past three to `docs/engineering/sessions.md` and
+   keep its latest check results current. Update `docs/product/backlog.md`, `CHANGELOG.md` and
+   decision records if applicable.
 3. Run `npm run session:end`. It refuses until the handoff has changed, then releases the local
    lock. Commit the handoff with the changes only when the maintainer approves.
 4. If a session was interrupted, the next agent reconciles the files and Git with the handoff

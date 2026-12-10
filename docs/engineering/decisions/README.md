@@ -13,6 +13,8 @@ stays readable.
 | [004](004-typescript-and-target-stack.md) | TypeScript on Node.js 26 now, for the browser code, the scripts and the tests; the target stack (Next.js and React, Zod and XState, Transformers.js, PostgreSQL with pgvector, Python research tooling) arrives one pull request at a time, each at its latest stable version | Accepted 2026-12-06; the target stack is **planned, not built** |
 | [005](005-licensing.md) | AGPL-3.0-or-later for code, CC BY 4.0 for documentation and synthetic data, the HuR name and logo reserved; the repository is public | Accepted 2026-12-06 |
 | [006](006-realistic-names.md) | Realistic, fictional names in place of "Demo Person": a first name and surname drawn independently, weighted by carriers, from Statistics Sweden's 2020 name statistics (CC BY 4.0), with no country of birth and nothing else depending on the name | Accepted 2026-12-06 |
+| [007](007-evidence-layer.md) | HuR is positioned as an evidence layer between HR, IT and payroll systems: AI gathers evidence and never decides about people; commercial use waits for a validation gate | Accepted 2026-12-10; the evidence layer is **planned, not built** |
+| [008](008-department-agents-a2a.md) | IT, Payroll and Operations become local A2A agents with fixed rules; their replies make a task reported, never verified; no big-cloud service, account or SDK | Accepted 2026-12-10; **planned, not built** |
 
 New decisions take the next number. Status says what is true of the code today: a planned
 component is labelled planned until the pull request that builds it merges.
