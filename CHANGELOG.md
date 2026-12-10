@@ -62,6 +62,9 @@ suite passed on `648ac14`. [Verification history](docs/engineering/sessions.md).
 
 ### Fixed
 
+- The task-owner list sorts with `localeCompare`, which clears SonarQube's reliability finding
+  `typescript:S2871` on #14. The order of the five seed owners is unchanged; the repository
+  checks and the browser suite passed.
 - Moved the UAT worksheet under HR lifecycle and repaired punctuation in the handoff and docs.
   Repository link checks and Markdown lint passed.
 - Browser state fails closed when it diverges from the seed. Evidence references have a length

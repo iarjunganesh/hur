@@ -21,7 +21,7 @@ const stateLabels: Record<string, string> = {
 const taskStatus = (task: Task, note: ReviewNote | undefined): string =>
   task.status === 'pending' && note?.reason ? 'Returned' : (stateLabels[task.status] ?? task.status);
 export const owners = (seed: Seed): string[] =>
-  [...new Set(seed.workflows.flatMap(workflow => workflow.tasks.map(task => task.owner)))].sort();
+  [...new Set(seed.workflows.flatMap(workflow => workflow.tasks.map(task => task.owner)))].sort((a, b) => a.localeCompare(b));
 const reviewReady = (workflow: Workflow): boolean => workflow.tasks.some(task => task.status === 'reported');
 
 export function visibleCases(workspace: Workspace, view: WorkspaceView): Workflow[] {
