@@ -3,9 +3,9 @@
 Public shared state. Follow [AGENTS.md](AGENTS.md). Keep private material in the ignored
 `.local/` directory.
 
-Last update: 2026-12-10. The local lifecycle platform and the evidence-layer documents are
-committed on the local branch `local-platform-and-evidence-layer`, not pushed. Review them
-before the framework migration.
+Last update: 2026-12-10. The local lifecycle platform and the evidence-layer documents are in
+[GitHub #14](https://github.com/iarjunganesh/hur/pull/14), open and not merged. Its required
+checks pass; SonarQube Cloud's quality gate fails on one reliability finding.
 
 ## Session prompt
 
@@ -31,10 +31,16 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
 ## Current state — 2026-12-10
 
 - **Git.** `main` tracks `origin/main` at `648ac14`, the squash merge of
-  [GitHub #13](https://github.com/iarjunganesh/hur/pull/13), which passed all six checks. The
-  local branch `local-platform-and-evidence-layer` adds two commits on it, not pushed: the
-  platform, UAT record and docs reorganisation first, then the handoff shortening, ADR-007,
-  ADR-008 and the HR process lead guides.
+  [GitHub #13](https://github.com/iarjunganesh/hur/pull/13), which passed all six checks.
+  [GitHub #14](https://github.com/iarjunganesh/hur/pull/14), from the branch
+  `local-platform-and-evidence-layer`, is open: `21f4424` adds the platform, UAT record and
+  docs reorganisation, `332e387` the handoff shortening, ADR-007, ADR-008 and the HR process
+  lead guides, and a third commit this record.
+- **#14 checks.** On `332e387` the four required checks passed: Checks and tests (Node.js
+  26.13.1, 60 tests, 100% domain coverage), Documentation, Secret scan and No AI attribution.
+  Browser and accessibility (13 passed) and codecov/patch passed too. SonarCloud Code Analysis
+  failed: one critical reliability finding, `typescript:S2871`, a `.sort()` without a compare
+  function in `src/web/lib/workspace-view.ts` line 24. The Copilot review had not finished.
 - **HUR-006.** The static TypeScript app opens on a case queue. A simulated HR reviewer can
   create cases from the fictional roster, verify references, return tasks with a reason and
   reopen verified work. Task owners submit references by team. Progress and activity live in
@@ -57,16 +63,16 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
 
 Latest check results: [sessions](docs/engineering/sessions.md#latest-check-results).
 
-**NOT RUN:** GitHub CI for the local platform, live hosting headers, release and dependency
+**NOT RUN:** Live hosting headers, release and dependency
 refresh workflows on a release tag, screen-reader testing, mobile on a real device, and reduced
 motion for README images under a real system preference. The real SCB archive was unavailable
 for rerunning the derivation after its folder restriction. PR 1 was checked as a final tree.
 
 ## Next step
 
-Review the two commits on `local-platform-and-evidence-layer`. Pushing the branch and opening a
-pull request need the maintainer's go-ahead. Then start the Next.js static export in
-[planned PR 4](docs/product/plan.md). Apply the approval rules in [AGENTS.md](AGENTS.md).
+Decide the SonarQube finding on #14: give the owner sort a `localeCompare` compare function, or
+accept it. Then answer any review comments, and merge #14 when the maintainer approves. Then
+start the Next.js static export in [planned PR 4](docs/product/plan.md). Apply the approval rules in [AGENTS.md](AGENTS.md).
 In parallel, the HR process lead can start the discovery interviews (HUR-009); they need a
 person, not an agent.
 
@@ -101,6 +107,6 @@ when you add an entry, move the oldest there.
 
 | Date | Session and outcome |
 | --- | --- |
-| 2026-12-10 | `claude`: HUR-009 recorded the position in [ADR-007](docs/engineering/decisions/007-evidence-layer.md): an evidence layer between HR, IT and payroll systems, AI for evidence work only, and a validation gate due 2027-06-10. Rewrote the product overview; added the HR process lead guide and the discovery interview guide; updated the claims, roadmap, backlog, README, AGENTS.md and changelog. On the local Node.js v27.0.0-alpha pre-release, `npm run check` passed (60 tests, 100% domain coverage), `npm run eval` 5 of 5 and `npm run lint:md` 0 issues in 41 files. Node.js 26.14.0 and browser tests were NOT RUN for this docs-only change. |
 | 2026-12-10 | `claude`: HUR-007 recorded [ADR-008](docs/engineering/decisions/008-department-agents-a2a.md): IT, Payroll and Operations as local A2A agents with fixed rules, whose replies only report a task, with no Microsoft Azure, AWS or Google Cloud service. Added PR 11 to the plan after PR 8 and the agent layer to ADR-004, the architecture seams, claims, backlog, AGENTS.md and changelog. On the local Node.js v27.0.0-alpha pre-release, `npm run check` passed (60 tests, 100% domain coverage), `npm run eval` 5 of 5 and `npm run lint:md` 0 issues in 42 files. Node.js 26.14.0 and browser tests were NOT RUN for this docs-only change; the stack diagram does not yet show the agent layer. |
 | 2026-12-10 | `claude`: HUR-010 committed the working tree on the local branch `local-platform-and-evidence-layer` in two commits, not pushed: first the platform, UAT record and docs reorganisation as they stood before this session, then this session's handoff shortening, ADR-007, ADR-008 and HR process lead guides. The first commit's tree, checked in a separate worktree, passed `npm run check` (60 tests, 100% domain coverage), `npm run eval` 5 of 5 and `npm run lint:md` 0 issues in 37 files on the local Node.js v27.0.0-alpha pre-release. Node.js 26.14.0 and browser tests were NOT RUN. |
+| 2026-12-10 | `claude`: HUR-010 pushed `local-platform-and-evidence-layer` and opened [GitHub #14](https://github.com/iarjunganesh/hur/pull/14) with the maintainer's go-ahead. On `332e387` the four required checks, browser and accessibility (13 passed) and codecov/patch passed; SonarCloud Code Analysis failed on one reliability finding (`typescript:S2871`, `src/web/lib/workspace-view.ts` line 24), left for the maintainer to decide. Recorded the PR and its checks here; GitHub CI is no longer NOT RUN. Locally on the Node.js v27.0.0-alpha pre-release, `npm run check:docs` and `npm run lint:md` passed for this record. |
