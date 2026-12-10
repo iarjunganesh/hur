@@ -12,6 +12,7 @@ export interface Task {
   required: boolean;
   status: TaskState;
   evidence: string | null;
+  guidance?: string;
 }
 export interface Workflow {
   id: string;

@@ -1,7 +1,7 @@
 /**
  * Move every pinned version to the latest stable release, and write a review report.
  *
- *   node scripts/refresh-deps.ts                  report only: docs/DEPENDENCY-REFRESH.md
+ *   node scripts/refresh-deps.ts                  report only: docs/engineering/dependency-refresh.md
  *   node scripts/refresh-deps.ts --write vX.Y.Z   apply the updates too (release.yml runs this)
  *
  * What it moves, each to its latest stable release, majors included:
@@ -90,7 +90,7 @@ export function renderReport(tag: string | undefined, date: string, updates: rea
        'marked for review. The pull request that carries this report ran every gate, and the',
        'maintainer merges it or not. Nothing merges automatically.']
     : [`A manual check, ${date}, which changed nothing else. The updates below are what the refresh`,
-       'after the next release would make ([RELEASING.md](RELEASING.md)).'];
+       'after the next release would make. [Release guide](releasing.md).'];
   return [
     '# Dependency refresh', '',
     ...intro, '',
@@ -201,7 +201,7 @@ if (isMain(import.meta.url)) {
   });
 
   const report = renderReport(tag, new Date().toLocaleDateString('sv-SE'), updates, unchanged, notes);
-  writeFileSync(path('docs/DEPENDENCY-REFRESH.md'), report);
+  writeFileSync(path('docs/engineering/dependency-refresh.md'), report);
   if (write) for (const [rel, text] of files) writeFileSync(path(rel), text);
-  console.log(`${updates.length} update(s)${write ? ' applied' : ' found (report only)'}; report in docs/DEPENDENCY-REFRESH.md.`);
+  console.log(`${updates.length} update(s)${write ? ' applied' : ' found (report only)'}. Report: docs/engineering/dependency-refresh.md`);
 }

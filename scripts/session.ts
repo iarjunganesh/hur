@@ -8,9 +8,9 @@
  *
  * The lock is local, not distributed: it stops two writers on one checkout, nothing more. `end`
  * refuses to release it until HANDOFF.md has changed since `start` (its modification time; the
- * content is not validated). The handoff's session log is the record of each session; nothing
- * else is written. Agent labels name the tool that held the lock; they are not authorship or
- * attribution.
+ * content is not validated). The session log (the handoff's newest entries, older ones in
+ * docs/engineering/sessions.md) is the record of each session; nothing else is written. Agent
+ * labels name the tool that held the lock; they are not authorship or attribution.
  */
 import {execFileSync} from 'node:child_process';
 import {randomUUID} from 'node:crypto';

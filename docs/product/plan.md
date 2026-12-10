@@ -1,0 +1,139 @@
+# Pull request plan
+
+How HuR gets from the scaffold to the target stack in
+[ADR-004](../engineering/decisions/004-typescript-and-target-stack.md), one reviewable pull request at a time.
+It is a plan, not a commitment: the maintainer approves each step, and anything that touches
+GitHub, a host, an account or money needs that approval in the session where it happens
+([AGENTS.md](../../AGENTS.md)).
+
+**Order rule:** the safety net comes before the migration it protects. Browser tests land before
+the Next.js move; Zod and XState land after Next.js, because the static site has no bundler to
+ship npm packages to the browser.
+
+**Waiting steps:** PR 3 was allowed to start while PR 2 waited for the analyst. On 2026-12-10 the
+maintainer also approved building a focused local platform with provisional workflow rules.
+The seven workshop cases have since been run. Revisit the workflow if the analyst proposes
+changes before the subsequent schema and state-machine work.
+
+## Status
+
+| Step | What | Backlog | Status |
+| --- | --- | --- | --- |
+| 0 | The repository: Git, a baseline commit, the GitHub repository and its settings | HUR-005 | Done 2026-12-07 |
+| PR 1 | Repository standard, TypeScript and the scan fixes | HUR-010 | Merged 2026-12-07 as `c6f34e7` |
+| PR 2 | Analyst walk-through: joiner and leaver UAT, exception decisions and resulting requirements | HUR-001 | UAT run completed on 2026-12-10 |
+| PR 3 | Browser tests: Playwright and axe | HUR-003 | [GitHub #13](https://github.com/iarjunganesh/hur/pull/13) merged as `648ac14` |
+| PR 4 | Local lifecycle platform and a redesigned workspace, then Next.js and React static export | HUR-006 | Local platform verified; migration pending |
+| PR 5 | Zod at every boundary | HUR-011 | Planned |
+| PR 6 | XState for the task and workflow lifecycle | HUR-012 | Planned |
+| PR 7 | Transformers.js bundled, in a worker, and measured | HUR-002 | Planned |
+| PR 8 | PostgreSQL and pgvector, local first | HUR-006 | Planned; hosting needs approval |
+| PR 11 | Department agents over A2A, local first ([ADR-008](../engineering/decisions/008-department-agents-a2a.md)) | HUR-007 | Planned; added 2026-12-10, runs after PR 8 |
+| PR 9 | Python research and evaluation | HUR-008 | Planned |
+| PR 10 | Deployment and the custom domain | HUR-005 | Planned; needs approval |
+| Step 0, PR 1 | Licence: AGPL-3.0-or-later for code, CC BY 4.0 for docs and data ([ADR-005](../engineering/decisions/005-licensing.md)) | HUR-005 | Decided 2026-12-06; on `main` since 2026-12-07 |
+| First release | `CITATION.cff` and Zenodo archiving | HUR-005 | Planned |
+
+## Step 0: the repository
+
+The public repository started with baseline `c85d3e3` and licence commit `63088fd`.
+The maintainer configured protected `main`, private vulnerability reporting, Dependabot
+security updates and the social preview. The [release guide](../engineering/releasing.md) lists the required
+checks and the update needed when CI moves Node.js lines.
+
+## PR 1: repository standard, TypeScript and the scan fixes
+
+Merged as `c6f34e7`. The [eight-commit PR](https://github.com/iarjunganesh/hur/pull/1) covers
+repository rules, TypeScript, scan fixes, checks, SVGs, synthetic workforce and documentation.
+CI and the browser walkthrough checked the final tree.
+
+## PR 2: analyst walk-through (HUR-001)
+
+All seven W02 and W01 cases ran on 2026-12-10.
+[UAT worksheet](../lifecycle/UAT.md) and [contribution record](../lifecycle/contributions.md).
+
+## PR 3: browser tests (HUR-003)
+
+[GitHub #13](https://github.com/iarjunganesh/hur/pull/13) added locked Playwright and axe
+dependencies and headless Chromium CI. Coverage includes five views, the evidence gate, reload
+and reset, corrupted state recovery, bilingual keyword search and the skip link. External
+browser requests are blocked. The migration must preserve those behaviours and keep CI green.
+
+## PR 4: Next.js and React shell (HUR-006, part 1)
+
+The first local release uses the current static TypeScript runtime. Deliver a case queue, case
+creation using synthetic roster entries, simulated task-owner and HR reviewer views, evidence
+submission and review, return and reopening, and a persistent browser-local history. Preserve
+the workforce overview, policy retrieval, analyst workshop and keyboard access. Keep the current
+strict CSP and check the provisional flow in Chromium at desktop and mobile widths.
+
+The framework migration is the next slice of PR 4.
+
+Next.js with React and the App Router, `output: 'export'`, so the site stays static and free on
+Vercel. The five views become components; the domain rules move unchanged. **Risk to solve in
+the pull request:** Next.js bootstraps with inline scripts, and the CSP forbids
+`'unsafe-inline'`. Either hash the inline scripts at build time or serve with per-request nonces,
+and record the choice in a decision record. Weakening the CSP is not an option.
+
+## PR 5: Zod at every boundary (HUR-011)
+
+Schemas for the seed, the saved browser state, the evidence reference and the search input.
+Types are inferred from them, and the hand-written restore validation is replaced. Malformed input
+still fails closed, and the domain rules keep 100% coverage.
+
+## PR 6: XState for the lifecycle (HUR-012)
+
+One machine per task (pending, reported, verified, and reopening) with the evidence guard, and
+the workflow status derived from them. The existing domain tests keep passing; a model-based test
+walks every path of the machine.
+
+## PR 7: Transformers.js, bundled and measured (HUR-002)
+
+`@huggingface/transformers` as a pinned npm dependency, bundled instead of imported from the CDN,
+so the lockfile pins its integrity. Inference runs in a Web Worker. Then the measurements HUR-002
+asks for: the browser, the model revision and licence, the download size, the latency and the
+failures, beside the keyword baseline, recorded as observed. No invented numbers.
+
+## PR 8: PostgreSQL and pgvector (HUR-006, part 2)
+
+A local PostgreSQL with pgvector in a container, migrations, and Next.js server code behind a
+repository interface that the browser-storage version also implements. Workflow events become a
+server-side, append-only table; policy embeddings move to pgvector. **Hosting is a separate
+decision:** a hosted database is an account and possibly a cost, so it waits for the maintainer.
+Until then the deployed site stays static.
+
+## PR 11: department agents over A2A (HUR-007)
+
+Added on 2026-12-10 with [ADR-007](../engineering/decisions/007-evidence-layer.md) and
+[ADR-008](../engineering/decisions/008-department-agents-a2a.md); it runs after PR 8, which
+brings server code. IT, Payroll and Operations become local A2A agents with fixed rules on
+synthetic data. Their replies make a task reported, never verified, and only the HR reviewer
+verifies through the PR 6 state machine. Receipts carry the case, task and attempt; replays,
+malformed replies, unknown agents and timeouts fail closed. No language model is required, and
+no big-cloud service is used.
+
+## PR 9: Python research and evaluation (HUR-008)
+
+A `research/` folder managed by uv: PyTorch and Hugging Face libraries, an expanded, held-out
+synthetic retrieval set in English and Swedish, and a reproducible comparison of the keyword
+baseline and the embedding model. Results report numerators and denominators, and a null result
+is reported as null. Publishing a dataset on Hugging Face needs approval.
+
+## PR 10: deployment (HUR-005)
+
+A Vercel project from the repository, `hur.arjunganesh.dev`, and a check that the deployed headers
+match `vercel.json`. Only then do SECURITY.md and the claim matrix say the headers were observed.
+
+## Licence, citation and archiving
+
+Decided on 2026-12-06 ([ADR-005](../engineering/decisions/005-licensing.md)): AGPL-3.0-or-later for code,
+CC BY 4.0 for documentation and data, the brand reserved. The licence files arrive at Step 0; the
+README section, the badges, `package.json` and the footer's source link arrive with PR 1.
+`CITATION.cff` and Zenodo archiving come with the first release, because Zenodo archives
+releases.
+
+## Releases
+
+`v0.2.0` after PR 3 (TypeScript, the repository standard and browser tests), then a minor release
+for each layer that ships. The [release guide](../engineering/releasing.md) has the steps. Pushing
+a tag needs approval.

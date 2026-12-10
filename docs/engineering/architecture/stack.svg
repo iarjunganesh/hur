@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">HuR technology boundaries: built today and planned</title>
+  <desc id="desc">Five layers. HuR application: TypeScript is built; Next.js and React are planned for pull request 4. Business logic: the pure TypeScript domain rules are built; Zod is planned for pull request 5 and XState for pull request 6. AI inference: Transformers.js with a Hugging Face model is built as an opt-in browser adapter. Persistence: browser storage today; PostgreSQL with pgvector is planned for pull request 8, local first. AI research and evaluation: a five-case keyword smoke set today; Python, PyTorch and Hugging Face are planned for pull request 9. In an animation, the dashed outlines of the planned chips move slowly.</desc>
+  <!-- Hand-placed master; scripts/render-assets.ts writes the -light and -dark variants.
+       The statuses are copied from docs/engineering/decisions/004-typescript-and-target-stack.md and
+       docs/product/plan.md. When a layer ships, make its chips solid here and there. -->
+  <style>
+/* PALETTE:LIGHT */
+svg { --bg:#FFFFFF; --card:#F4F8F7; --edge:#6F8584; --ink:#10292E; --muted:#52666E; --built-bg:#D9F0EC; --built-edge:#087E76; --built-ink:#065F59; }
+/* /PALETTE:LIGHT */
+/* PALETTE:DARK */
+@media (prefers-color-scheme: dark) {
+svg { --bg:#0D1117; --card:#13262A; --edge:#8FA8A6; --ink:#EAF4F2; --muted:#A9C2BF; --built-bg:#174A45; --built-edge:#69D9C8; --built-ink:#D5F7F1; }
+}
+/* /PALETTE:DARK */
+/* CONTRAST:
+   text: --ink on --bg
+   text: --muted on --bg
+   text: --ink on --card
+   text: --muted on --card
+   text: --built-ink on --built-bg
+   ui: --edge on --card
+   ui: --built-edge on --card
+*/
+.bg { fill: var(--bg); }
+.row { fill: var(--card); }
+.built { fill: var(--built-bg); stroke: var(--built-edge); stroke-width: 2; }
+.planned { fill: none; stroke: var(--edge); stroke-width: 2; stroke-dasharray: 6 5; }
+text { font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; fill: var(--ink); }
+.h1 { font-size: 26px; font-weight: 700; }
+.lede { font-size: 16px; fill: var(--muted); }
+.layer { font-size: 18px; font-weight: 700; }
+.chip { font-size: 15px; font-weight: 600; }
+.chip-built { fill: var(--built-ink); }
+.status { font-size: 14px; fill: var(--muted); }
+/* Motion: the planned chips' dashes march slowly; what is built stays still. */
+.planned { animation: march 3s linear infinite; }
+@keyframes march { to { stroke-dashoffset: -22; } }
+/* For readers who ask for reduced motion, nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+.planned { animation: none; }
+}
+  </style>
+  <rect class="bg" width="1200" height="620" rx="16"/>
+
+  <text class="h1" x="60" y="56">Technology boundaries</text>
+  <text class="lede" x="60" y="86">Solid: built today. Dashed: planned, one pull request at a time (docs/product/plan.md).</text>
+
+  <!-- HuR application -->
+  <rect class="row" x="60" y="120" width="1080" height="80" rx="14"/>
+  <text class="layer" x="90" y="166">HuR application</text>
+  <rect class="planned" x="360" y="142" width="92" height="36" rx="18"/><text class="chip" x="406" y="166" text-anchor="middle">Next.js</text>
+  <rect class="planned" x="464" y="142" width="76" height="36" rx="18"/><text class="chip" x="502" y="166" text-anchor="middle">React</text>
+  <rect class="built" x="552" y="142" width="118" height="36" rx="18"/><text class="chip chip-built" x="611" y="166" text-anchor="middle">TypeScript</text>
+  <text class="status" x="1110" y="166" text-anchor="end">TypeScript built; Next.js and React in PR 4</text>
+
+  <!-- Business logic -->
+  <rect class="row" x="60" y="216" width="1080" height="80" rx="14"/>
+  <text class="layer" x="90" y="262">Business logic</text>
+  <rect class="built" x="360" y="238" width="118" height="36" rx="18"/><text class="chip chip-built" x="419" y="262" text-anchor="middle">TypeScript</text>
+  <rect class="planned" x="490" y="238" width="60" height="36" rx="18"/><text class="chip" x="520" y="262" text-anchor="middle">Zod</text>
+  <rect class="planned" x="562" y="238" width="84" height="36" rx="18"/><text class="chip" x="604" y="262" text-anchor="middle">XState</text>
+  <text class="status" x="1110" y="262" text-anchor="end">Domain rules built; Zod in PR 5, XState in PR 6</text>
+
+  <!-- AI inference -->
+  <rect class="row" x="60" y="312" width="1080" height="80" rx="14"/>
+  <text class="layer" x="90" y="358">AI inference</text>
+  <rect class="built" x="360" y="334" width="160" height="36" rx="18"/><text class="chip chip-built" x="440" y="358" text-anchor="middle">Transformers.js</text>
+  <rect class="built" x="532" y="334" width="136" height="36" rx="18"/><text class="chip chip-built" x="600" y="358" text-anchor="middle">Hugging Face</text>
+  <text class="status" x="1110" y="358" text-anchor="end">Opt-in browser adapter; bundled in PR 7</text>
+
+  <!-- Persistence -->
+  <rect class="row" x="60" y="408" width="1080" height="80" rx="14"/>
+  <text class="layer" x="90" y="454">Persistence</text>
+  <rect class="planned" x="360" y="430" width="118" height="36" rx="18"/><text class="chip" x="419" y="454" text-anchor="middle">PostgreSQL</text>
+  <rect class="planned" x="490" y="430" width="102" height="36" rx="18"/><text class="chip" x="541" y="454" text-anchor="middle">pgvector</text>
+  <text class="status" x="1110" y="454" text-anchor="end">Browser storage today; PR 8, local first</text>
+
+  <!-- AI research and evaluation -->
+  <rect class="row" x="60" y="504" width="1080" height="80" rx="14"/>
+  <text class="layer" x="90" y="550">AI research &amp; evaluation</text>
+  <rect class="planned" x="360" y="526" width="84" height="36" rx="18"/><text class="chip" x="402" y="550" text-anchor="middle">Python</text>
+  <rect class="planned" x="456" y="526" width="92" height="36" rx="18"/><text class="chip" x="502" y="550" text-anchor="middle">PyTorch</text>
+  <rect class="planned" x="560" y="526" width="136" height="36" rx="18"/><text class="chip" x="628" y="550" text-anchor="middle">Hugging Face</text>
+  <text class="status" x="1110" y="550" text-anchor="end">Five-case keyword smoke set today; PR 9</text>
+</svg>

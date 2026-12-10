@@ -1,5 +1,5 @@
 /**
- * Write the name list ([ADR-006](../docs/decisions/006-realistic-names.md)) from Statistics Sweden's
+ * Write the name list ([ADR-006](../docs/engineering/decisions/006-realistic-names.md)) from Statistics Sweden's
  * name statistics, as published by Dahlgren (2021), https://doi.org/10.5878/s91g-y391, CC BY 4.0.
  *
  *   node scripts/derive-names.ts <folder>

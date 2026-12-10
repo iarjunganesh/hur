@@ -6,8 +6,8 @@ This file is canonical: [`CLAUDE.md`](CLAUDE.md) and
 [`CONTRIBUTING.md`](CONTRIBUTING.md) is its short version. The user owns every decision.
 
 Read [`HANDOFF.md`](HANDOFF.md) next for the current state and the next step, then
-[`docs/PRODUCT.md`](docs/PRODUCT.md), [`docs/BACKLOG.md`](docs/BACKLOG.md) and the relevant
-[decision records](docs/decisions/README.md).
+[`docs/product/overview.md`](docs/product/overview.md), [`docs/product/backlog.md`](docs/product/backlog.md) and the relevant
+[decision records](docs/engineering/decisions/README.md).
 
 ## What HuR is
 
@@ -16,10 +16,13 @@ portfolio: a static browser app with a synthetic workforce, evidence-gated onboa
 offboarding workflows, and English/Swedish policy retrieval with a keyword baseline and an
 opt-in in-browser embedding model. It is written in TypeScript and is a developer scaffold, not a
 released product: no server, accounts or database yet. The target stack (Next.js and React,
-Zod and XState, PostgreSQL with pgvector, Python research tooling) is planned in
-[ADR-004](docs/decisions/004-typescript-and-target-stack.md) and arrives one pull request at a
-time ([`docs/PR-PLAN.md`](docs/PR-PLAN.md)). English documentation; Swedish and English
-fictional policies.
+Zod and XState, PostgreSQL with pgvector, department agents over A2A, Python research tooling)
+is planned in
+[ADR-004](docs/engineering/decisions/004-typescript-and-target-stack.md) and arrives one pull request at a
+time ([`docs/product/plan.md`](docs/product/plan.md)). Its direction is an evidence layer between
+HR, IT and payroll systems, where AI gathers evidence and never decides about people
+([ADR-007](docs/engineering/decisions/007-evidence-layer.md)); that layer is planned, not built.
+English documentation; Swedish and English fictional policies.
 
 ## Rules that must not be broken
 
@@ -28,7 +31,7 @@ fictional policies.
   Hugging Face uploads. `scripts/check-site.ts` scans the deployable files for these shapes;
   the scan reduces risk and proves nothing. Every person is fictional. Names come only from the
   Statistics Sweden list, drawn at random by `scripts/lib/names.ts`, never typed in or chosen
-  ([ADR-006](docs/decisions/006-realistic-names.md)), and no column records origin.
+  ([ADR-006](docs/engineering/decisions/006-realistic-names.md)), and no column records origin.
 - **No consequential automation.** No automated candidate rejection, ranking, employee
   surveillance or consequential decisions. Human review is necessary but not a compliance
   guarantee.
@@ -39,14 +42,14 @@ fictional policies.
 - **Honest model claims.** Model use stays opt-in. Label retrieval versus generation, and model
   scores versus confidence. No fabricated benchmark results and no production security or
   compliance claims. Record licences, revisions and observed limitations before any model
-  publication. [`docs/CLAIMS.md`](docs/CLAIMS.md) bounds every public claim.
+  publication. [`docs/product/claims.md`](docs/product/claims.md) bounds every public claim.
 - **Honest attribution.** BA documents are templates until the analyst reviews or contributes to
   them; attribute honestly and never claim employment or client experience from portfolio work.
 - **No AI attribution.** Commits, pull request descriptions and review replies credit no AI
   assistant: no `Co-authored-by` trailer naming one and no "Generated with" footer.
   `.claude/settings.json` turns Claude Code's default off; the Attribution workflow fails a pull
   request that carries one.
-- **Docs match the code.** README, `docs/`, `docs/CLAIMS.md` and the brand guidelines describe
+- **Docs match the code.** README, `docs/`, `docs/product/claims.md` and the brand guidelines describe
   what the code does today; planned work is labelled as planned. Update them in the same change.
 - **Free by default.** No paid API, recurring cost, account, migration or paid infrastructure
   without the maintainer's approval in the current session.
@@ -78,7 +81,7 @@ fictional policies.
 Node.js 26 (the current LTS) or later, which runs the TypeScript scripts and tests directly (type
 stripping). The only packages are development dependencies, pinned exactly in
 `package-lock.json`: TypeScript and the Node.js type definitions. The site ships no npm code
-([ADR-004](docs/decisions/004-typescript-and-target-stack.md)). Every command runs the same in
+([ADR-004](docs/engineering/decisions/004-typescript-and-target-stack.md)). Every command runs the same in
 PowerShell, Git Bash and CI.
 
 ```sh
@@ -94,7 +97,7 @@ npm run generate:workforce   # write the 100-person synthetic workforce CSV from
 npm test               # the tests alone
 npm run test:browser   # Playwright and axe, after npm exec -- playwright install chromium --only-shell
 npm run refresh:deps   # report what the post-release dependency refresh would move (changes nothing else)
-npm run release:notes -- vX.Y.Z   # check a release tag and write its notes (docs/RELEASING.md)
+npm run release:notes -- vX.Y.Z   # check a release tag and write its notes (docs/engineering/releasing.md)
 ```
 
 `npm run check` runs `check-docs`, `check-site`, `check-contrast`, the diagram check and the
@@ -106,7 +109,7 @@ master, never its `-light` or `-dark` variant or its copy in `public/assets/diag
 `src/web/lib/diagrams.ts` too. Change the workforce generator, never
 `huggingface/dataset/workforce.csv`, then run `npm run generate:workforce`. Diagrams are theme-aware
 SVG, never Mermaid. Every dependency, Node.js line and Action is on its latest stable release; the
-refresh after each release keeps it so ([docs/RELEASING.md](docs/RELEASING.md)).
+refresh after each release keeps it so ([docs/engineering/releasing.md](docs/engineering/releasing.md)).
 
 ## Definition of done
 
@@ -137,25 +140,27 @@ A change is done when:
 table lists one that doesn't exist. Dot-folders hold tool settings: `.github/` (CI, templates,
 Copilot), `.vscode/` (shared tasks and extensions) and `.claude/` (shared Claude Code settings).
 The root holds `LICENSE` (AGPL-3.0-or-later, the code) and `LICENSE-DOCS` (CC BY 4.0, the docs
-and data; [ADR-005](docs/decisions/005-licensing.md)), `tsconfig.json` (type checking, no output), `tsconfig.web.json` (the browser
+and data; [ADR-005](docs/engineering/decisions/005-licensing.md)), `tsconfig.json` (type checking, no output), `tsconfig.web.json` (the browser
 build), `vercel.json` (the static deployment and its headers), `codecov.yml` and
 `.sonarcloud.properties` (the coverage service and the code-quality service).
 
 ## Brand
 
 Preserve the canonical brand assets and tokens in `public/assets/brand/`. Read
-[`docs/brand/GUIDELINES.md`](docs/brand/GUIDELINES.md) before changing the visual identity, and
+[`docs/design/brand.md`](docs/design/brand.md) before changing the visual identity, and
 record brand changes in the handoff.
 
 ## Shared state and private material
 
 - [`HANDOFF.md`](HANDOFF.md) is the shared record for every tool and person: start-of-session
-  check, current state, next step, decisions, open items and the session log. Conversation
-  history does not move between tools. It is tracked and public: write only public-safe state, no
+  check, current state, next step, open items and the newest three session-log entries;
+  [`docs/engineering/sessions.md`](docs/engineering/sessions.md) holds the session prompt, the
+  latest check results and older entries. Conversation history does not move between tools. It is tracked and public: write only public-safe state, no
   account or billing details, no private correspondence and no chat transcripts.
 - `npm run session:start` takes a local lock, the ignored `.hur-session.lock`, so that two writers
   never share a checkout. The agent label names the tool that held it; it is not authorship. The
-  handoff's session log is the only record of a session: nothing else is written.
+  session log, in the handoff and in `docs/engineering/sessions.md`, is the only record of a
+  session: nothing else is written.
 - `.local/` is the ignored home for what cannot be published: account and billing notes, private
   measurements, notes about one machine. It is durable: never delete or clear it without the
   maintainer asking, and never commit it.
@@ -166,8 +171,10 @@ record brand changes in the handoff.
 
 1. Run the relevant checks and record exact outcomes, including failures and checks not run.
    Inspect the diff and the changed files.
-2. Update `HANDOFF.md` (current state, actual evidence, open items, one concrete next step and a
-   session-log entry), `docs/BACKLOG.md`, `CHANGELOG.md` and decision records if applicable.
+2. Update `HANDOFF.md`: current state, open items, one concrete next step and a session-log entry
+   with the actual evidence. Move the oldest entry past three to `docs/engineering/sessions.md` and
+   keep its latest check results current. Update `docs/product/backlog.md`, `CHANGELOG.md` and
+   decision records if applicable.
 3. Run `npm run session:end`. It refuses until the handoff has changed, then releases the local
    lock. Commit the handoff with the changes only when the maintainer approves.
 4. If a session was interrupted, the next agent reconciles the files and Git with the handoff

@@ -19,4 +19,4 @@ body:
     id: context
     attributes:
       label: Anything else
-      description: Link the backlog item (docs/BACKLOG.md) if it relates to planned work. HuR makes no automated hiring or employment decisions.
+      description: Link the backlog item (docs/product/backlog.md) if it relates to planned work. HuR makes no automated hiring or employment decisions.
