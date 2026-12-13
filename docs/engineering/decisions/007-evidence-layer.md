@@ -2,7 +2,7 @@
 
 **Accepted 2026-12-10.** The maintainer chose this position for HuR. The evidence layer, its
 connectors and its agents are **planned, not built**. Today's synthetic prototype includes a
-static demo and an opt-in local database mode proposed in PR 8, as
+static demo and an opt-in local database mode merged in [#20](https://github.com/iarjunganesh/hur/pull/20), as
 [ADR-004](004-typescript-and-target-stack.md) describes. [Claim boundary](../../product/claims.md).
 
 ## Decision

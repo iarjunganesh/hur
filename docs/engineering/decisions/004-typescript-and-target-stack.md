@@ -44,7 +44,7 @@ and without big-cloud services ([ADR-008](008-department-agents-a2a.md)).
 | HuR application | Next.js · React · TypeScript | Next.js 16.5.0, React 19.3.1, TypeScript 7.0.2 | Static export with Next.js 16.5.1 and React 19.3.1, merged in [#16](https://github.com/iarjunganesh/hur/pull/16) |
 | Business logic | TypeScript · Zod · XState | Zod 4.6.7, XState 5.33.4 | Zod merged in [#17](https://github.com/iarjunganesh/hur/pull/17); XState 5.33.5 task machines merged in [#18](https://github.com/iarjunganesh/hur/pull/18) |
 | AI inference | Transformers.js · Hugging Face | Transformers.js 4.3.2 | Worker and Chromium smoke observations merged in [#19](https://github.com/iarjunganesh/hur/pull/19) |
-| Persistence | PostgreSQL · pgvector | PostgreSQL 19.0, pgvector 1.0.0 | Local mode proposed in PR 8; static export keeps browser storage |
+| Persistence | PostgreSQL · pgvector | PostgreSQL 19.0, pgvector 1.0.0 | Local mode merged in [#20](https://github.com/iarjunganesh/hur/pull/20); static export keeps browser storage |
 | AI research and evaluation | Python · PyTorch · Hugging Face | Chosen when PR 9 is written | Planned; a five-case keyword smoke set today |
 | Department agents | A2A · `@a2a-js/sdk` | Chosen when PR 11 is written | Planned ([ADR-008](008-department-agents-a2a.md), added 2026-12-10) |
 | Browser tests | Playwright · axe | Playwright 1.65.2, axe 4.14.1 | Merged in [#13](https://github.com/iarjunganesh/hur/pull/13) (HUR-003) |

@@ -10,7 +10,6 @@ merged in [#17](https://github.com/iarjunganesh/hur/pull/17). XState lifecycle m
 
 | ID | Status | Work |
 | --- | --- | --- |
-| HUR-006 | Static export merged (#16); local persistence in review (#20) | Complete review of the local PostgreSQL and pgvector server mode. |
 | HUR-008 | Later | Build a held-out synthetic set and a reproducible Python evaluation (PR 9). |
 | HUR-004 | Open | Finish analyst deliverables and link reviewed materials from the portfolio. |
 | HUR-005 | Publication pending | Vercel and `hur.arjunganesh.dev` are planned for PR 10; first release, citation metadata and Zenodo also await approval. |
@@ -21,6 +20,7 @@ merged in [#17](https://github.com/iarjunganesh/hur/pull/17). XState lifecycle m
 
 | ID | Delivered |
 | --- | --- |
+| HUR-006 | Static export merged in [#16](https://github.com/iarjunganesh/hur/pull/16); local PostgreSQL and pgvector mode merged in [#20](https://github.com/iarjunganesh/hur/pull/20) as `bffed7a`. |
 | HUR-002 | Bundled embedding worker and retrieval observations, merged in [#19](https://github.com/iarjunganesh/hur/pull/19) as `4aa110d`. |
 | HUR-012 | XState lifecycle machines, merged in [#18](https://github.com/iarjunganesh/hur/pull/18) as `398dba0`. |
 | HUR-011 | Zod boundary schemas, merged in [#17](https://github.com/iarjunganesh/hur/pull/17) as `40f8ba8`. |

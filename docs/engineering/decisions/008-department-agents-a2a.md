@@ -48,7 +48,7 @@ and adds a layer to the target stack in [ADR-004](004-typescript-and-target-stac
 - Synthetic data only. The agents listen on localhost; a hosted deployment needs authentication,
   decided with PR 10.
 - An agent's output is untrusted input to HuR: never an instruction and never a verification.
-- Every A2A exchange is planned to go into the append-only event log. PR 8's proposed local
+- Every A2A exchange is planned to go into the append-only event log. PR 8's local
   database mode records workspace commands; it does not yet record A2A exchanges.
 
 ## Checks
