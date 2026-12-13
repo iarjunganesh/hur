@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {actOnTask, createCase, newWorkspace, restoreWorkspace} from '../src/web/lib/workspace.ts';
 import type {Seed} from '../src/web/lib/domain.ts';
+import {DemoReferenceSchema, EvidenceReferenceSchema, SearchInputSchema, SeedSchema} from '../src/web/lib/schemas.ts';
 
 const seed = JSON.parse(readFileSync(new URL('../public/data/seed.json', import.meta.url), 'utf8')) as Seed;
 
@@ -82,4 +83,52 @@ test('a malformed or oversized list of saved cases fails the restore closed', ()
     state.cases = cases;
     assert.equal(restoreWorkspace(state, seed), null, JSON.stringify(cases).slice(0, 40));
   }
+});
+
+test('seed validation rejects malformed shapes, missing evidence, duplicate IDs and unknown employees', () => {
+  assert.deepEqual(SeedSchema.parse(seed), seed);
+  const first = seed.workflows[0]!;
+  for (const input of [
+    {...seed, synthetic: false},
+    {...seed, employees: [{...seed.employees[0], status: 'Unknown'}]},
+    {...seed, employees: [...seed.employees, seed.employees[0]]},
+    {...seed, policies: [{...seed.policies[0], language: 'de'}]},
+    {...seed, workflows: [{...first, employee: 'E99'}]},
+    {...seed, workflows: [{...first, tasks: [...first.tasks, first.tasks[0]]}]},
+    {...seed, workflows: [{...first, tasks: [{...first.tasks[0], evidence: null}]}]},
+    {...seed, workflows: [{...first, tasks: [{...first.tasks[1], evidence: 'DEMO-IT-001'}]}]},
+  ]) assert.equal(SeedSchema.safeParse(input).success, false);
+});
+
+test('reference and search schemas enforce their boundaries without changing valid input', () => {
+  const reference = 'DEMO-' + 'A'.repeat(115);
+  assert.equal(DemoReferenceSchema.parse(reference), reference);
+  assert.equal(DemoReferenceSchema.safeParse(reference + 'A').success, false);
+  assert.equal(DemoReferenceSchema.safeParse('demo-it-001').success, false);
+  assert.equal(EvidenceReferenceSchema.parse(' DEMO-IT-001 '), 'DEMO-IT-001');
+  assert.equal(EvidenceReferenceSchema.safeParse(' ').success, false);
+  assert.deepEqual(SearchInputSchema.parse({query: ' semester ', mode: 'lexical'}), {query: 'semester', mode: 'lexical'});
+  for (const input of [
+    {query: ' '.repeat(251), mode: 'lexical'}, {query: ' ', mode: 'semantic'},
+    {query: 'semester', mode: 'unknown'}, {query: 7, mode: 'lexical'},
+  ]) assert.equal(SearchInputSchema.safeParse(input).success, false);
+});
+
+test('schema-based restore retains valid history and notes while discarding malformed optional metadata', () => {
+  const workspace = newWorkspace(seed);
+  actOnTask(workspace, 'W02', 'T1', 'submit', 'DEMO-IT-007');
+  const valid = workspace.audit[0]!;
+  const restored = restoreWorkspace({
+    ...workspace,
+    audit: [null, valid, {...valid, actor: 'Unknown', reason: 'Unknown'}],
+    notes: {...workspace.notes, 'W01/T3': {reason: 'Evidence missing'}, 'W02/T2': {submitted: 7}},
+  }, seed);
+  assert.ok(restored);
+  assert.equal(restored.audit.length, 2);
+  assert.equal(restored.audit[0]?.actor, 'IT');
+  assert.equal(restored.audit[1]?.actor, undefined);
+  assert.equal(restored.audit[1]?.reason, undefined);
+  assert.equal(restored.notes['W02/T1']?.submitted, 'DEMO-IT-007');
+  assert.equal(restored.notes['W01/T3']?.reason, 'Evidence missing');
+  assert.equal(restored.notes['W02/T2'], undefined);
 });

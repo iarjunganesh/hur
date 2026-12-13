@@ -19,7 +19,9 @@ credentials or secrets.
 What the site does to limit harm:
 
 - **Saved state is untrusted.** Restored workflow state is validated against the synthetic seed
-  and falls back to it when malformed (`restoreWorkflows` in `src/web/lib/domain.ts`).
+  and falls back to it with a notice when malformed. Zod validates seed and saved-state shapes,
+  evidence and search input (`src/web/lib/schemas.ts`); restoration still takes labels, owners
+  and required flags from the seed. Optional malformed history and notes are discarded.
 - **Output is escaped.** React renders application data as text.
 - **Response headers.** The [base policy](scripts/static-headers.json) includes a CSP, HSTS,
   frame denial, `nosniff`, `no-referrer`, Permissions-Policy and COOP. The build hashes reviewed

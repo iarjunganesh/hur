@@ -1,6 +1,6 @@
 # ADR-004: TypeScript now, and the target stack one pull request at a time
 
-**Status:** Accepted 2026-12-06. Updated 2026-12-11 for the local Next.js and React static export.
+**Status:** Accepted 2026-12-06. Updated 2026-12-13 for local Zod boundary validation.
 **Supersedes in part:** [ADR-001](001-runtime.md) (the language and the build).
 
 ## Decision
@@ -12,6 +12,10 @@
 - The scripts and tests are `.ts` files that Node.js runs directly by stripping the types
   (no flag since 22.18; HuR requires 26). `tsc -p tsconfig.json` type checks everything with
   no output (`npm run typecheck`).
+- Zod schemas in `src/web/lib/schemas.ts` validate seed data, saved progress, evidence references
+  and policy-search input. Domain types are inferred from them. Restoration still checks progress
+  against the seed; optional malformed history and notes are discarded as before. Zod runs with
+  `jitless: true` so its JIT capability probe does not attempt eval under the unchanged strict CSP.
 - The configuration is strict (`strict`, `noUncheckedIndexedAccess`), and `erasableSyntaxOnly`
   keeps every file runnable by type stripping: no enums, namespaces or parameter properties.
 - TypeScript supports direct Node.js execution for the scripts and domain tests. The browser
@@ -32,13 +36,13 @@ and without big-cloud services ([ADR-008](008-department-agents-a2a.md)).
 
 | Layer | Technology | Latest stable on 2026-12-06 | Status |
 | --- | --- | --- | --- |
-| HuR application | Next.js · React · TypeScript | Next.js 16.5.0, React 19.3.1, TypeScript 7.0.2 | Local static export with Next.js 16.5.1 and React 19.3.1 |
-| Business logic | TypeScript · Zod · XState | Zod 4.6.7, XState 5.33.4 | TypeScript built; Zod schemas and XState machines planned |
+| HuR application | Next.js · React · TypeScript | Next.js 16.5.0, React 19.3.1, TypeScript 7.0.2 | Static export with Next.js 16.5.1 and React 19.3.1, merged in [#16](https://github.com/iarjunganesh/hur/pull/16) |
+| Business logic | TypeScript · Zod · XState | Zod 4.6.7, XState 5.33.4 | TypeScript built; Zod 4.6.7 schemas implemented locally; XState machines planned |
 | AI inference | Transformers.js · Hugging Face | Transformers.js 4.3.2 | Built as an opt-in browser adapter; one Swedish query observed in Edge 158 |
 | Persistence | PostgreSQL · pgvector | Chosen when PR 8 is written | Planned; browser storage today |
 | AI research and evaluation | Python · PyTorch · Hugging Face | Chosen when PR 9 is written | Planned; a five-case keyword smoke set today |
 | Department agents | A2A · `@a2a-js/sdk` | Chosen when PR 11 is written | Planned ([ADR-008](008-department-agents-a2a.md), added 2026-12-10) |
-| Browser tests | Playwright · axe | Playwright 1.65.2, axe 4.14.1 | Implemented locally in PR 3 (HUR-003) |
+| Browser tests | Playwright · axe | Playwright 1.65.2, axe 4.14.1 | Merged in [#13](https://github.com/iarjunganesh/hur/pull/13) (HUR-003) |
 
 ## Context
 

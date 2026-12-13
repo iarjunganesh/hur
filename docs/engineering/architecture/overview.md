@@ -26,6 +26,8 @@ reader reaches the same text, and the image regions are hidden from assistive te
 - **The domain rules** (`src/web/lib/domain.ts`) are pure functions with no network, UI or storage
   access: workflow status, task transitions with the evidence gate, restoring saved state, the
   metrics and keyword retrieval. Tests keep them at 100% line, branch and function coverage.
+- **Boundary schemas** (`src/web/lib/schemas.ts`) validate the seed, saved progress, evidence and
+  search input with Zod. Types are inferred; template matching remains a domain restoration rule.
 - **The UI** (`src/web/application.tsx`) renders five hash-routed views. The lifecycle workspace has a case
   queue, simulated owner and reviewer views, and case history. `workspace.ts` restores local state
   against synthetic templates. The user can reset it, and malformed saved state is discarded.
@@ -49,7 +51,7 @@ Dashed chips show planned work.
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="stack-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="stack-light.svg">
-    <img width="100%" src="stack-light.svg" alt="TypeScript, Next.js and React build the static application. TypeScript domain rules and the opt-in Transformers.js adapter are implemented. Zod, XState, PostgreSQL, pgvector and Python research are planned.">
+    <img width="100%" src="stack-light.svg" alt="TypeScript, Next.js and React build the static application. TypeScript domain rules, Zod boundary schemas and the opt-in Transformers.js adapter are implemented. XState, PostgreSQL, pgvector and Python research are planned.">
   </picture>
 </p>
 
@@ -67,7 +69,7 @@ Dashed chips show planned work.
 
 - **State.** Put browser state behind a repository interface, then add an authenticated server
   API with PostgreSQL transactions. Never rely on client-side controls for authorization.
-- **Contracts.** Zod schemas version the domain contracts; behaviour tests stay. Add server-side
+- **Contracts.** Zod validates the browser boundaries; version contracts and add server-side
   validation, event IDs and idempotency before any real integration.
 - **Evidence.** Define the expected effect of each task, and bind a receipt to the task, the
   subject, a correlation ID and the attempt; a separate observer checks the effect. The simulated

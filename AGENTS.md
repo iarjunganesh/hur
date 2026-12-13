@@ -15,8 +15,9 @@ HuR (H∪R, engineering codename 0x4852) is a workforce-intelligence and respons
 portfolio: a static browser app with a synthetic workforce, evidence-gated onboarding and
 offboarding workflows, and English/Swedish policy retrieval with a keyword baseline and an
 opt-in in-browser embedding model. Next.js and React export the TypeScript prototype to static files.
-The prototype has no application server, accounts or database. The remaining stack (Zod and
-XState, PostgreSQL with pgvector, department agents over A2A, Python research tooling)
+Zod validates seed data, saved progress, evidence and search input, with schema-inferred types.
+The prototype has no application server, accounts or database. The remaining stack (XState,
+PostgreSQL with pgvector, department agents over A2A, Python research tooling)
 is planned in
 [ADR-004](docs/engineering/decisions/004-typescript-and-target-stack.md) and arrives one pull request at a
 time ([`docs/product/plan.md`](docs/product/plan.md)). Its direction is an evidence layer between

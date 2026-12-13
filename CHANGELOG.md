@@ -6,13 +6,22 @@ how it was checked. No version has been tagged or released yet ([docs/engineerin
 
 ## [Unreleased]
 
-Local verification on Node.js v27.0.0-alpha.0.0.0 passed `npm run check` (69 tests, 100% domain
-coverage), `npm run test:browser` (16 tests), `npm run eval` (5/5), `npm run lint:md` (0 issues
-in 43 files) and `git diff --check`. The merged browser CI suite passed on `648ac14`.
+Local verification on Node.js v27.0.0-alpha.0.0.0 passed `npm run check` (73 tests, 100% domain
+coverage), `npm run test:browser` (18 tests), `npm run eval` (5/5), `npm run lint:md` (0 issues
+in 43 files) and `git diff --check`. All seven remote checks passed on `91b57f6` in
+[#16](https://github.com/iarjunganesh/hur/pull/16); HUR-011 remote results in
+[#17](https://github.com/iarjunganesh/hur/pull/17) are pending.
 [Verification history](docs/engineering/sessions.md).
 
 ### Added
 
+- **Boundary validation (HUR-011).** Exact-pinned Zod schemas validate the seed, saved progress,
+  evidence and policy-search input, with inferred domain types. Invalid seed data blocks the
+  workspace and malformed saved workflows restore defaults with a notice. Seed-owned metadata,
+  valid legacy state, and optional-history sanitization are preserved. Focused tests cover
+  invalid shapes, IDs, references and the 250-character search boundary. Repository checks
+  passed 73 tests with 100% domain coverage, retrieval passed 5/5, and all 18 Chromium tests
+  passed under the unchanged CSP with Zod's JIT disabled.
 - **Position and discovery (HUR-009).** [ADR-007](docs/engineering/decisions/007-evidence-layer.md)
   positions HuR as a planned evidence layer between HR, IT and payroll systems, where AI gathers
   evidence and never decides about people, with a validation gate due 2027-06-10. A

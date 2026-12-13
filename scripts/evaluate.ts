@@ -8,7 +8,8 @@
  */
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {lexicalSearch, type Seed} from '../src/web/lib/domain.ts';
+import {lexicalSearch} from '../src/web/lib/domain.ts';
+import {SeedSchema} from '../src/web/lib/schemas.ts';
 import {ROOT} from './lib/repo.ts';
 
 interface Case {
@@ -17,7 +18,7 @@ interface Case {
   expected: string | null;
 }
 
-const seed = JSON.parse(readFileSync(join(ROOT, 'public/data/seed.json'), 'utf8')) as Seed;
+const seed = SeedSchema.parse(JSON.parse(readFileSync(join(ROOT, 'public/data/seed.json'), 'utf8')));
 const cases = JSON.parse(readFileSync(join(ROOT, 'huggingface/dataset/evaluation.json'), 'utf8')) as Case[];
 
 const results = cases.map(c => {

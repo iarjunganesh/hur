@@ -7,8 +7,8 @@ GitHub, a host, an account or money needs that approval in the session where it 
 ([AGENTS.md](../../AGENTS.md)).
 
 **Order rule:** the safety net comes before the migration it protects. Browser tests land before
-the Next.js move; Zod and XState land after Next.js, because the static site has no bundler to
-ship npm packages to the browser.
+the Next.js move; Zod and XState land after Next.js, which provides the bundler the
+pre-migration static app lacked for shipping npm packages to the browser.
 
 **Waiting steps:** PR 3 was allowed to start while PR 2 waited for the analyst. On 2026-12-10 the
 maintainer also approved building a focused local platform with provisional workflow rules.
@@ -23,8 +23,8 @@ changes before the subsequent schema and state-machine work.
 | PR 1 | Repository standard, TypeScript and the scan fixes | HUR-010 | Merged 2026-12-07 as `c6f34e7` |
 | PR 2 | Analyst walk-through: joiner and leaver UAT, exception decisions and resulting requirements | HUR-001 | UAT run completed on 2026-12-10 |
 | PR 3 | Browser tests: Playwright and axe | HUR-003 | [GitHub #13](https://github.com/iarjunganesh/hur/pull/13) merged as `648ac14` |
-| PR 4 | Local lifecycle platform and a redesigned workspace, then Next.js and React static export | HUR-006 | Local platform merged in [#14](https://github.com/iarjunganesh/hur/pull/14) as `6f45337`. Static export open in [#16](https://github.com/iarjunganesh/hur/pull/16); CI and review pending. |
-| PR 5 | Zod at every boundary | HUR-011 | Planned |
+| PR 4 | Local lifecycle platform and a redesigned workspace, then Next.js and React static export | HUR-006 | Local platform merged in [#14](https://github.com/iarjunganesh/hur/pull/14) as `6f45337`. Static export merged in [#16](https://github.com/iarjunganesh/hur/pull/16) as `916fbf6`. |
+| PR 5 | Zod at every boundary | HUR-011 | Open in [#17](https://github.com/iarjunganesh/hur/pull/17); local checks passed, CI and review pending |
 | PR 6 | XState for the task and workflow lifecycle | HUR-012 | Planned |
 | PR 7 | Transformers.js bundled, in a worker, and measured | HUR-002 | Planned |
 | PR 8 | PostgreSQL and pgvector, local first | HUR-006 | Planned; hosting needs approval |
@@ -75,8 +75,10 @@ policy with the export. [ADR-009](../engineering/decisions/009-static-export-csp
 ## PR 5: Zod at every boundary (HUR-011)
 
 Schemas for the seed, the saved browser state, the evidence reference and the search input.
-Types are inferred from them, and the hand-written restore validation is replaced. Malformed input
-still fails closed, and the domain rules keep 100% coverage.
+Types are inferred from them, and the hand-written restore shape validation is replaced. Malformed
+seed data blocks rendering and malformed saved workflows restore defaults with a notice.
+Matching saved cases and tasks to the seed remains a domain rule. Optional malformed history
+and notes are discarded as before; the domain rules keep 100% coverage.
 
 ## PR 6: XState for the lifecycle (HUR-012)
 
