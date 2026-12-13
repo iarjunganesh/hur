@@ -5,7 +5,8 @@ Public shared state. Follow [AGENTS.md](AGENTS.md). Keep private material in the
 
 Last update: 2026-12-13. Zod boundaries merged in
 [#17](https://github.com/iarjunganesh/hur/pull/17) as `40f8ba8`, with all seven checks passing.
-XState lifecycle machines (HUR-012, planned PR 6) are implemented locally and await review.
+XState lifecycle machines (HUR-012, planned PR 6) are open for review in
+[#18](https://github.com/iarjunganesh/hur/pull/18).
 
 ## Session prompt
 
@@ -32,10 +33,12 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
 
 - **Git.** Local and GitHub `main` are at `40f8ba8`, the maintainer's squash merge of
   [#17](https://github.com/iarjunganesh/hur/pull/17). Its tree matches `e245477`, where all seven
-  checks passed. No PR is open. The merged remote branch was already deleted; the local
+  checks passed. HUR-012 is open in [#18](https://github.com/iarjunganesh/hur/pull/18).
+  The merged remote branch was already deleted; the local
   `hur-011-zod-boundaries` branch was removed with approval after matching its tree to main.
-  HUR-012 is uncommitted on `hur-012-xstate-lifecycle`. Existing customization edits
-  (the removed resume prompt and new resume skill) remain local and are preserved.
+  HUR-012 implementation commit `5c55f5a` is pushed on `hur-012-xstate-lifecycle`.
+  Existing customization edits (the removed resume prompt and new resume skill) remain local
+  and are excluded from #18.
 - **#14 review.** SonarQube's gate failed once, on one `typescript:S2871` finding, fixed in
   `bb72825`. Copilot's two comments, on restoring verified references and on tests for saved
   cases, were fixed in `6ea95e0`, then answered and resolved. The Codex review bot reported no
@@ -85,7 +88,9 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
 Latest check results: [sessions](docs/engineering/sessions.md#latest-check-results).
 
 **Remote checks:** All seven checks, including SonarCloud and Codecov, passed on `e245477` in #17.
-HUR-012 GitHub CI and SonarCloud are NOT RUN; its changes are not published.
+All seven checks also passed on HUR-012 implementation commit `5c55f5a` in #18, including
+SonarCloud and Codecov. Subsequent documentation commits need their own checks; no passing result
+is inferred for a newer commit.
 
 **NOT RUN:** Live hosting headers, real embedding inference after the
 migration, release and dependency refresh workflows on a release tag, screen-reader testing,
@@ -95,8 +100,8 @@ for rerunning the derivation after its folder restriction. PR 1 was checked as a
 
 ## Next step
 
-Review the local HUR-012 lifecycle-machine and documentation diff, then obtain approval to
-commit, push and open planned PR 6. Start HUR-002's worker/bundling work after HUR-012 lands.
+Check CI and review [#18](https://github.com/iarjunganesh/hur/pull/18), then obtain merge approval.
+Start HUR-002's worker/bundling work after HUR-012 lands.
 Keep the separate resume customization edits local unless approved.
 The HR process lead owns the discovery interviews (HUR-009).
 
@@ -133,4 +138,4 @@ when you add an entry, move the oldest there.
 | --- | --- |
 | 2026-12-13 | `copilot`: Rescanned HUR-011 against Git, GitHub, the implementation and shared documentation. Main remains `916fbf6`; no open PR existed before publication. Corrected stale pre-migration bundler wording, delivered-layer statuses and the changelog's remote-check evidence; historical session entries were preserved. Fresh `npm run check` passed 73 tests with 100% domain coverage, `npm run eval` passed 5/5, `npm run test:browser` passed all 18 Chromium tests, `npm run check:docs` passed, `npm run lint:md` found 0 issues in 43 files and `git diff --check` passed on Node.js v27.0.0-alpha.0.0.0. With maintainer approval, committed HUR-011 as `d33ec9e` without AI attribution, pushed `hur-011-zod-boundaries` and opened [#17](https://github.com/iarjunganesh/hur/pull/17) against main. Separate resume customization edits remain local and excluded. GitHub CI was queued or in progress on `d33ec9e`; SonarCloud and Codecov results were not yet reported. Merge was not requested. |
 | 2026-12-13 | `copilot`: Verified #17 merged as `40f8ba8` with all seven checks passing on `e245477`; synced main and removed the merged local branch after matching trees, preserving customization edits. Started HUR-012; the baseline passed 73 tests with 100% domain coverage. Installed XState 5.33.5 and graph 3.0.4, implemented pure task snapshots and generated path tests. The first coverage run had 100% domain/machine coverage but one new test selected the wrong workflow by array position; changed that assertion to select workflow/task IDs. Audited all public Markdown documents and corrected stale merged-state claims without rewriting historical records. Updated the GitHub About description and ten topics with approval; kept the undeployed homepage blank. On Node.js v27.0.0-alpha.0.0.0, `npm run check` passed 78 tests with 100% domain and task-machine line/branch/function coverage, `npm run eval` passed 5/5, `npm run test:browser` passed all 18 Chromium tests, `npm run lint:md` found 0 issues in 43 files, `npm run render` passed and `git diff --check` passed. HUR-012 remains uncommitted and unpublished; its GitHub CI and SonarCloud analysis were NOT RUN. |
-| 2026-12-13 | `copilot`: Confirmed main remains `40f8ba8`, no PR is open and no other local session holds the lock. The maintainer approved committing and pushing HUR-012 without AI attribution and opening planned PR 6, excluding the separate resume-customization edits. Fresh `npm run check` passed 78 tests with 100% domain and task-machine coverage, `npm run eval` passed 5/5, `npm run lint:md` found 0 issues in 43 files and `git diff --check` passed on Node.js v27.0.0-alpha.0.0.0. The unchanged implementation's latest `npm run test:browser` passed all 18 Chromium tests. Publication is pending; no merge was requested. |
+| 2026-12-13 | `copilot`: Confirmed main remains `40f8ba8`, no PR existed before publication and no other local session held the lock. Fresh `npm run check` passed 78 tests with 100% domain and task-machine coverage, `npm run eval` passed 5/5, `npm run lint:md` found 0 issues in 43 files and `git diff --check` passed on Node.js v27.0.0-alpha.0.0.0. The unchanged implementation's latest `npm run test:browser` passed all 18 Chromium tests. With maintainer approval, committed HUR-012 and the documentation audit as `5c55f5a` without AI attribution, pushed `hur-012-xstate-lifecycle` and opened [#18](https://github.com/iarjunganesh/hur/pull/18) against main. Updated publication statuses, coverage instructions, security dependency wording, ADR cross-references and the docs index in the same PR. Separate resume-customization edits remain local and excluded. All seven remote checks, including SonarCloud and Codecov, passed on `5c55f5a`; newer documentation commits need their own checks. No merge was requested. |

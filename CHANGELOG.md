@@ -10,11 +10,13 @@ Local verification on Node.js v27.0.0-alpha.0.0.0 passed `npm run check` (78 tes
 coverage), `npm run test:browser` (18 tests), `npm run eval` (5/5), `npm run lint:md` (0 issues
 in 43 files) and `git diff --check`. All seven remote checks passed on `e245477` in
 [#17](https://github.com/iarjunganesh/hur/pull/17), squash-merged as `40f8ba8`.
+All seven remote checks also passed on HUR-012 implementation commit `5c55f5a` in
+[#18](https://github.com/iarjunganesh/hur/pull/18); subsequent documentation commits need their own checks.
 [Verification history](docs/engineering/sessions.md).
 
 ### Added
 
-- **Lifecycle state machines (HUR-012).** Exact-pinned XState models task progress through pure
+- **Lifecycle state machines (HUR-012, in review in [#18](https://github.com/iarjunganesh/hur/pull/18)).** Exact-pinned XState models task progress through pure
   snapshots with an evidence guard; workflow status is derived from required-task snapshots.
   Generated graph paths from each task state, self-transitions and rejected verification are
   tested. Immutable domain functions, browser-storage shape and simulated workspace permissions

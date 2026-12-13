@@ -1,8 +1,8 @@
 # Backlog
 
 The Next.js export merged in [#16](https://github.com/iarjunganesh/hur/pull/16), and Zod boundaries
-merged in [#17](https://github.com/iarjunganesh/hur/pull/17). XState lifecycle machines are implemented
-locally. The [handoff](../../HANDOFF.md) records current work, and the
+merged in [#17](https://github.com/iarjunganesh/hur/pull/17). XState lifecycle machines are open in
+[#18](https://github.com/iarjunganesh/hur/pull/18). The [handoff](../../HANDOFF.md) records current work, and the
 [delivery plan](plan.md) defines PR order and acceptance criteria.
 
 ## Open
@@ -10,7 +10,7 @@ locally. The [handoff](../../HANDOFF.md) records current work, and the
 | ID | Status | Work |
 | --- | --- | --- |
 | HUR-006 | Static export merged (#16); local persistence planned | Add local PostgreSQL and pgvector later (PR 8). |
-| HUR-012 | Implemented locally | Review XState lifecycle machines and generated path tests before approving commit and planned PR 6. |
+| HUR-012 | Open in [#18](https://github.com/iarjunganesh/hur/pull/18) | Check CI and review the lifecycle machines and generated paths before requesting merge approval (planned PR 6). |
 | HUR-002 | Planned | Bundle embeddings in a browser worker and measure bilingual retrieval against keyword search (PR 7). |
 | HUR-008 | Later | Build a held-out synthetic set and a reproducible Python evaluation (PR 9). |
 | HUR-004 | Open | Finish analyst deliverables and link reviewed materials from the portfolio. |

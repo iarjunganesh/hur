@@ -12,7 +12,8 @@ and adds a layer to the target stack in [ADR-004](004-typescript-and-target-stac
   language model. HR and line-manager tasks stay with people: no agent stands in for a manager.
 - **Flow.** HuR's server is the A2A client. It sends each task to the department's agent. A
   completed reply with an evidence artifact makes the task **reported**, never verified. Only the
-  HR reviewer verifies, through the workflow state machine planned for PR 6.
+  HR reviewer verifies, through the task state machine introduced in
+  [#18](https://github.com/iarjunganesh/hur/pull/18) (planned PR 6, currently in review).
 - **State mapping.**
 
   | A2A state | HuR task |
@@ -31,7 +32,9 @@ and adds a layer to the target stack in [ADR-004](004-typescript-and-target-stac
   match, or a timeout leaves the task unchanged and records the error.
 - **Library and transport.** The A2A JavaScript SDK (`@a2a-js/sdk`, implementing A2A 1.0), pinned
   exactly at its latest stable release when PR 11 is written. Keep the SDK on the server.
-  The agents use JSON-RPC over HTTP, and Zod (PR 5) validates every inbound message.
+  The agents will use JSON-RPC over HTTP and Zod to validate every inbound message.
+  Browser-boundary Zod schemas already merged in [#17](https://github.com/iarjunganesh/hur/pull/17);
+  A2A message schemas remain planned for this agent layer.
 - **Models.** Optional and opt-in, for example a summary of an agent's report. Local models
   (Ollama or llama.cpp) come first, and model output is labelled. A paid API needs the
   maintainer's approval.

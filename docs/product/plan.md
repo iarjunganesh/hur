@@ -25,7 +25,7 @@ changes before the subsequent schema and state-machine work.
 | PR 3 | Browser tests: Playwright and axe | HUR-003 | [GitHub #13](https://github.com/iarjunganesh/hur/pull/13) merged as `648ac14` |
 | PR 4 | Local lifecycle platform and a redesigned workspace, then Next.js and React static export | HUR-006 | Local platform merged in [#14](https://github.com/iarjunganesh/hur/pull/14) as `6f45337`. Static export merged in [#16](https://github.com/iarjunganesh/hur/pull/16) as `916fbf6`. |
 | PR 5 | Zod at every boundary | HUR-011 | [#17](https://github.com/iarjunganesh/hur/pull/17) merged as `40f8ba8`; all seven checks passed on `e245477` |
-| PR 6 | XState for the task and workflow lifecycle | HUR-012 | Implemented locally; validation and review recorded in the handoff |
+| PR 6 | XState for the task and workflow lifecycle | HUR-012 | Open in [#18](https://github.com/iarjunganesh/hur/pull/18); local checks passed, CI and review pending |
 | PR 7 | Transformers.js bundled, in a worker, and measured | HUR-002 | Planned |
 | PR 8 | PostgreSQL and pgvector, local first | HUR-006 | Planned; hosting needs approval |
 | PR 11 | Department agents over A2A, local first ([ADR-008](../engineering/decisions/008-department-agents-a2a.md)) | HUR-007 | Planned; added 2026-12-10, runs after PR 8 |

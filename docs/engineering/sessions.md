@@ -34,7 +34,7 @@ Resume HuR from the shared repository state.
 | Layout | The Chromium viewport at 390 pixels had no horizontal overflow. [Pre-migration screenshots](../design/screenshots/README.md). |
 | Retrieval | `npm run eval` passed 5 of 5. A simulated module verified opt-in loading under the export's policy. Real model inference on the new export was NOT RUN. The earlier Edge 158 observation was on the pre-migration app. |
 | Markdown and diff | `npm run lint:md` found zero issues across 43 files. `git diff --check` passed. |
-| Remote checks | All seven checks passed on `e245477` in [#17](https://github.com/iarjunganesh/hur/pull/17), squash-merged as `40f8ba8`. HUR-012 remote checks are NOT RUN; its changes are local. |
+| Remote checks | All seven checks passed on `e245477` in [#17](https://github.com/iarjunganesh/hur/pull/17), squash-merged as `40f8ba8`. All seven checks, including SonarCloud and Codecov, passed on HUR-012 implementation commit `5c55f5a` in [#18](https://github.com/iarjunganesh/hur/pull/18). Subsequent documentation commits need their own checks. |
 
 The checks that have not run are listed under NOT RUN in the handoff.
 

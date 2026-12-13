@@ -12,8 +12,10 @@ discarded (fail closed); seed-owned metadata is restored from the template.
 ## Context
 
 The failure HuR is built around: a system reports that work happened, and nobody checks. The
-domain rules (`src/web/lib/domain.ts`) make reported and verified different states, and the tests
-keep every branch of that rule covered.
+domain rules (`src/web/lib/domain.ts`) make reported and verified different states. The XState
+task machine in [#18](https://github.com/iarjunganesh/hur/pull/18) models these transitions through
+pure snapshots, with the same evidence guard and clearing on return or reopening. Tests cover
+every line, branch and function of both the domain rules and the task machine.
 
 ## Consequences
 

@@ -1,5 +1,9 @@
 # HuR documentation
 
+The Next.js export and Zod boundaries are merged in #16 and #17. XState lifecycle machines
+are in review in [#18](https://github.com/iarjunganesh/hur/pull/18); see the
+[delivery plan](product/plan.md) for the status of every layer.
+
 | Area | Open first | Reference |
 | --- | --- | --- |
 | Product | [Product overview](product/overview.md) and [delivery plan](product/plan.md) | [Backlog](product/backlog.md), [roadmap](product/roadmap.md), [public claims](product/claims.md) |

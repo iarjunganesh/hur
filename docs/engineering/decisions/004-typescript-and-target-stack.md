@@ -1,6 +1,6 @@
 # ADR-004: TypeScript now, and the target stack one pull request at a time
 
-**Status:** Accepted 2026-12-06. Updated 2026-12-13 for merged Zod boundaries and local XState lifecycle machines.
+**Status:** Accepted 2026-12-06. Updated 2026-12-13 for merged Zod boundaries and XState lifecycle machines in review in [#18](https://github.com/iarjunganesh/hur/pull/18).
 **Supersedes in part:** [ADR-001](001-runtime.md) (the language and the build).
 
 ## Decision
@@ -42,7 +42,7 @@ and without big-cloud services ([ADR-008](008-department-agents-a2a.md)).
 | Layer | Technology | Latest stable on 2026-12-06 | Status |
 | --- | --- | --- | --- |
 | HuR application | Next.js · React · TypeScript | Next.js 16.5.0, React 19.3.1, TypeScript 7.0.2 | Static export with Next.js 16.5.1 and React 19.3.1, merged in [#16](https://github.com/iarjunganesh/hur/pull/16) |
-| Business logic | TypeScript · Zod · XState | Zod 4.6.7, XState 5.33.4 | Zod merged in [#17](https://github.com/iarjunganesh/hur/pull/17); XState 5.33.5 task machines implemented locally |
+| Business logic | TypeScript · Zod · XState | Zod 4.6.7, XState 5.33.4 | Zod merged in [#17](https://github.com/iarjunganesh/hur/pull/17); XState 5.33.5 task machines in review in [#18](https://github.com/iarjunganesh/hur/pull/18) |
 | AI inference | Transformers.js · Hugging Face | Transformers.js 4.3.2 | Built as an opt-in browser adapter; one Swedish query observed in Edge 158 before the migration |
 | Persistence | PostgreSQL · pgvector | Chosen when PR 8 is written | Planned; browser storage today |
 | AI research and evaluation | Python · PyTorch · Hugging Face | Chosen when PR 9 is written | Planned; a five-case keyword smoke set today |

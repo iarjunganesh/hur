@@ -31,7 +31,7 @@ What the site does to limit harm:
 - **Pattern checks.** `npm run check` scans public assets and application source for personal-data
   and secret shapes and hosts outside the allowlist. The export validates generated HTML
   separately for inline styles, event handlers and unexpected scripts.
-- **Bundled code.** Next.js and React are exact-pinned in `package-lock.json`. Dependabot security
+- **Bundled code.** Next.js, React, Zod and XState are exact-pinned in `package-lock.json`. Dependabot security
   updates are enabled.
 
 The optional model mode loads JavaScript from cdn.jsdelivr.net and model files from Hugging Face.
