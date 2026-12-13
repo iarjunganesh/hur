@@ -2,12 +2,12 @@
 
 H∪R: technology as a resource for humans. Engineering codename 0x4852.
 
-HuR is designed as an **evidence layer for the employee lifecycle**. It sits between the systems
-that run HR, IT and payroll, and closes onboarding and offboarding only on evidence, not on
-reports ([ADR-007](../engineering/decisions/007-evidence-layer.md)). It does not replace an HR
-platform. Today it is a collaborative HR domain and applied AI portfolio on synthetic data; the
-connectors and agents are planned. Target roles: HR operations, HRIS, BA and SDE. Business use
-waits for the validation gate in ADR-007.
+HuR is designed as an **evidence layer for the employee lifecycle**, intended to sit between the
+systems that run HR, IT and payroll and close onboarding and offboarding on evidence, not reports
+([ADR-007](../engineering/decisions/007-evidence-layer.md)). It does not replace an HR platform.
+Today it is a collaborative HR domain and applied AI portfolio on synthetic data; the evidence
+layer, connectors and agents are planned. Target roles: HR operations, HRIS, BA and SDE. Business
+use waits for the validation gate in ADR-007.
 
 ## v0.1 scope
 

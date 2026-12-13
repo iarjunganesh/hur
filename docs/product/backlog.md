@@ -1,7 +1,8 @@
 # Backlog
 
-The Next.js export merged in [#16](https://github.com/iarjunganesh/hur/pull/16). Zod boundary
-validation is open in [#17](https://github.com/iarjunganesh/hur/pull/17). The [handoff](../../HANDOFF.md) records current work, and the
+The Next.js export merged in [#16](https://github.com/iarjunganesh/hur/pull/16), and Zod boundaries
+merged in [#17](https://github.com/iarjunganesh/hur/pull/17). XState lifecycle machines are implemented
+locally. The [handoff](../../HANDOFF.md) records current work, and the
 [delivery plan](plan.md) defines PR order and acceptance criteria.
 
 ## Open
@@ -9,8 +10,7 @@ validation is open in [#17](https://github.com/iarjunganesh/hur/pull/17). The [h
 | ID | Status | Work |
 | --- | --- | --- |
 | HUR-006 | Static export merged (#16); local persistence planned | Add local PostgreSQL and pgvector later (PR 8). |
-| HUR-011 | Open in [#17](https://github.com/iarjunganesh/hur/pull/17) | Check CI and review before requesting merge approval (planned PR 5). |
-| HUR-012 | Planned | Model the lifecycle with XState and test its paths (PR 6). |
+| HUR-012 | Implemented locally | Review XState lifecycle machines and generated path tests before approving commit and planned PR 6. |
 | HUR-002 | Planned | Bundle embeddings in a browser worker and measure bilingual retrieval against keyword search (PR 7). |
 | HUR-008 | Later | Build a held-out synthetic set and a reproducible Python evaluation (PR 9). |
 | HUR-004 | Open | Finish analyst deliverables and link reviewed materials from the portfolio. |
@@ -22,6 +22,7 @@ validation is open in [#17](https://github.com/iarjunganesh/hur/pull/17). The [h
 
 | ID | Delivered |
 | --- | --- |
+| HUR-011 | Zod boundary schemas, merged in [#17](https://github.com/iarjunganesh/hur/pull/17) as `40f8ba8`. |
 | HUR-001 | All seven [onboarding and offboarding UAT cases](../lifecycle/UAT.md) run on 2026-12-10. |
 | HUR-003 | Playwright and axe CI, merged in [GitHub #13](https://github.com/iarjunganesh/hur/pull/13). |
 | HUR-000 | Synthetic demo and checks in baseline `c85d3e3`. |

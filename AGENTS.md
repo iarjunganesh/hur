@@ -16,8 +16,9 @@ portfolio: a static browser app with a synthetic workforce, evidence-gated onboa
 offboarding workflows, and English/Swedish policy retrieval with a keyword baseline and an
 opt-in in-browser embedding model. Next.js and React export the TypeScript prototype to static files.
 Zod validates seed data, saved progress, evidence and search input, with schema-inferred types.
-The prototype has no application server, accounts or database. The remaining stack (XState,
-PostgreSQL with pgvector, department agents over A2A, Python research tooling)
+XState models task progress and evidence-gated transitions using pure snapshots.
+The prototype has no application server, accounts or database. The remaining stack
+(PostgreSQL with pgvector, department agents over A2A, Python research tooling)
 is planned in
 [ADR-004](docs/engineering/decisions/004-typescript-and-target-stack.md) and arrives one pull request at a
 time ([`docs/product/plan.md`](docs/product/plan.md)). Its direction is an evidence layer between
@@ -117,7 +118,7 @@ refresh after each release keeps it so ([docs/engineering/releasing.md](docs/eng
 A change is done when:
 
 1. `npm run check`, `npm run eval` and `npm run lint:md` pass. The pure domain rules in
-   `src/web/lib/domain.ts` stay at 100% line, branch and function coverage: new rules arrive with
+   `src/web/lib/domain.ts` and `src/web/lib/task-machine.ts` stay at 100% line, branch and function coverage: new rules arrive with
    their tests.
 2. `CHANGELOG.md` has an `[Unreleased]` entry that says **what became true and how it was
    checked**, not which files moved.
@@ -130,7 +131,7 @@ A change is done when:
 
 | Path | What it holds |
 | --- | --- |
-| `src/` | Next.js routes in `app/`, React views in `web/`, and domain rules and the embedding adapter in `web/lib/` |
+| `src/` | Next.js routes in `app/`, React views in `web/`, and domain rules, task machine and embedding adapter in `web/lib/` |
 | `public/` | Static inputs copied into the export: styles, synthetic seed, brand, diagram copies, manifest, robots and sitemap |
 | `scripts/` | TypeScript run by Node: the local server, the checks (`check*.ts`), the SVG renderer, the workforce generator, the name-list derivation, the evaluation, the session CLI, release notes, the dependency refresh and the attribution check; `lib/` holds their shared helpers |
 | `tests/` | Node test runner suites for the domain rules and scripts, and Playwright and axe suites for the browser |

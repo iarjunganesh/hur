@@ -9,11 +9,12 @@ knowledge: the maintainer builds, you make the HR decisions. Earlier documents c
 When someone joins or leaves, many people have to do something: IT creates or closes accounts,
 payroll starts or stops pay, operations hands out or collects equipment, the manager plans the
 first week or the handover. Most systems record that someone *said* a task was done. HuR closes a
-case only when there is evidence that it *was* done, and a person checks that evidence.
+demo case only after a person verifies a simulated reference for each required task. Those
+references are not independent proof that work was done.
 
 The direction is an evidence layer between the systems an organisation already has
-([decision](../engineering/decisions/007-evidence-layer.md)). AI helps collect evidence and chase
-people. It never decides anything about a person.
+([decision](../engineering/decisions/007-evidence-layer.md)). In that planned layer, AI would
+help collect evidence and chase people. It would never decide anything about a person.
 
 ## What you own
 

@@ -10,12 +10,13 @@ short version.
 
 ## Set up
 
-Install [Node.js](https://nodejs.org/) 26 (the current LTS) or later. No accounts or API keys are needed; the
-only packages are TypeScript and the Node.js type definitions, for development.
+Install [Node.js](https://nodejs.org/) 26 (the current LTS) or later. No accounts or API keys are
+needed. The lockfile pins the application and development dependencies, including Next.js, React
+and Zod, plus XState for task progress.
 
 ```sh
 npm ci         # once
-npm run dev    # builds src/web/, then http://localhost:3000
+npm run dev    # builds and serves the static export at http://localhost:3000
 ```
 
 The Next.js routes live in `src/app/`, and the React views and domain code live in `src/web/`.

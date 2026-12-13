@@ -6,15 +6,21 @@ how it was checked. No version has been tagged or released yet ([docs/engineerin
 
 ## [Unreleased]
 
-Local verification on Node.js v27.0.0-alpha.0.0.0 passed `npm run check` (73 tests, 100% domain
+Local verification on Node.js v27.0.0-alpha.0.0.0 passed `npm run check` (78 tests, 100% domain and task-machine
 coverage), `npm run test:browser` (18 tests), `npm run eval` (5/5), `npm run lint:md` (0 issues
-in 43 files) and `git diff --check`. All seven remote checks passed on `91b57f6` in
-[#16](https://github.com/iarjunganesh/hur/pull/16); HUR-011 remote results in
-[#17](https://github.com/iarjunganesh/hur/pull/17) are pending.
+in 43 files) and `git diff --check`. All seven remote checks passed on `e245477` in
+[#17](https://github.com/iarjunganesh/hur/pull/17), squash-merged as `40f8ba8`.
 [Verification history](docs/engineering/sessions.md).
 
 ### Added
 
+- **Lifecycle state machines (HUR-012).** Exact-pinned XState models task progress through pure
+  snapshots with an evidence guard; workflow status is derived from required-task snapshots.
+  Generated graph paths from each task state, self-transitions and rejected verification are
+  tested. Immutable domain functions, browser-storage shape and simulated workspace permissions
+  are preserved. `npm run check` passed 78 tests with 100% domain and machine coverage;
+  `npm run eval` passed 5/5, and `npm run test:browser` passed all 18 Chromium tests under the
+  unchanged CSP.
 - **Boundary validation (HUR-011).** Exact-pinned Zod schemas validate the seed, saved progress,
   evidence and policy-search input, with inferred domain types. Invalid seed data blocks the
   workspace and malformed saved workflows restore defaults with a notice. Seed-owned metadata,
@@ -52,6 +58,11 @@ in 43 files) and `git diff --check`. All seven remote checks passed on `91b57f6`
   threshold. [ADR-006](docs/engineering/decisions/006-realistic-names.md).
 
 ### Changed
+
+- **Merged-state documentation.** Audited all public Markdown documents after #14, #16 and #17.
+  Updated stale build and dependency instructions, delivery and decision statuses, and the
+  optional Space export plan. Screenshots, UAT and the one real model observation are explicitly
+  historical, not fresh verification. The handoff records the checks.
 
 - **Next.js static export (HUR-006).** React renders the five views, with the existing hash links
   and browser storage. The build hashes reviewed bootstrap scripts and packages each HTML

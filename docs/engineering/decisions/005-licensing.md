@@ -38,6 +38,9 @@ The repository is public.
   contributor licence agreement. No such agreement is adopted, and that is a later decision.
 - **The dependencies stay compatible.**
   - TypeScript (Apache-2.0) and `@types/node` (MIT) are development tools and are not shipped.
+  - Next.js, React, React DOM, Zod and XState are MIT-licensed dependencies; browser code includes the
+    application dependencies.
+  - `@xstate/graph` (MIT) is a development-only path-testing dependency and is not shipped.
   - Transformers.js (Apache-2.0) and the embedding model are fetched by the visitor's browser at
     run time, not redistributed.
   - The model's licence is recorded before any model publication (AGENTS.md).

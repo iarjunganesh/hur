@@ -6,8 +6,8 @@
 
 A required task completes only in the verified state with a non-empty evidence reference of at
 most 120 characters. A report alone never closes a workflow, and a workflow with no required
-tasks is blocked. Saved browser state that does not match the seed exactly is discarded (fail
-closed).
+tasks is blocked. Saved workflow progress that does not match its synthetic seed template is
+discarded (fail closed); seed-owned metadata is restored from the template.
 
 ## Context
 

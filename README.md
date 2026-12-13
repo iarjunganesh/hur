@@ -62,10 +62,13 @@ Use **Reset synthetic workspace** to restore the seed.
   <img src="docs/design/screenshots/lifecycle.png" width="100%" alt="HuR's lifecycle case queue beside the selected offboarding case, with required task progress and evidence review controls.">
 </p>
 
+This screenshot predates the Next.js migration; see the [capture notes](docs/design/screenshots/README.md).
+
 - **Workforce** summarises the eight fictional employees and their workflows. The separate
   [100-person dataset](huggingface/dataset/README.md) is generated from a fixed seed.
 - **Policies** finds fictional Swedish and English passages. Try `annual leave` or `semester`.
-  Semantic retrieval is opt-in and downloads model files. It has been observed locally once.
+  Semantic retrieval is opt-in and downloads model files. It was observed locally once before
+  the migration; real inference on the current export has not been checked.
 - **Business analysis** contains the fictional case study.
   The maintainer and analyst completed the [seven-case HR lifecycle UAT run](docs/lifecycle/UAT.md).
 
@@ -86,6 +89,11 @@ for what these checks support.
 Zod schemas validate the synthetic seed, saved progress, evidence references and policy-search
 input. Invalid seed data blocks the workspace; malformed saved workflows restore the synthetic
 defaults with a notice. Optional history and notes retain only valid entries, as before.
+
+XState models each task's progress and evidence gate through pure snapshots, without background
+actors. Workflow status is derived from the required tasks' snapshots. Generated graph paths
+exercise reporting, verification, returning and reopening; browser storage keeps the same shape
+and key. Task owners must still wait for HR to reopen verified work before resubmitting.
 
 ## Documentation
 

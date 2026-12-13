@@ -162,8 +162,8 @@ export function Engineering() {
     <div className="card"><h2>Engineering boundaries</h2><ul>
       <li>No production authentication, server persistence or live HRIS integration.</li>
       <li>Evidence is a simulated reference.</li>
-      <li>Node tests cover every line and branch of the pure domain rules. Playwright and axe check the five views and offline demo flows. Model testing remains pending.</li>
-      <li>Zod validates seed data, saved progress, evidence and search input. XState and PostgreSQL with pgvector are planned.</li>
+      <li>Node tests cover every line and branch of the pure domain rules and task machine, including generated lifecycle paths. Playwright and axe check the five views and offline demo flows. Embedding-model testing remains pending.</li>
+      <li>Zod validates seed data, saved progress, evidence and search input. XState models task progress and evidence-gated transitions. PostgreSQL with pgvector is planned.</li>
     </ul></div>
     <section className="card"><h2>How evidence gates closure</h2><DiagramFigure diagram={EVIDENCE_GATE} /></section>
     <section className="card"><h2>How the site runs today</h2><DiagramFigure diagram={SYSTEM} /></section>

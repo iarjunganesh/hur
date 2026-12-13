@@ -1,6 +1,6 @@
 # ADR-004: TypeScript now, and the target stack one pull request at a time
 
-**Status:** Accepted 2026-12-06. Updated 2026-12-13 for local Zod boundary validation.
+**Status:** Accepted 2026-12-06. Updated 2026-12-13 for merged Zod boundaries and local XState lifecycle machines.
 **Supersedes in part:** [ADR-001](001-runtime.md) (the language and the build).
 
 ## Decision
@@ -16,6 +16,11 @@
   and policy-search input. Domain types are inferred from them. Restoration still checks progress
   against the seed; optional malformed history and notes are discarded as before. Zod runs with
   `jitless: true` so its JIT capability probe does not attempt eval under the unchanged strict CSP.
+- XState 5.33.5 models each task through pure snapshots, with an evidence guard and clearing on
+  return or reopening. The domain API remains immutable and derives workflow status from required
+  task snapshots. Existing workspace permissions and browser-storage shapes stay unchanged.
+  `@xstate/graph` 3.0.4 generates simple paths from each task state; tests also cover self-transitions
+  and rejected verification. Domain and machine rules are both checked for full coverage.
 - The configuration is strict (`strict`, `noUncheckedIndexedAccess`), and `erasableSyntaxOnly`
   keeps every file runnable by type stripping: no enums, namespaces or parameter properties.
 - TypeScript supports direct Node.js execution for the scripts and domain tests. The browser
@@ -37,8 +42,8 @@ and without big-cloud services ([ADR-008](008-department-agents-a2a.md)).
 | Layer | Technology | Latest stable on 2026-12-06 | Status |
 | --- | --- | --- | --- |
 | HuR application | Next.js · React · TypeScript | Next.js 16.5.0, React 19.3.1, TypeScript 7.0.2 | Static export with Next.js 16.5.1 and React 19.3.1, merged in [#16](https://github.com/iarjunganesh/hur/pull/16) |
-| Business logic | TypeScript · Zod · XState | Zod 4.6.7, XState 5.33.4 | TypeScript built; Zod 4.6.7 schemas implemented locally; XState machines planned |
-| AI inference | Transformers.js · Hugging Face | Transformers.js 4.3.2 | Built as an opt-in browser adapter; one Swedish query observed in Edge 158 |
+| Business logic | TypeScript · Zod · XState | Zod 4.6.7, XState 5.33.4 | Zod merged in [#17](https://github.com/iarjunganesh/hur/pull/17); XState 5.33.5 task machines implemented locally |
+| AI inference | Transformers.js · Hugging Face | Transformers.js 4.3.2 | Built as an opt-in browser adapter; one Swedish query observed in Edge 158 before the migration |
 | Persistence | PostgreSQL · pgvector | Chosen when PR 8 is written | Planned; browser storage today |
 | AI research and evaluation | Python · PyTorch · Hugging Face | Chosen when PR 9 is written | Planned; a five-case keyword smoke set today |
 | Department agents | A2A · `@a2a-js/sdk` | Chosen when PR 11 is written | Planned ([ADR-008](008-department-agents-a2a.md), added 2026-12-10) |
