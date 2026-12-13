@@ -1,7 +1,8 @@
 # Releases
 
-No release has been published yet, and no tag exists. Versions `0.1.0` and `0.1.1` in
-[`CHANGELOG.md`](../../CHANGELOG.md) were never tagged. Only an explicitly approved tag push
+No release has been published yet, and no tag exists. The `0.1.1` package version is an internal
+development version, not a release. All changes remain in the
+[`CHANGELOG.md`](../../CHANGELOG.md) unreleased section. Only an explicitly approved tag push
 publishes a release (AGENTS.md).
 
 ## Before a tag
@@ -12,8 +13,9 @@ publishes a release (AGENTS.md).
    The site reads its version from `package.json`. The docs check compares the version with
    the lockfile and changelog, and the browser suite checks the displayed version. Merge the
    preparation pull request before tagging so the tagged commit carries its own dated notes.
-2. Run every command in [AGENTS.md](../../AGENTS.md), and `npm run release:notes -- vX.Y.Z`, which
-   writes `.tmp/release-notes.md`.
+2. Run the required checks in [AGENTS.md](../../AGENTS.md), plus
+   `npm run release:notes -- vX.Y.Z`, which writes `.tmp/release-notes.md`. Run browser or
+   database integration tests when the release changes those modes.
 3. Get the maintainer's explicit approval to create and push the tag.
 
 ## What the tag runs
@@ -35,8 +37,8 @@ Nothing is deployed by the tag. Once the Vercel project exists (PR 10 in
 [`scripts/refresh-deps.ts`](../../scripts/refresh-deps.ts) moves each of these to its latest stable
 release:
 
-- the npm dependencies, which stay exact pins (`@types/node` follows the Node.js major);
-  the HUR-002 branch adds Transformers.js to these pins;
+- the npm dependencies, including Transformers.js, which stay exact pins
+  (`@types/node` follows the Node.js major);
 - Node.js, to the newest LTS line, in `engines`, the CI matrix, every workflow and the README;
 - the markdownlint-cli2 version that `npm run lint:md` runs;
 - every GitHub Action, still pinned to a full commit SHA: the commit of its latest release;

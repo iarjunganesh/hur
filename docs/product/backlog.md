@@ -2,15 +2,15 @@
 
 The Next.js export merged in [#16](https://github.com/iarjunganesh/hur/pull/16), and Zod boundaries
 merged in [#17](https://github.com/iarjunganesh/hur/pull/17). XState lifecycle machines merged in
-[#18](https://github.com/iarjunganesh/hur/pull/18). The [handoff](../../HANDOFF.md) records current work, and the
+[#18](https://github.com/iarjunganesh/hur/pull/18). The embedding worker merged in
+[#19](https://github.com/iarjunganesh/hur/pull/19). The [handoff](../../HANDOFF.md) records current work, and the
 [delivery plan](plan.md) defines PR order and acceptance criteria.
 
 ## Open
 
 | ID | Status | Work |
 | --- | --- | --- |
-| HUR-006 | Static export merged (#16); local persistence planned | Add local PostgreSQL and pgvector later (PR 8). |
-| HUR-002 | [#19](https://github.com/iarjunganesh/hur/pull/19) open | Bundle embeddings in a browser worker and measure bilingual retrieval against keyword search (PR 7); refresh Playwright and Node types with maintainer approval. |
+| HUR-006 | Static export merged (#16); local persistence in review (#20) | Complete review of the local PostgreSQL and pgvector server mode. |
 | HUR-008 | Later | Build a held-out synthetic set and a reproducible Python evaluation (PR 9). |
 | HUR-004 | Open | Finish analyst deliverables and link reviewed materials from the portfolio. |
 | HUR-005 | Publication pending | Vercel and `hur.arjunganesh.dev` are planned for PR 10; first release, citation metadata and Zenodo also await approval. |
@@ -21,6 +21,7 @@ merged in [#17](https://github.com/iarjunganesh/hur/pull/17). XState lifecycle m
 
 | ID | Delivered |
 | --- | --- |
+| HUR-002 | Bundled embedding worker and retrieval observations, merged in [#19](https://github.com/iarjunganesh/hur/pull/19) as `4aa110d`. |
 | HUR-012 | XState lifecycle machines, merged in [#18](https://github.com/iarjunganesh/hur/pull/18) as `398dba0`. |
 | HUR-011 | Zod boundary schemas, merged in [#17](https://github.com/iarjunganesh/hur/pull/17) as `40f8ba8`. |
 | HUR-001 | All seven [onboarding and offboarding UAT cases](../lifecycle/UAT.md) run on 2026-12-10. |

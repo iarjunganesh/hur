@@ -6,8 +6,8 @@ how it was checked. No version has been tagged or released yet ([docs/engineerin
 
 ## [Unreleased]
 
-Local verification on Node.js v27.0.0-alpha.0.0.0 passed `npm run check` (78 tests, 100% domain and task-machine
-coverage), `npm run test:browser` (21 tests), `npm run eval` (5/5), `npm run lint:md` (0 issues
+Local verification on Node.js 26.14.0 passed `npm run check` (79 tests, 100% domain and task-machine
+coverage), `npm run test:browser` (22 tests), `npm run eval` (5/5), `npm run lint:md` (0 issues
 in 43 files) and `git diff --check`. All seven remote checks passed on `e245477` in
 [#17](https://github.com/iarjunganesh/hur/pull/17), squash-merged as `40f8ba8`.
 All seven remote checks also passed on final head `900bc47` in
@@ -16,12 +16,31 @@ All seven remote checks also passed on final head `900bc47` in
 
 ### Added
 
+- **Database configuration errors.** Malformed connection URLs fail with a generic error without
+  exposing credentials; launcher regression tests cover malformed and non-loopback URLs.
+- **Local database boundary.** Launcher and API reject connection-string host overrides; regression
+  tests cover encoded, duplicate and socket overrides.
+- **Pre-release documentation cleanup.** Consolidated unreleased work into one section and
+  corrected current-mode descriptions; documentation checks and version-check tests passed.
+- **Initial scaffold and brand kit (2026-12-05).** A synthetic workforce, lifecycle evidence gate,
+  local event history, bilingual keyword retrieval, opt-in embedding adapter, BA templates,
+  session CLI, handoff and decision records. The brand kit added light and dark wordmarks,
+  lockups, icons, social preview, design tokens and guidelines. The scaffold passed 12 Node tests
+  and five keyword smoke cases; SVGs parsed and PNGs were inspected. Browser use and model
+  inference were not run for the initial scaffold.
+- **README walkthrough.** The problem, evidence-review flow and prototype boundaries now lead
+  the introduction; Markdown lint and documentation checks validate the links and structure.
+- **HUR-006 local database mode.** The static export keeps browser storage; an opt-in local
+  Next.js server uses PostgreSQL 19 and pgvector with guarded transactional commands and an
+  append-only event table. Isolated database and Chromium tests checked concurrency, evidence,
+  failure handling, vector search and recovery after a database restart. One real-model
+  Chromium search stored embeddings and returned the expected synthetic passage.
 - **Development dependencies.** Updated Playwright to 1.66.0 and Node types to 26.6.12;
   `npm run check` passed 78 tests and the Chromium browser suite passed 21 tests.
 - **Documentation audit.** Clarified what is merged, what remains local and where hosting is
   planned; retained historical results and the model measurements. Checked with repository
   documentation checks and Markdown lint.
-- **Bundled embedding worker (HUR-002, PR 7 work).** Transformers.js and its ONNX
+- **Bundled embedding worker (HUR-002, merged in #19).** Transformers.js and its ONNX
   runtime are served from the export; opt-in model inference runs in a worker. Local Chromium
   exercised real inference and failure fallback; `npm run check` passed 78 tests with full domain
   and task-machine coverage, and `npm run test:browser` passed 21 tests. The worker now fixes the
@@ -135,25 +154,4 @@ All seven remote checks also passed on final head `900bc47` in
   checks and a repository-local name-derivation path. Seven findings have maintainer-approved
   suppressions with reasons in code. The cloud quality gate passed after app access was restored.
 
-## [0.1.1] - 2026-12-05
-
-### Added
-
-- The brand kit: path-based H∪R wordmarks for light and dark surfaces, monochrome versions,
-  lockups, PNG and ICO icons, a social preview, design tokens and usage guidelines, wired into the
-  site's header, favicon and social metadata. Checked with the scaffold's `npm run check` (12 of 12
-  tests) and `npm run eval` (5 of 5); the SVGs parsed and the PNGs were inspected.
-
-## [0.1.0] - 2026-12-05
-
-### Added
-
-- The first scaffold: a synthetic workforce, onboarding and offboarding workflows with an evidence
-  gate, a local event history, English and Swedish fictional policies with keyword retrieval and an
-  opt-in embedding adapter, BA templates, a session CLI, a handoff and decision records. Checked
-  with 12 of 12 Node tests and 5 of 5 keyword smoke cases. Browser use and model inference were
-  not run.
-
 [Unreleased]: https://github.com/iarjunganesh/hur/commits/main
-[0.1.1]: https://github.com/iarjunganesh/hur/commits/main
-[0.1.0]: https://github.com/iarjunganesh/hur/commits/main

@@ -1,9 +1,8 @@
 # HuR documentation
 
 The Next.js export, Zod boundaries and XState lifecycle machines are merged in #16, #17 and
-[#18](https://github.com/iarjunganesh/hur/pull/18); see the
-[delivery plan](product/plan.md) for each layer. The HUR-002 embedding worker is branch work,
-not a merged feature.
+[#18](https://github.com/iarjunganesh/hur/pull/18). The HUR-002 embedding worker merged in
+[#19](https://github.com/iarjunganesh/hur/pull/19); see the [delivery plan](product/plan.md) for each layer.
 
 | Area | Open first | Reference |
 | --- | --- | --- |

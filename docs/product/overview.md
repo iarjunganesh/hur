@@ -11,13 +11,17 @@ use waits for the validation gate in ADR-007.
 
 The static Next.js/React prototype and Zod boundaries are merged; XState lifecycle machines merged
 in [#18](https://github.com/iarjunganesh/hur/pull/18), preserving the existing simulated
-review flow and browser storage. There is no deployed public demo.
+review flow and browser storage. The opt-in embedding worker merged in
+[#19](https://github.com/iarjunganesh/hur/pull/19). There is no deployed public demo.
+An opt-in local server mode stores synthetic progress in PostgreSQL and opt-in policy
+embeddings in pgvector; the static export still uses browser storage.
 
 ## v0.1 scope
 
 1. Employee lifecycle: a case queue with two sample workflows, new cases from synthetic roster
    templates, and simulated task-owner and HR reviewer views. Owners submit evidence. Reviewers
-   verify it, return it with a reason, or reopen a task. Case activity stays in the browser.
+   verify it, return it with a reason, or reopen a task. The static export stores case activity
+   in the browser; the opt-in local server uses PostgreSQL.
 2. Analytics: reconciled headcount, active/joining/leaving, team counts and verified-workflow coverage.
 3. Policy retrieval: synthetic English/Swedish text, lexical baseline, optional browser embeddings, source IDs, visible limitations.
 4. Analyst deliverables: stakeholder assumptions, process maps, BRD, KPIs, traceability, UAT, contribution record.

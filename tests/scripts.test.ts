@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {contrastRatio, declaredPairs, checkPairs, colourVariables} from '../scripts/check-contrast.ts';
 import {FORBIDDEN, scanText, checkSeed, checkHeaders} from '../scripts/check-site.ts';
@@ -12,6 +13,51 @@ import {MASTERS, checkMaster, palette, variant, variantPath, wellFormedProblems}
 import {actionPins, isMajor, latestLtsMajor, latestStable, moveNodeMajor, renderReport, replaceActionPin} from '../scripts/refresh-deps.ts';
 import {resolvePath} from '../scripts/server.ts';
 import {baseHeaders, CSP, documentPolicy, headersFor, outputConfig, scriptHashes} from '../scripts/lib/static-export.ts';
+import {validateLocalDatabaseUrl} from '../src/server/local-database-url.ts';
+import {POST} from '../src/app/api/workspace/route.ts';
+
+test('database launcher rejects malformed and non-loopback URLs without exposing credentials', () => {
+  for (const [url, message] of [
+    ['postgres://testuser:testpassword@localhost:invalid/db', 'HUR_DATABASE_URL must be a valid local PostgreSQL connection URL.'],
+    ['postgres://testuser:testpassword@example.com:5432/db', 'Database mode only accepts a loopback PostgreSQL connection'],
+    ['postgres://testuser:testpassword@127.0.0.1/db?%68ost=example.com', 'Database mode only accepts a loopback PostgreSQL connection'],
+  ] as const) {
+    const result = spawnSync(process.execPath, ['scripts/database-server.ts'], {
+      env: {...process.env, HUR_DATABASE_URL: url}, encoding: 'utf8',
+    });
+    assert.equal(result.status, 1);
+    assert.ok(result.stderr.includes(message));
+    assert.ok(!result.stderr.includes('testuser') && !result.stderr.includes('testpassword'));
+    assert.ok(!result.stdout.includes('testuser') && !result.stdout.includes('testpassword'));
+  }
+});
+
+test('database host overrides are rejected at the launcher and API boundaries', async () => {
+  for (const host of ['localhost', '127.0.0.1', '[::1]']) {
+    assert.doesNotThrow(() => validateLocalDatabaseUrl(`postgresql://hur@${host}/hur?sslmode=disable`));
+  }
+  for (const query of ['host=example.com', '%68ost=example.com', 'host=&host=example.com', 'host=%2Ftmp']) {
+    assert.throws(() => validateLocalDatabaseUrl(`postgresql://hur@127.0.0.1/hur?${query}`), /without a host override/);
+  }
+  const previousUrl = process.env.HUR_DATABASE_URL;
+  const previousMode = process.env.HUR_DATABASE_MODE;
+  try {
+    process.env.HUR_DATABASE_URL = 'postgresql://hur@127.0.0.1/hur?host=example.com';
+    process.env.HUR_DATABASE_MODE = '1';
+    const response = await POST(new Request('http://localhost/api/workspace', {
+      method: 'POST',
+      headers: {host: 'localhost', origin: 'http://localhost', 'content-type': 'application/json'},
+      body: JSON.stringify({type: 'load'}),
+    }));
+    assert.equal(response.status, 500);
+    assert.equal(await response.text(), 'Local workspace request failed. Check the local server.');
+  } finally {
+    if (previousUrl === undefined) delete process.env.HUR_DATABASE_URL;
+    else process.env.HUR_DATABASE_URL = previousUrl;
+    if (previousMode === undefined) delete process.env.HUR_DATABASE_MODE;
+    else process.env.HUR_DATABASE_MODE = previousMode;
+  }
+});
 
 test('contrast ratio matches WCAG reference values', () => {
   assert.equal(contrastRatio('#000000', '#ffffff').toFixed(1), '21.0');
@@ -109,8 +155,11 @@ test('docs checks: versions agree across package, changelog, README and CI', () 
     changelog: '## [Unreleased]\n\n## [1.2.3] - 2026-12-05\n', readme: 'Node.js 26+', ci: "node: ['26']",
   };
   assert.deepEqual(checkVersions(good), []);
+  assert.deepEqual(checkVersions({...good, changelog: '## [Unreleased]\n\n- Initial work.\n'}), []);
+  assert.deepEqual(checkVersions({...good, changelog: '## [Unreleased]\n\n## [1.2.2] - 2026-12-05\n'}),
+    ['CHANGELOG.md has no dated section for 1.2.3']);
   const bad = checkVersions({...good, lock: {version: '1.0.0'}, changelog: '', readme: '', ci: ''});
-  assert.equal(bad.length, 5);
+  assert.equal(bad.length, 4);
   assert.deepEqual(checkVersions({...good, pkg: {version: '1.2.3', engines: {node: '>=26.1'}}, readme: 'Node.js 26.1+'}), []);
   assert.deepEqual(checkVersions({...good, pkg: {version: '1.2.3', engines: {node: '22'}}}), ['package.json engines.node must be ">=N" or ">=N.M"']);
 });
@@ -133,6 +182,7 @@ test('release notes come from exactly one changelog section matching the package
   assert.throws(() => extract('0.2.0', {version: '0.2.0'}, changelog), /Expected vX/);
   assert.throws(() => extract('v0.2.1', {version: '0.2.0'}, changelog), /disagrees/);
   assert.throws(() => extract('v0.3.0', {version: '0.3.0'}, changelog), /one nonempty/);
+  assert.throws(() => extract('v0.1.1', {version: '0.1.1'}, '## [Unreleased]\n\n- Initial work.\n'), /one nonempty/);
 });
 
 test('local server reads document-specific export headers and stays inside its root', () => {

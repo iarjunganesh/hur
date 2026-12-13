@@ -1,6 +1,6 @@
 import {AUDIT_LIMIT, restoreWorkflows, transitionTask} from './domain.ts';
 import type {AuditEntry, Seed, Workflow} from './domain.ts';
-import {CaseDetailsSchema, DemoReferenceSchema, NotesSchema, ReturnReasonSchema, ReviewNoteSchema, SavedEventSchema, SavedWorkspaceSchema} from './schemas.ts';
+import {CaseDetailsSchema, DemoReferenceSchema, NotesSchema, ReturnReasonSchema, ReviewNoteSchema, SavedEventSchema, SavedWorkspaceSchema, WorkspaceCommandSchema} from './schemas.ts';
 import type {CaseDetails, ReturnReason} from './schemas.ts';
 
 export {RETURN_REASONS} from './schemas.ts';
@@ -12,6 +12,12 @@ export interface Workspace {
   audit: WorkspaceEvent[];
   cases: CaseDetails[];
   notes: Record<string, ReviewNote>;
+}
+export interface WorkspaceSnapshot {version: number; workspace: Workspace; notice?: string}
+export interface WorkspaceResult extends WorkspaceSnapshot {saved?: boolean; caseId?: string}
+export interface WorkspaceRepository {
+  load(): Promise<WorkspaceSnapshot>;
+  execute(input: unknown, expectedVersion: number): Promise<WorkspaceResult>;
 }
 
 export function newWorkspace(seed: Seed): Workspace {
@@ -145,4 +151,17 @@ export function actOnTask(workspace: Workspace, workflowId: string, taskId: stri
     from: task.status, to: updated.tasks.find(item => item.id === taskId)!.status,
     reason: note?.reason,
   });
+}
+
+export function applyWorkspaceCommand(seed: Seed, workspace: Workspace, input: unknown): {workspace: Workspace; caseId?: string} {
+  const command = WorkspaceCommandSchema.parse(input);
+  if (command.type === 'reset') return {workspace: newWorkspace(seed)};
+  const updated = structuredClone(workspace);
+  if (command.type === 'create') {
+    const caseId = createCase(seed, updated, command.kind, command.employee, command.date);
+    recordEvent(updated, {workflow: caseId, task: 'case', from: 'draft', to: 'created', actor: 'HR reviewer'});
+    return {workspace: updated, caseId};
+  }
+  actOnTask(updated, command.workflow, command.task, command.action, command.value);
+  return {workspace: updated};
 }

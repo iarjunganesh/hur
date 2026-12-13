@@ -19,6 +19,14 @@ export const SearchInputSchema = z.object({
   query: SearchQuerySchema.trim().min(1, 'Enter a policy question.'),
   mode: z.enum(['lexical', 'semantic'], {error: 'Choose a valid search method.'}),
 });
+export const WorkspaceCommandSchema = z.discriminatedUnion('type', [
+  z.strictObject({type: z.literal('create'), kind: z.string(), employee: z.string(), date: z.string()}),
+  z.strictObject({
+    type: z.literal('task'), workflow: z.string(), task: z.string(),
+    action: z.enum(['submit', 'verify', 'return', 'reopen']), value: z.string(),
+  }),
+  z.strictObject({type: z.literal('reset')}),
+]);
 const text = z.string().trim().min(1);
 
 export const TaskSchema = z.strictObject({
@@ -106,3 +114,4 @@ export type Seed = z.infer<typeof SeedSchema>;
 export type AuditEntry = z.infer<typeof AuditEntrySchema>;
 export type CaseDetails = z.infer<typeof CaseDetailsSchema>;
 export type ReturnReason = z.infer<typeof ReturnReasonSchema>;
+export type WorkspaceCommand = z.infer<typeof WorkspaceCommandSchema>;

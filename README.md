@@ -17,7 +17,6 @@
   <a href="https://github.com/iarjunganesh/hur/actions/workflows/ci.yml"><img src="https://github.com/iarjunganesh/hur/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://sonarcloud.io/summary/new_code?id=iarjunganesh_hur"><img src="https://sonarcloud.io/api/project_badges/measure?project=iarjunganesh_hur&metric=alert_status" alt="SonarQube Cloud quality gate"></a>
   <a href="https://codecov.io/gh/iarjunganesh/hur"><img src="https://codecov.io/gh/iarjunganesh/hur/graph/badge.svg" alt="Codecov coverage"></a>
-  <a href="https://github.com/iarjunganesh/hur/releases"><img src="https://img.shields.io/github/v/release/iarjunganesh/hur?include_prereleases&label=release" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/code-AGPL--3.0--or--later-3D7E9A" alt="Code licence: AGPL-3.0-or-later"></a>
   <a href="LICENSE-DOCS"><img src="https://img.shields.io/badge/docs%20%26%20data-CC%20BY%204.0-EF9421" alt="Documentation and data licence: CC BY 4.0"></a>
 </p>
@@ -39,7 +38,47 @@ after each release (<a href="docs/engineering/releasing.md">release guide</a>). 
 lag the latest stable versions between refreshes.</sub></p>
 </details>
 
-## Quick start
+## The problem
+
+An offboarding checklist can say access was removed without showing what was reviewed.
+**HuR makes that distinction visible:** a reported task is not a verified task, and a case
+cannot close until every required task has a verified evidence reference.
+
+This is a synthetic portfolio prototype, not a connection to real HR, IT or payroll systems.
+Its references and reviewer roles are simulated; they do not prove an action occurred.
+
+## See it in action
+
+<p align="center">
+  <img src="docs/design/screenshots/lifecycle.png" width="100%" alt="HuR's lifecycle case queue beside the selected offboarding case, with required task progress and evidence review controls.">
+</p>
+
+The screenshot predates the Next.js migration; see the [capture notes](docs/design/screenshots/README.md).
+
+**Try a review:**
+
+1. Open **W02 Offboarding** and, as HR reviewer, return the access task for incomplete evidence.
+2. Switch to **Task owner**, select **IT**, and submit `DEMO-IT-007`.
+3. Switch back to **HR reviewer** and verify it. Each required task needs its own verified reference
+   before the case closes; reopening one returns the case to review.
+
+In the static export, state and activity stay in this browser. **Reset synthetic workspace**
+restores the seed.
+
+## What you can explore
+
+| Area | What it demonstrates |
+| --- | --- |
+| **Lifecycle** | Onboarding and offboarding cases, simulated task owners, HR review, evidence gates and reopening. |
+| **Workforce** | An overview of eight fictional employees and their workflows; a separate [100-person dataset](huggingface/dataset/README.md) is generated from a fixed seed. |
+| **Policies** | English and Swedish fictional passages, with keyword search or opt-in browser embeddings. Try `annual leave` or `semester`. |
+| **Business analysis** | A fictional case study and the [seven-case HR lifecycle UAT run](docs/lifecycle/UAT.md) completed by the maintainer and analyst. |
+| **Engineering** | The evidence rule, architecture and checks behind the prototype. |
+
+Semantic retrieval downloads model files only when selected. The local comparison with the
+keyword baseline is a small smoke test, not a benchmark; see the [claim matrix](docs/product/claims.md).
+
+## Run locally
 
 Requires Node.js 26+.
 
@@ -48,33 +87,24 @@ npm ci --ignore-scripts
 npm run dev
 ```
 
-Open <http://localhost:3000>. The demo starts on the lifecycle case queue. The command builds and
-serves the Next.js static export with the generated Content Security Policy (CSP).
+Open <http://localhost:3000>. This builds and serves the static export with its generated Content
+Security Policy (CSP). No accounts or API keys are needed. An **opt-in local database
+mode** uses Docker, PostgreSQL and pgvector; setup and limitations are in
+[Contributing](CONTRIBUTING.md#optional-local-database-mode). No hosted database or public demo is deployed.
 
-## Try the demo
+## How it works
 
-Open **W02 Offboarding**. As HR reviewer, return the access task for incomplete evidence.
-Switch to **Task owner**, select **IT**, and submit a fictional reference such as `DEMO-IT-007`.
-Switch back to HR to review it. Closure requires a verified reference for every required task.
-Reopening a required task returns the case to review. State and activity stay in this browser.
-Use **Reset synthetic workspace** to restore the seed.
+- **Evidence before closure:** XState models reported and verified tasks; required tasks determine
+  case status. An owner cannot resubmit verified work until HR reopens it.
+- **Boundaries before trust:** Zod validates the synthetic seed, saved progress, evidence and
+  search input. Invalid seed data blocks rendering; malformed browser state restores defaults with
+  a notice. Optional malformed history and notes are discarded.
+- **Retrieval, not generation:** keyword overlap is the offline baseline; the optional
+  Transformers.js worker returns nearby passages and similarity scores, not confidence.
+- **Local by default:** the static export uses browser storage. The separate local database mode
+  validates commands server-side and records events; it has no authenticated roles.
 
-<p align="center">
-  <img src="docs/design/screenshots/lifecycle.png" width="100%" alt="HuR's lifecycle case queue beside the selected offboarding case, with required task progress and evidence review controls.">
-</p>
-
-This screenshot predates the Next.js migration; see the [capture notes](docs/design/screenshots/README.md).
-
-- **Workforce** summarises the eight fictional employees and their workflows. The separate
-  [100-person dataset](huggingface/dataset/README.md) is generated from a fixed seed.
-- **Policies** finds fictional Swedish and English passages. Try `annual leave` or `semester`.
-  Semantic retrieval is opt-in and downloads model files. The HUR-002 worker was
-  compared with the keyword baseline in a local Chromium run; see the
-  [claim matrix](docs/product/claims.md).
-- **Business analysis** contains the fictional case study.
-  The maintainer and analyst completed the [seven-case HR lifecycle UAT run](docs/lifecycle/UAT.md).
-
-## Verification
+## Verify the work
 
 ```sh
 npm run check
@@ -85,24 +115,14 @@ npm run test:browser
 ```
 
 `check` enforces 100% line, branch and function coverage for the domain rules and task machine.
-Playwright and axe check browser workflows and accessibility rules. `eval` is a five-case
-keyword smoke set. See the [claim matrix](docs/product/claims.md)
-for what these checks support.
-
-Zod schemas validate the synthetic seed, saved progress, evidence references and policy-search
-input. Invalid seed data blocks the workspace; malformed saved workflows restore the synthetic
-defaults with a notice. Optional history and notes retain only valid entries, as before.
-
-XState models each task's progress and evidence gate through pure snapshots, without background
-actors. Workflow status is derived from the required tasks' snapshots. Generated graph paths
-exercise reporting, verification, returning and reopening; browser storage keeps the same shape
-and key. Task owners must still wait for HR to reopen verified work before resubmitting.
-The lifecycle-machine layer merged in [#18](https://github.com/iarjunganesh/hur/pull/18).
+Playwright and axe check browser workflows and accessibility rules; `eval` is a five-case keyword
+smoke set. See the [claim matrix](docs/product/claims.md) for what these checks support and
+[Contributing](CONTRIBUTING.md#optional-local-database-mode) for the database integration tests.
 
 ## Documentation
 
-- The [architecture](docs/engineering/architecture/overview.md) covers the Next.js and React static
-  export. The [delivery plan](docs/product/plan.md) tracks the remaining work.
+- The [architecture](docs/engineering/architecture/overview.md) covers the static export and
+  local database mode. The [delivery plan](docs/product/plan.md) tracks the remaining work.
 - [Product overview](docs/product/overview.md) and [ADR-007](docs/engineering/decisions/007-evidence-layer.md)
   describe the direction: an evidence layer between HR, IT and payroll systems, planned, not built.
 - [Docs index](docs/README.md), [changelog](CHANGELOG.md) and [handoff](HANDOFF.md) record

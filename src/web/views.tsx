@@ -71,7 +71,7 @@ function DiagramFigure({diagram}: Readonly<{diagram: Diagram}>) {
 
 interface SearchResult {semantic: boolean; matches: Array<Scored<Policy>>}
 
-export function PolicyLibrary({policies}: Readonly<{policies: Policy[]}>) {
+export function PolicyLibrary({policies, databaseMode = false}: Readonly<{policies: Policy[]; databaseMode?: boolean}>) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [result, setResult] = useState<SearchResult>();
@@ -91,11 +91,12 @@ export function PolicyLibrary({policies}: Readonly<{policies: Policy[]}>) {
     setResult(undefined);
     setMessage(semantic ? 'Loading model and retrieving passages…' : 'Searching…');
     try {
-      const matches = semantic ? await semanticSearch(text, policies) : lexicalSearch(text, policies);
+      const matches = semantic ? await semanticSearch(text, policies, databaseMode) : lexicalSearch(text, policies);
       setResult({semantic, matches});
       setMessage('');
     } catch {
-      setMessage(semantic ? 'Model unavailable. Select the offline keyword baseline and try again.' : 'Search failed. Reload the page and try again.');
+      setMessage(semantic ? (databaseMode ? 'Model or local vector search unavailable. Select the offline keyword baseline and try again.'
+        : 'Model unavailable. Select the offline keyword baseline and try again.') : 'Search failed. Reload the page and try again.');
     } finally {
       setBusy(false);
     }
@@ -113,6 +114,7 @@ export function PolicyLibrary({policies}: Readonly<{policies: Policy[]}>) {
           <option value="semantic">Hugging Face embeddings — opt in</option>
         </select>
         <p className="muted">Semantic mode downloads about 135 MB of model files from external hosts and runs them in a browser worker.
+          {databaseMode && ' Passage vectors are stored and searched in the local database.'}
           It always returns its three nearest passages, even for an unrelated question. Use fictional queries only.
           Model: {MODEL}, revision {REVISION.slice(0, 7)}.</p>
         <button type="submit" disabled={busy}>Search policies</button>
@@ -151,19 +153,23 @@ export function BusinessAnalysis() {
   </>;
 }
 
-export function Engineering() {
+export function Engineering({databaseMode = false}: Readonly<{databaseMode?: boolean}>) {
   return <>
     <Heading title="Project 0x4852" description="How the lifecycle workspace runs and how its rules are checked." />
     <div className="grid">
       <div className="card"><h2>Domain</h2><p>Pure functions for workflow state, saved-state validation, metrics and the retrieval baseline.</p></div>
-      <div className="card"><h2>Application</h2><p>Next.js and React export static files, with synthetic JSON data and local storage.</p></div>
+      <div className="card"><h2>Application</h2><p>{databaseMode
+        ? 'Next.js runs locally with PostgreSQL for synthetic workspace progress.'
+        : 'Next.js and React export static files, with synthetic JSON data and local storage.'}</p></div>
       <div className="card"><h2>AI adapter</h2><p>Optional multilingual embeddings via Transformers.js. No API credentials.</p></div>
     </div>
     <div className="card"><h2>Engineering boundaries</h2><ul>
-      <li>No production authentication, server persistence or live HRIS integration.</li>
+      <li>{databaseMode ? 'Local database persistence has no production authentication or live HRIS integration.'
+        : 'No production authentication, server persistence or live HRIS integration.'}</li>
       <li>Evidence is a simulated reference.</li>
       <li>Node tests cover every line and branch of the pure domain rules and task machine, including generated lifecycle paths. Playwright and axe check the five views and offline demo flows. Real embedding inference has been checked locally in Chromium; broader evaluation remains pending.</li>
-      <li>Zod validates seed data, saved progress, evidence and search input. XState models task progress and evidence-gated transitions. PostgreSQL with pgvector is planned.</li>
+      <li>Zod validates seed data, saved progress, evidence and search input. XState models task progress and evidence-gated transitions.
+        {databaseMode ? ' PostgreSQL and pgvector run locally.' : ' PostgreSQL with pgvector is available in the separate local mode.'}</li>
     </ul></div>
     <section className="card"><h2>How evidence gates closure</h2><DiagramFigure diagram={EVIDENCE_GATE} /></section>
     <section className="card"><h2>How the site runs today</h2><DiagramFigure diagram={SYSTEM} /></section>

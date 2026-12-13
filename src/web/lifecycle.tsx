@@ -2,8 +2,9 @@ import {useEffect, useRef, useState} from 'react';
 import type {FormEvent} from 'react';
 import {EVIDENCE_MAX_LENGTH, workflowStatus} from './lib/domain.ts';
 import type {Seed, Task, Workflow} from './lib/domain.ts';
-import {actOnTask, createCase, newWorkspace, recordEvent, RETURN_REASONS, taskKey} from './lib/workspace.ts';
+import {RETURN_REASONS, taskKey} from './lib/workspace.ts';
 import type {Workspace, WorkspaceAction} from './lib/workspace.ts';
+import type {WorkspaceCommand} from './lib/schemas.ts';
 import {CasePanel, CaseQueue, owners, reviewReady, visibleCases} from './workspace-view.tsx';
 import type {WorkspaceView} from './workspace-view.tsx';
 
@@ -13,7 +14,8 @@ interface LifecycleProps {
   caseId?: string;
   seed: Seed;
   workspace: Workspace;
-  save: (workspace: Workspace, reset?: boolean) => boolean;
+  execute: (command: WorkspaceCommand) => Promise<{saved: boolean; caseId?: string}>;
+  databaseMode: boolean;
   selectCase: (caseId: string) => void;
 }
 
@@ -28,16 +30,16 @@ function CaseEditor({editor, seed, workspace, close, submit}: Readonly<{
   seed: Seed;
   workspace: Workspace;
   close: () => void;
-  submit: (data: FormData) => void;
+  submit: (data: FormData) => Promise<void>;
 }>) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState('');
   useEffect(() => { dialog.current?.showModal(); }, []);
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     try {
-      submit(new FormData(event.currentTarget));
+      await submit(new FormData(event.currentTarget));
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : 'The change could not be saved.');
     }
@@ -100,7 +102,7 @@ function CaseEditor({editor, seed, workspace, close, submit}: Readonly<{
   </dialog>;
 }
 
-export function Lifecycle({hidden, caseId, seed, workspace, save, selectCase}: Readonly<LifecycleProps>) {
+export function Lifecycle({hidden, caseId, seed, workspace, execute, databaseMode, selectCase}: Readonly<LifecycleProps>) {
   const [view, setView] = useState(initialView);
   const [message, setMessage] = useState('');
   const [editor, setEditor] = useState<Editor>();
@@ -120,34 +122,41 @@ export function Lifecycle({hidden, caseId, seed, workspace, save, selectCase}: R
     }
   }, [caseId, hidden]);
 
-  function persist(updated: Workspace, text: string, reset = false) {
-    const saved = save(updated, reset);
+  function showResult(saved: boolean, text: string) {
     setMessage(saved ? text : text + ' Browser storage is unavailable. This change is temporary.');
   }
 
-  function submit(data: FormData) {
+  async function submit(data: FormData) {
     if (!editor) return;
     const value = (name: string) => String(data.get(name) ?? '');
-    const updated = structuredClone(workspace);
     if (editor.action === 'create' && view.reviewer) {
-      const id = createCase(seed, updated, value('kind'), value('employee'), value('date'));
-      recordEvent(updated, {workflow: id, task: 'case', from: 'draft', to: 'created', actor: 'HR reviewer'});
+      const {saved, caseId: id} = await execute({
+        type: 'create', kind: value('kind'), employee: value('employee'), date: value('date'),
+      });
+      if (!id) throw new Error('The case could not be created.');
       setView(current => ({...current, filter: 'All cases', selected: id}));
       selectCase(id);
-      persist(updated, 'Case ' + id + ' created.');
+      showResult(saved, 'Case ' + id + ' created.');
     } else if (editor.action !== 'create') {
-      actOnTask(updated, editor.workflow.id, editor.task.id, editor.action, value('value'));
-      persist(updated, responseText[editor.action]);
+      const {saved} = await execute({
+        type: 'task', workflow: editor.workflow.id, task: editor.task.id, action: editor.action, value: value('value'),
+      });
+      showResult(saved, responseText[editor.action]);
     }
     setEditor(undefined);
     requestAnimationFrame(() => heading.current?.focus());
   }
 
-  function reset() {
-    if (!confirm('Reset this browser’s demo state?')) return;
-    setView(initialView);
-    selectCase(initialView.selected);
-    persist(newWorkspace(seed), 'Synthetic workspace restored.', true);
+  async function reset() {
+    if (!confirm(databaseMode ? 'Reset the local database demo state?' : 'Reset this browser’s demo state?')) return;
+    try {
+      const {saved} = await execute({type: 'reset'});
+      setView(initialView);
+      selectCase(initialView.selected);
+      showResult(saved, 'Synthetic workspace restored.');
+    } catch (problem) {
+      setMessage(problem instanceof Error ? problem.message : 'The change could not be saved.');
+    }
   }
 
   function switchRole(reviewer: boolean) {
@@ -186,7 +195,7 @@ export function Lifecycle({hidden, caseId, seed, workspace, save, selectCase}: R
         : <div className="case-panel empty-case"><h2>No case selected</h2><p>Change the filter to see other cases.</p></div>}
     </div>
     <div className="workspace-footer">
-      <span>Changes are saved in this browser.</span>
+      <span>{databaseMode ? 'Changes are saved in the local database.' : 'Changes are saved in this browser.'}</span>
       <button type="button" id="reset" className="secondary" onClick={reset}>Reset synthetic workspace</button>
     </div>
     {!hidden && editor && <CaseEditor editor={editor} seed={seed} workspace={workspace} close={() => setEditor(undefined)} submit={submit} />}

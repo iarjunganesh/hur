@@ -3,9 +3,10 @@
 Public shared state. Follow [AGENTS.md](AGENTS.md). Keep private material in the ignored
 `.local/` directory.
 
-Last update: 2026-12-13. XState lifecycle machines merged in
-[#18](https://github.com/iarjunganesh/hur/pull/18) as `398dba0`. HUR-002 worker and bundling
-work is open in [#19](https://github.com/iarjunganesh/hur/pull/19); tokenizer metadata uses the pinned revision.
+Last update: 2026-12-13. HUR-002 merged in
+[#19](https://github.com/iarjunganesh/hur/pull/19) as `4aa110d`. HUR-006 local PostgreSQL
+and pgvector is implemented and tested locally; review and merge remain.
+HUR-006 is open for review in [#20](https://github.com/iarjunganesh/hur/pull/20).
 
 ## Session prompt
 
@@ -30,11 +31,12 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
 
 ## Current state — 2026-12-13
 
-- **Git.** Local and GitHub `main` are at `398dba0`, the squash merge of #18. Its tree matches
-  `900bc47`, where all seven checks passed. The merged remote branch had already been deleted;
-  its local branch was deleted after the trees matched. HUR-002 is open in #19 on
-  `hur-002-bundled-embeddings`; the diagram review fix is included in the pending update. Existing
-  customization edits (the removed resume prompt and new resume skill) remain local and separate.
+- **Git.** Local and GitHub `main` are at `4aa110d`, the squash merge of #19, with the same
+  tree as `31b2b62`. The remote feature branch was already deleted. Local feature and backup
+  branches were removed after their histories were saved in a verified Git bundle. HUR-006 starts
+  on `hur-006-postgresql-persistence`, opened as #20 against `main`.
+  The removed resume prompt and new resume skill remain
+  separate local edits.
 - **#14 review.** SonarQube's gate failed once, on one `typescript:S2871` finding, fixed in
   `bb72825`. Copilot's two comments, on restoring verified references and on tests for saved
   cases, were fixed in `6ea95e0`, then answered and resolved. The Codex review bot reported no
@@ -49,6 +51,11 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
   document with hashes of its framework bootstrap scripts. Local review found no issues;
   repository checks, retrieval smoke cases, Markdown lint and 16 production-export browser tests
   passed. [ADR-009](docs/engineering/decisions/009-static-export-csp.md)
+  The separate local server now uses PostgreSQL, transactional commands,
+  append-only events and pgvector; the static export retains browser storage. Dedicated database
+  integration, browser and real-model smoke tests passed, including database restart recovery.
+  Roles are simulated and evidence is not independently verified. The README now leads with the
+  problem and review walkthrough; the screenshot remains pre-migration.
 - **HUR-011.** Merged in #17. Zod 4.6.7 schemas validate the seed, saved progress, evidence and search input.
   Domain types are inferred. Seed-owned metadata, valid legacy state and optional-history
   sanitization are preserved. Malformed seed data blocks rendering; search errors are shown
@@ -60,13 +67,14 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
   self-transitions and rejected verification are tested. Simulated workspace controls still
   require HR to reopen verified work before owner resubmission. `npm run check` passed 78 tests
   with 100% domain and task-machine coverage; all 18 Chromium browser tests passed.
-- **HUR-002.** Local worker bundles Transformers.js 4.3.2 and serves its ONNX runtime from the
+- **HUR-002.** The worker merged in #19 bundles Transformers.js 4.3.2 and serves its ONNX runtime from the
   export. Real Chromium inference and the five-case keyword comparison ran; measurements and
   licence limitations are in the [plan](docs/product/plan.md#pr-7-transformersjs-bundled-and-measured-hur-002).
   The worker fixes Transformers.js's tokenizer metadata probe to the same pinned revision;
   a browser regression test and real inference checked it.
 - **Documentation and repository metadata.** Audited all 43 existing Markdown documents against
-  the current checkout and preserved historical records. HUR-002 changes are not merged.
+  the current checkout and preserved historical records. The changelog has one unreleased section;
+  package version `0.1.1` is not a release. Updated merge-status references after #19.
   With approval, filled the repository About description and ten domain/current-stack topics;
   the homepage stays blank because there is no public demo.
 - **HUR-001.** The maintainer and analyst ran all seven [UAT cases](docs/lifecycle/UAT.md) on
@@ -82,23 +90,25 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
 - **HUR-007.** [ADR-008](docs/engineering/decisions/008-department-agents-a2a.md) plans IT,
   Payroll and Operations as local A2A agents whose replies only report a task, with no
   big-cloud service. It is PR 11 in the plan and runs after PR 8.
-- **Hosting.** There is no public demo or published release. The local server reads the static
+- **Hosting.** There is no public demo or published release. The static preview server reads the
   artifact and its generated CSP from `.vercel/output/`. [Claims](docs/product/claims.md)
   describes the tested boundaries.
 
 Latest check results: [sessions](docs/engineering/sessions.md#latest-check-results).
 
 **Remote checks:** All seven checks, including SonarCloud and Codecov, passed on `e245477` in #17,
-final head `900bc47` in #18, and `bbb6caa` in #19. The review fix needs new-head checks.
+final head `900bc47` in #18, and final head `31b2b62` in #19.
 
-**NOT RUN:** Live hosting headers, release and dependency refresh workflows on a release tag, screen-reader testing,
+**NOT RUN:** Live hosting headers, release and dependency
+refresh workflows on a release tag, screen-reader testing,
 mobile on a real device, and reduced
 motion for README images under a real system preference. The real SCB archive was unavailable
 for rerunning the derivation after its folder restriction. PR 1 was checked as a final tree.
 
 ## Next step
 
-Check #19's new remote results and review thread before requesting merge approval.
+Follow #20's checks and review threads after the approved review fix is pushed; do not merge without approval.
+The static export remains on browser storage; hosted services need approval.
 Keep the separate resume customization edits local unless approved.
 The HR process lead owns the discovery interviews (HUR-009).
 
@@ -129,7 +139,7 @@ See the [decision records](docs/engineering/decisions/README.md).
 - **Validation gate.** Commercial steps wait for the gate in ADR-007 (2027-06-10). Then the
   maintainer decides who owns the code and the brand, and the privacy and security design for a
   pilot.
-- **Retrieval.** The worker is branch work. Held-out evaluation is planned for PR 9;
+- **Retrieval.** The worker is merged. Held-out evaluation is planned for PR 9;
   the model conversion's licensing needs resolution before model publication.
 
 ## Session log
@@ -139,6 +149,6 @@ when you add an entry, move the oldest there.
 
 | Date | Session and outcome |
 | --- | --- |
-| 2026-12-13 | `copilot`: With maintainer approval, committed HUR-002 and the documentation audit as `2d1a349`, pushed `hur-002-bundled-embeddings` and opened [#19](https://github.com/iarjunganesh/hur/pull/19) against main. Before publication, `npm run check` passed 78 tests with full domain and task-machine coverage, `npm run eval` passed 5/5, `npm run test:browser` passed 21 Chromium 160 tests, and `npm run lint:md` and `git diff --check` passed on Node.js v27.0.0-alpha.0.0.0. Five remote checks were pending on `2d1a349`; later heads need their own checks. Separate resume customizations remain local and excluded. Merge was not requested. |
-| 2026-12-13 | `copilot`: Investigated #19's failed SonarCloud gate on `f29fdbb`: `typescript:S2819` applies window-origin guidance to a dedicated worker. Chromium confirmed its message `origin` is empty; documented a narrow suppression rather than breaking worker messages. On Node.js v27.0.0-alpha.0.0.0, `npm run check` passed 78 tests with full domain and task-machine coverage, `npm run eval` passed 5/5, `npm run test:browser` passed 21 Chromium tests, and `npm run lint:md` found 0 issues in 43 files. New-head remote analysis, Node 26 local checks and live hosting were NOT RUN. Separate resume customizations remain excluded. |
-| 2026-12-13 | `copilot`: Verified all seven checks passed on #19's squashed head `bbb6caa`. Corrected the Engineering diagram's stale tokenizer metadata description and added a Chromium regression test. On Node.js v27.0.0-alpha.0.0.0, `npm run check` passed 78 tests with full domain and task-machine coverage, `npm run eval` passed 5/5, `npm run test:browser` passed 22 Chromium tests, and `npm run lint:md` found 0 issues in 43 files. At this record, new-head remote checks, Node 26 local checks and live hosting were NOT RUN; the review thread still needed a reply. |
+| 2026-12-13 | `copilot`: Addressed #20's review finding: malformed database URLs now produce a generic error without the URL or original exception. A launcher regression test checks malformed and non-loopback inputs. On Node.js 26.14.0, `npm run check` passed 80 tests with full domain and machine coverage, `npm run eval` passed 5/5, `npm run lint:md` and `git diff --check` passed. All seven remote checks passed on `2606d07`; checks on the updated head were NOT RUN at this record. Database integration was NOT RUN again. The maintainer approved squashing and force-pushing the PR; the review thread still needs follow-up. |
+| 2026-12-13 | `copilot`: All seven remote checks passed on squashed #20 head `de7a434`. A further review identified that a URL query `host` overrides its loopback hostname in node-postgres. The uncommitted fix rejects host overrides in both launcher and API, including encoded, duplicated and socket forms; existing URL parse errors remain generic. On Node.js 26.14.0, `npm run check` passed 81 tests with full domain and machine coverage, `npm run eval` passed 5/5, and `npm run lint:md` and `git diff --check` passed. Database integration and updated-head remote checks were NOT RUN. The three review threads remain open; committing, pushing and replying await approval. |
+| 2026-12-13 | `copilot`: The maintainer approved squashing and pushing the host-override fix and replying to the three review threads. Before the push, `npm run check` passed 81 tests on Node.js 26.14.0 with full domain and machine coverage. Updated-head remote checks and review replies were NOT RUN at this record; database integration was NOT RUN again. |

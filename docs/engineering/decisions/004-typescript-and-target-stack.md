@@ -1,6 +1,6 @@
 # ADR-004: TypeScript now, and the target stack one pull request at a time
 
-**Status:** Accepted 2026-12-06. Updated 2026-12-13 for merged Zod boundaries and XState lifecycle machines in [#18](https://github.com/iarjunganesh/hur/pull/18).
+**Status:** Accepted 2026-12-06. Updated 2026-12-13 for the embedding worker merged in [#19](https://github.com/iarjunganesh/hur/pull/19).
 **Supersedes in part:** [ADR-001](001-runtime.md) (the language and the build).
 
 ## Decision
@@ -23,8 +23,8 @@
   and rejected verification. Domain and machine rules are both checked for full coverage.
 - The configuration is strict (`strict`, `noUncheckedIndexedAccess`), and `erasableSyntaxOnly`
   keeps every file runnable by type stripping: no enums, namespaces or parameter properties.
-- TypeScript supports direct Node.js execution for the scripts and domain tests. In the
-  HUR-002 branch, exact-pinned Transformers.js is bundled and opt-in model inference
+- TypeScript supports direct Node.js execution for the scripts and domain tests.
+  Exact-pinned Transformers.js is bundled and opt-in model inference
   runs in a worker that downloads model files from Hugging Face.
 
 **Target.** HuR grows into this stack, each layer in its own pull request with its own tests and
@@ -43,8 +43,8 @@ and without big-cloud services ([ADR-008](008-department-agents-a2a.md)).
 | --- | --- | --- | --- |
 | HuR application | Next.js · React · TypeScript | Next.js 16.5.0, React 19.3.1, TypeScript 7.0.2 | Static export with Next.js 16.5.1 and React 19.3.1, merged in [#16](https://github.com/iarjunganesh/hur/pull/16) |
 | Business logic | TypeScript · Zod · XState | Zod 4.6.7, XState 5.33.4 | Zod merged in [#17](https://github.com/iarjunganesh/hur/pull/17); XState 5.33.5 task machines merged in [#18](https://github.com/iarjunganesh/hur/pull/18) |
-| AI inference | Transformers.js · Hugging Face | Transformers.js 4.3.2 | Worker and Chromium smoke observations are branch work for PR 7 |
-| Persistence | PostgreSQL · pgvector | Chosen when PR 8 is written | Planned; browser storage today |
+| AI inference | Transformers.js · Hugging Face | Transformers.js 4.3.2 | Worker and Chromium smoke observations merged in [#19](https://github.com/iarjunganesh/hur/pull/19) |
+| Persistence | PostgreSQL · pgvector | PostgreSQL 19.0, pgvector 1.0.0 | Local mode proposed in PR 8; static export keeps browser storage |
 | AI research and evaluation | Python · PyTorch · Hugging Face | Chosen when PR 9 is written | Planned; a five-case keyword smoke set today |
 | Department agents | A2A · `@a2a-js/sdk` | Chosen when PR 11 is written | Planned ([ADR-008](008-department-agents-a2a.md), added 2026-12-10) |
 | Browser tests | Playwright · axe | Playwright 1.65.2, axe 4.14.1 | Merged in [#13](https://github.com/iarjunganesh/hur/pull/13) (HUR-003) |
@@ -64,7 +64,7 @@ state-machine rewrite and a database into one unreviewable change.
 - `npm ci` is now a setup step locally, in CI and on Vercel.
 - The domain rules keep 100% line, branch and function coverage through the change: the same
   tests, now in TypeScript.
-- PostgreSQL needs hosting. Local development can use a container; any hosted database is a
+- PostgreSQL can run locally in a container; any hosted database is a
   recurring cost or an account and needs the maintainer's approval first (AGENTS.md).
 - Each planned layer is described as planned in README, `docs/` and
   [`docs/product/claims.md`](../../product/claims.md) until it ships.
