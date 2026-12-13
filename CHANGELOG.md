@@ -30,7 +30,7 @@ All seven remote checks also passed on final head `900bc47` in
   inference were not run for the initial scaffold.
 - **README walkthrough.** The problem, evidence-review flow and prototype boundaries now lead
   the introduction; Markdown lint and documentation checks validate the links and structure.
-- **HUR-006 local database mode.** The static export keeps browser storage; an opt-in local
+- **HUR-006 local database mode (merged in #20).** The static export keeps browser storage; an opt-in local
   Next.js server uses PostgreSQL 19 and pgvector with guarded transactional commands and an
   append-only event table. Isolated database and Chromium tests checked concurrency, evidence,
   failure handling, vector search and recovery after a database restart. One real-model

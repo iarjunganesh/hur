@@ -3,10 +3,8 @@
 Public shared state. Follow [AGENTS.md](AGENTS.md). Keep private material in the ignored
 `.local/` directory.
 
-Last update: 2026-12-13. HUR-002 merged in
-[#19](https://github.com/iarjunganesh/hur/pull/19) as `4aa110d`. HUR-006 local PostgreSQL
-and pgvector is implemented and tested locally; review and merge remain.
-HUR-006 is open for review in [#20](https://github.com/iarjunganesh/hur/pull/20).
+Last update: 2026-12-13. HUR-006 local PostgreSQL and pgvector merged in
+[#20](https://github.com/iarjunganesh/hur/pull/20) as `bffed7a`.
 
 ## Session prompt
 
@@ -31,12 +29,10 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
 
 ## Current state — 2026-12-13
 
-- **Git.** Local and GitHub `main` are at `4aa110d`, the squash merge of #19, with the same
-  tree as `31b2b62`. The remote feature branch was already deleted. Local feature and backup
-  branches were removed after their histories were saved in a verified Git bundle. HUR-006 starts
-  on `hur-006-postgresql-persistence`, opened as #20 against `main`.
-  The removed resume prompt and new resume skill remain
-  separate local edits.
+- **Git.** Local and GitHub `main` are at `bffed7a`, the squash merge of #20, with the same
+  tree as `46ab816`. The remote feature branches were already deleted; stale tracking refs and
+  the local HUR-006 branch were removed after its history was saved in a verified Git bundle.
+  The removed resume prompt and new resume skill remain separate local edits.
 - **#14 review.** SonarQube's gate failed once, on one `typescript:S2871` finding, fixed in
   `bb72825`. Copilot's two comments, on restoring verified references and on tests for saved
   cases, were fixed in `6ea95e0`, then answered and resolved. The Codex review bot reported no
@@ -97,7 +93,7 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
 Latest check results: [sessions](docs/engineering/sessions.md#latest-check-results).
 
 **Remote checks:** All seven checks, including SonarCloud and Codecov, passed on `e245477` in #17,
-final head `900bc47` in #18, and final head `31b2b62` in #19.
+final head `900bc47` in #18, `31b2b62` in #19 and `46ab816` in #20.
 
 **NOT RUN:** Live hosting headers, release and dependency
 refresh workflows on a release tag, screen-reader testing,
@@ -107,7 +103,7 @@ for rerunning the derivation after its folder restriction. PR 1 was checked as a
 
 ## Next step
 
-Follow #20's checks and review threads after the approved review fix is pushed; do not merge without approval.
+Complete review of the merge-status documentation cleanup, then start HUR-007 after reviewing ADR-008.
 The static export remains on browser storage; hosted services need approval.
 Keep the separate resume customization edits local unless approved.
 The HR process lead owns the discovery interviews (HUR-009).
@@ -149,6 +145,6 @@ when you add an entry, move the oldest there.
 
 | Date | Session and outcome |
 | --- | --- |
-| 2026-12-13 | `copilot`: Addressed #20's review finding: malformed database URLs now produce a generic error without the URL or original exception. A launcher regression test checks malformed and non-loopback inputs. On Node.js 26.14.0, `npm run check` passed 80 tests with full domain and machine coverage, `npm run eval` passed 5/5, `npm run lint:md` and `git diff --check` passed. All seven remote checks passed on `2606d07`; checks on the updated head were NOT RUN at this record. Database integration was NOT RUN again. The maintainer approved squashing and force-pushing the PR; the review thread still needs follow-up. |
-| 2026-12-13 | `copilot`: All seven remote checks passed on squashed #20 head `de7a434`. A further review identified that a URL query `host` overrides its loopback hostname in node-postgres. The uncommitted fix rejects host overrides in both launcher and API, including encoded, duplicated and socket forms; existing URL parse errors remain generic. On Node.js 26.14.0, `npm run check` passed 81 tests with full domain and machine coverage, `npm run eval` passed 5/5, and `npm run lint:md` and `git diff --check` passed. Database integration and updated-head remote checks were NOT RUN. The three review threads remain open; committing, pushing and replying await approval. |
 | 2026-12-13 | `copilot`: The maintainer approved squashing and pushing the host-override fix and replying to the three review threads. Before the push, `npm run check` passed 81 tests on Node.js 26.14.0 with full domain and machine coverage. Updated-head remote checks and review replies were NOT RUN at this record; database integration was NOT RUN again. |
+| 2026-12-13 | `copilot`: Verified #20 merged as `bffed7a` with the same tree as `46ab816`; all seven remote checks passed on that head. Fast-forwarded main, saved the feature branch history in a verified Git bundle, removed the local feature branch and pruned stale remote-tracking refs. Separate resume customizations remain local. On Node.js 26.14.0, `npm run check` passed 81 tests with full domain and machine coverage, `npm run eval` passed 5/5, and `npm run lint:md` and `git diff --check` passed. Database integration, browser testing and hosting were NOT RUN in this documentation session. The next planned task is HUR-007. |
+| 2026-12-13 | `copilot`: Prepared the #20 merge-status documentation cleanup for review, excluding separate resume customizations. On Node.js 26.14.0, `npm run check` passed 81 tests with full domain and machine coverage, `npm run eval` passed 5/5, and `npm run lint:md` and `git diff --check` passed. Browser and database integration tests were NOT RUN in this documentation session; PR checks were NOT RUN at this record. |
