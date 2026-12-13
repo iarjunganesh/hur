@@ -29,10 +29,9 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
 
 ## Current state — 2026-12-13
 
-- **Git.** Local and GitHub `main` are at `bffed7a`, the squash merge of #20, with the same
-  tree as `46ab816`. The remote feature branches were already deleted; stale tracking refs and
-  the local HUR-006 branch were removed after its history was saved in a verified Git bundle.
-  The removed resume prompt and new resume skill remain separate local edits.
+- **Git.** Local and GitHub `main` are at `a2e7240`, the squash merge of #21's documentation
+  cleanup. The HUR-006 local PostgreSQL mode merged in #20 as `bffed7a`. The local feature branches
+  were removed after their histories were saved in verified Git bundles.
 - **#14 review.** SonarQube's gate failed once, on one `typescript:S2871` finding, fixed in
   `bb72825`. Copilot's two comments, on restoring verified references and on tests for saved
   cases, were fixed in `6ea95e0`, then answered and resolved. The Codex review bot reported no
@@ -103,9 +102,8 @@ for rerunning the derivation after its folder restriction. PR 1 was checked as a
 
 ## Next step
 
-Complete review of the merge-status documentation cleanup, then start HUR-007 after reviewing ADR-008.
+Review the resume-skill change, then start HUR-007 after reviewing ADR-008.
 The static export remains on browser storage; hosted services need approval.
-Keep the separate resume customization edits local unless approved.
 The HR process lead owns the discovery interviews (HUR-009).
 
 ## Decisions already made
@@ -145,6 +143,6 @@ when you add an entry, move the oldest there.
 
 | Date | Session and outcome |
 | --- | --- |
-| 2026-12-13 | `copilot`: The maintainer approved squashing and pushing the host-override fix and replying to the three review threads. Before the push, `npm run check` passed 81 tests on Node.js 26.14.0 with full domain and machine coverage. Updated-head remote checks and review replies were NOT RUN at this record; database integration was NOT RUN again. |
 | 2026-12-13 | `copilot`: Verified #20 merged as `bffed7a` with the same tree as `46ab816`; all seven remote checks passed on that head. Fast-forwarded main, saved the feature branch history in a verified Git bundle, removed the local feature branch and pruned stale remote-tracking refs. Separate resume customizations remain local. On Node.js 26.14.0, `npm run check` passed 81 tests with full domain and machine coverage, `npm run eval` passed 5/5, and `npm run lint:md` and `git diff --check` passed. Database integration, browser testing and hosting were NOT RUN in this documentation session. The next planned task is HUR-007. |
 | 2026-12-13 | `copilot`: Prepared the #20 merge-status documentation cleanup for review, excluding separate resume customizations. On Node.js 26.14.0, `npm run check` passed 81 tests with full domain and machine coverage, `npm run eval` passed 5/5, and `npm run lint:md` and `git diff --check` passed. Browser and database integration tests were NOT RUN in this documentation session; PR checks were NOT RUN at this record. |
+| 2026-12-13 | `copilot`: Verified #21 merged as `a2e7240` with seven remote checks passing. The maintainer approved publishing the existing resume skill and removing its predecessor prompt. On Node.js 26.14.0, `npm run check` passed 81 tests with full domain and machine coverage, `npm run eval` passed 5/5, and `npm run lint:md` passed. Browser and database integration tests, skill invocation and new PR checks were NOT RUN in this session. |

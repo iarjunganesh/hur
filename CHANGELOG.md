@@ -16,6 +16,8 @@ All seven remote checks also passed on final head `900bc47` in
 
 ### Added
 
+- **Resume skill.** The manually invoked repository skill replaces the resume prompt and retains
+  the shared handoff workflow; documentation checks and the repository checks passed.
 - **Database configuration errors.** Malformed connection URLs fail with a generic error without
   exposing credentials; launcher regression tests cover malformed and non-loopback URLs.
 - **Local database boundary.** Launcher and API reject connection-string host overrides; regression
