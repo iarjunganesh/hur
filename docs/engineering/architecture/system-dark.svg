@@ -1,7 +1,7 @@
 <!-- Generated from docs/engineering/architecture/system.svg by scripts/render-assets.ts (dark theme). Edit the master, then run npm run render. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" role="img" aria-labelledby="title desc">
   <title id="title">How the HuR site runs today</title>
-  <desc id="desc">At build time, npm run build compiles the TypeScript in src/web into public/app.js and public/lib, and Vercel runs that build on deploy. In the browser, the UI in app.ts renders five hash-routed views and uses four parts: the pure domain rules in domain.ts, covered completely by tests; localStorage holding simulated state that is validated on load and can be reset; the synthetic seed with eight demo people and eight policies; and the opt-in embedding adapter in ai.ts, which downloads Transformers.js from the jsDelivr CDN at an exact version and model files at a pinned revision from Hugging Face. Separately, the checks run on the current Node.js LTS: the tests, the five-case keyword smoke set, the site safety scan and the contrast check. An animation runs pulses along the build and from the UI to its parts, and marches the dashes of the opt-in routes.</desc>
+  <desc id="desc">Next.js exports the React application. The build packages the static files with their Content Security Policy headers. In the browser, five hash-routed views use pure domain rules, validated browser storage, the synthetic seed and an opt-in embedding adapter. The adapter downloads Transformers.js from jsDelivr and model files from Hugging Face at pinned versions. Node.js runs tests, five keyword smoke cases, a site safety scan and a contrast check. Pulses follow the build and browser data paths.</desc>
   <!-- Hand-placed master; scripts/render-assets.ts writes the -light and -dark variants.
        The facts are copied from src/web/, package.json and public/data/seed.json. -->
   <style>
@@ -60,9 +60,9 @@ text { font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Aria
   <text class="h3" x="84" y="145">Build</text>
   <rect class="chip" x="190" y="121" width="150" height="34" rx="8"/><text class="mono" x="265" y="143" text-anchor="middle">src/web/*.ts</text>
   <path id="build-1" class="flow" d="M344 138H392" marker-end="url(#arrow)"/>
-  <rect class="chip" x="400" y="121" width="236" height="34" rx="8"/><text class="mono" x="518" y="143" text-anchor="middle">tsc -p tsconfig.web.json</text>
+  <rect class="chip" x="400" y="121" width="236" height="34" rx="8"/><text class="mono" x="518" y="143" text-anchor="middle">Next.js static export</text>
   <path id="build-2" class="flow" d="M640 138H688" marker-end="url(#arrow)"/>
-  <rect class="chip" x="696" y="121" width="250" height="34" rx="8"/><text class="mono" x="821" y="143" text-anchor="middle">public/app.js, lib/*.js</text>
+  <rect class="chip" x="696" y="121" width="250" height="34" rx="8"/><text class="mono" x="821" y="143" text-anchor="middle">Static files + CSP</text>
   <text class="small" x="1116" y="143" text-anchor="end">Vercel runs it on deploy</text>
 
   <!-- Browser -->
@@ -70,7 +70,7 @@ text { font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Aria
   <text class="h3" x="84" y="228">In the browser</text>
 
   <rect class="box core" x="88" y="250" width="220" height="296" rx="12"/>
-  <text class="strong" x="108" y="284">UI · app.ts</text>
+  <text class="strong" x="108" y="284">React UI</text>
   <text class="small" x="108" y="312">Five hash-routed views.</text>
   <text class="small" x="108" y="334">Escapes every value it</text>
   <text class="small" x="108" y="356">renders. Sets no inline</text>

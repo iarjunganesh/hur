@@ -7,11 +7,11 @@ import {fileURLToPath} from 'node:url';
 export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
 // Never walked when Git is unavailable: dependencies, build output and private or scratch folders.
-const SKIP_DIRS = new Set(['.git', 'node_modules', '.local', '.tmp', 'coverage', 'test-results', 'playwright-report', '.vercel']);
-const SKIP_FILES = new Set(['.env', '.hur-session.lock']);
+const SKIP_DIRS = new Set(['.git', 'node_modules', '.local', '.tmp', 'coverage', 'test-results', 'playwright-report', '.vercel', '.next', 'out']);
+const SKIP_FILES = new Set(['.env', '.hur-session.lock', 'next-env.d.ts']);
 
-/** The browser JavaScript `npm run build` writes into public/ from src/web/. Ignored by Git, never edited. */
-export const GENERATED = /^public\/(?:app\.js|lib\/.*\.js)$/;
+/** Legacy generated browser JavaScript that may still exist in older checkouts. */
+export const GENERATED = /^public\/(?:app\.js|lib(?:\/.*\.js)?)$/;
 
 const byCodePoint = (a: string, b: string): number => (a < b ? -1 : Number(a > b));
 

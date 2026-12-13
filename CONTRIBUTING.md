@@ -18,7 +18,7 @@ npm ci         # once
 npm run dev    # builds src/web/, then http://localhost:3000
 ```
 
-The browser code lives in `src/web/`; `public/app.js` and `public/lib/*.js` are generated.
+The Next.js routes live in `src/app/`, and the React views and domain code live in `src/web/`.
 
 ## Licences of your contribution
 

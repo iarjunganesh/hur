@@ -1,24 +1,22 @@
 # ADR-004: TypeScript now, and the target stack one pull request at a time
 
-**Status:** Accepted 2026-12-06. The TypeScript part is built; the target stack is **planned**.
+**Status:** Accepted 2026-12-06. Updated 2026-12-11 for the local Next.js and React static export.
 **Supersedes in part:** [ADR-001](001-runtime.md) (the language and the build).
 
 ## Decision
 
-**Now.** All code is TypeScript:
+**Current implementation.** Application, scripts and tests use TypeScript.
 
-- The browser code is in `src/web/` and `tsc -p tsconfig.web.json` compiles it into `public/`
-  (`npm run build`). The output is ignored by Git; Vercel runs the build on deploy.
+- Routes live in `src/app/` and the browser views in `src/web/`. `npm run build` exports static
+  files and packages their CSP headers. [ADR-009](009-static-export-csp.md)
 - The scripts and tests are `.ts` files that Node.js runs directly by stripping the types
   (no flag since 22.18; HuR requires 26). `tsc -p tsconfig.json` type checks everything with
   no output (`npm run typecheck`).
 - The configuration is strict (`strict`, `noUncheckedIndexedAccess`), and `erasableSyntaxOnly`
   keeps every file runnable by type stripping: no enums, namespaces or parameter properties.
-- Imports carry their `.ts` extension; the browser build rewrites them to `.js`.
-- The direct packages are exact-pinned development dependencies. TypeScript and the Node.js
-  types support the build, and Playwright and axe support the browser suite. The site ships
-  no npm code; the opt-in model adapter imports
-  Transformers.js 4.3.2 from the jsDelivr CDN at that exact version.
+- TypeScript supports direct Node.js execution for the scripts and domain tests. The browser
+  bundle includes exact-pinned Next.js and React packages. The opt-in model adapter imports
+  Transformers.js 4.3.2 from jsDelivr.
 
 **Target.** HuR grows into this stack, each layer in its own pull request with its own tests and
 documentation in the [delivery plan](../../product/plan.md). **Every layer enters at its latest stable
@@ -26,16 +24,15 @@ release, pinned exactly**, read again from the registry when its pull request is
 versions below are the latest stable ones on 2026-12-06.
 
 On 2026-12-10 the maintainer approved building the focused local platform with provisional
-workflow rules ahead of the analyst workshop. The workspace uses the current static
-TypeScript build and browser storage. The Next.js and React migration follows as a separate
-slice. This keeps the current CSP available for verifying the new workflow.
+workflow rules ahead of the analyst workshop. That workspace used the static TypeScript build
+and browser storage. The Next.js and React migration followed as a separate slice under ADR-009.
 
 On 2026-12-10 the maintainer also added department agents over A2A to the target, local first
 and without big-cloud services ([ADR-008](008-department-agents-a2a.md)).
 
 | Layer | Technology | Latest stable on 2026-12-06 | Status |
 | --- | --- | --- | --- |
-| HuR application | Next.js · React · TypeScript | Next.js 16.5.0, React 19.3.1, TypeScript 7.0.2 | TypeScript built; Next.js and React planned |
+| HuR application | Next.js · React · TypeScript | Next.js 16.5.0, React 19.3.1, TypeScript 7.0.2 | Local static export with Next.js 16.5.1 and React 19.3.1 |
 | Business logic | TypeScript · Zod · XState | Zod 4.6.7, XState 5.33.4 | TypeScript built; Zod schemas and XState machines planned |
 | AI inference | Transformers.js · Hugging Face | Transformers.js 4.3.2 | Built as an opt-in browser adapter; one Swedish query observed in Edge 158 |
 | Persistence | PostgreSQL · pgvector | Chosen when PR 8 is written | Planned; browser storage today |

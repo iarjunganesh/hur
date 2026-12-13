@@ -39,10 +39,10 @@ export const SYSTEM: Diagram = {
   src: './assets/diagrams/system.svg',
   width: 1200,
   height: 600,
-  alt: 'How the site runs today: a build step compiles TypeScript to static files, and the UI, the domain rules, browser storage, the synthetic seed and the opt-in embedding adapter all run in the browser.',
+  alt: 'Next.js exports the React application and packages static files with CSP headers. In the browser, the UI uses pure domain rules, browser storage, the synthetic seed and the opt-in embedding adapter.',
   regions: [
-    [60, 104, 1080, 68, 'Build', 'Build: tsc compiles src/web/*.ts into public/app.js and public/lib/*.js. Vercel runs the same build on deploy; the site ships no npm code.'],
-    [88, 250, 220, 296, 'UI, app.ts', 'UI: five hash-routed views. Every value is escaped before it is rendered, and there are no inline styles or scripts, so the strict Content-Security-Policy holds.'],
+    [60, 104, 1080, 68, 'Build', 'Next.js exports the React application as static files. The build hashes generated bootstrap scripts and packages the Content Security Policy with the files.'],
+    [88, 250, 220, 296, 'React UI', 'React renders five hash-routed views and escapes application data as text. The domain rules still gate case closure.'],
     [380, 250, 412, 62, 'Domain rules, domain.ts', 'Domain rules: pure functions for workflow state, saved-state validation, metrics and the keyword baseline. Tests cover every line and branch.'],
     [380, 326, 412, 62, 'localStorage', 'Browser storage: the demo state lives in this browser only. It is checked against the seed on load and can be reset.'],
     [380, 402, 412, 62, 'Synthetic seed', 'Synthetic seed: eight fictional people, two workflows and eight fictional policies in data/seed.json. The names are common in Sweden and drawn at random; no real person is described.'],

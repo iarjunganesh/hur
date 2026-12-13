@@ -8,13 +8,13 @@
     "node": ">=26"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.web.json",
+    "build": "node scripts/build.ts",
     "typecheck": "tsc -p tsconfig.json",
     "render": "node scripts/render-assets.ts",
     "generate:workforce": "node scripts/generate-workforce.ts",
     "dev": "npm run build && node scripts/server.ts",
     "test": "node --test \"tests/**/*.test.ts\"",
-    "test:browser": "playwright test",
+    "test:browser": "npm run build && playwright test",
     "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=src/web/lib/domain.ts --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=lcov.info \"tests/**/*.test.ts\"",
     "check": "node scripts/check.ts && npm run typecheck && npm run build && node scripts/check-docs.ts && node scripts/check-site.ts && node scripts/check-contrast.ts && node scripts/render-assets.ts --check && node scripts/generate-workforce.ts --check && npm run test:coverage",
     "check:docs": "node scripts/check-docs.ts",
@@ -35,6 +35,14 @@
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.2",
     "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "parse5": "8.1.1",
     "typescript": "7.0.2"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }

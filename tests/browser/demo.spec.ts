@@ -1,6 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
 import {expect, test} from '@playwright/test';
 import type {Page} from '@playwright/test';
+import packageInfo from '../../package.json' with {type: 'json'};
+import {LIBRARY} from '../../src/web/lib/ai.ts';
+import {newWorkspace, actOnTask} from '../../src/web/lib/workspace.ts';
+import seed from '../../public/data/seed.json' with {type: 'json'};
+import type {Seed} from '../../src/web/lib/domain.ts';
 
 const views = [
   ['Workforce', 'Workforce overview'],
@@ -65,7 +70,7 @@ test('offboarding returns incomplete evidence, verifies required tasks, and reop
   for (const reference of ['', '   ']) {
     await page.getByLabel('Synthetic evidence reference').fill(reference);
     await button(page, 'Verify evidence').click();
-    await expect(page.getByRole('alert')).toHaveText('Evidence reference required.');
+    await expect(page.getByRole('dialog').getByRole('alert')).toHaveText('Evidence reference required.');
   }
   await page.keyboard.press('Escape');
   await expect(task(page, it)).toContainText('Awaiting review');
@@ -73,6 +78,7 @@ test('offboarding returns incomplete evidence, verifies required tasks, and reop
   await page.getByLabel('Reason').selectOption('Evidence incomplete');
   await button(page, 'Return task').click();
   await expect(task(page, it)).toContainText('Review reason: Evidence incomplete');
+  await expect(panel(page).locator('#case-heading')).toBeFocused();
   await page.reload();
   await expect(task(page, it)).toContainText('Review reason: Evidence incomplete');
 
@@ -138,7 +144,7 @@ test('new synthetic cases persist and can be found with the queue filters', asyn
   await button(page, 'New case').click();
   await page.getByLabel('Effective date').fill('2026-12-16');
   await button(page, 'Create case').click();
-  await expect(page.getByRole('alert')).toHaveText('This person already has a case of that type.');
+  await expect(page.getByRole('dialog').getByRole('alert')).toHaveText('This person already has a case of that type.');
 });
 
 test('the mobile workspace keeps the task-owner actions in the viewport', async ({page}) => {
@@ -195,4 +201,73 @@ test('the first Tab reaches the skip link and Enter focuses the current view', a
   await expect(main).toBeFocused();
   await expect(heading).toBeVisible();
   await expect(page).toHaveURL(/#engineering$/);
+});
+
+test('the production export hydrates under its policy and blocks an unlisted inline script', async ({page}) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', event => {
+      document.documentElement.dataset.lastCspViolation = event.effectiveDirective + ':' + event.blockedURI;
+    });
+  });
+  const response = await page.goto('/');
+  const policy = response?.headers()['content-security-policy'] ?? '';
+  expect(policy).toContain("'sha256-");
+  expect(policy).not.toContain("'unsafe-inline'");
+  await expect(page.locator('[data-version]')).toHaveText(packageInfo.version);
+  await button(page, 'New case').click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.getByRole('link', {name: 'Engineering', exact: true}).click();
+  await button(page, 'Verify with a reference').click();
+  await expect(button(page, 'Verify with a reference')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('html')).not.toHaveAttribute('data-last-csp-violation', /.+/);
+  expect(errors).toEqual([]);
+  await page.evaluate(() => {
+    const script = document.createElement('script');
+    script.textContent = "document.documentElement.dataset.inlineFixture = 'ran'";
+    document.body.append(script);
+  });
+  await expect(page.locator('html')).toHaveAttribute('data-last-csp-violation', 'script-src-elem:inline');
+  await expect(page.locator('html')).not.toHaveAttribute('data-inline-fixture', 'ran');
+
+  const fallback = await page.goto('/missing-page');
+  expect(fallback?.status()).toBe(404);
+  expect(fallback?.headers()['content-security-policy']).toContain("'sha256-");
+  expect(fallback?.headers()['content-security-policy']).not.toBe(policy);
+  await expect(page.getByRole('heading', {name: 'This page does not exist'})).toBeVisible();
+  await expect(page.locator('html')).not.toHaveAttribute('data-last-csp-violation', /.+/);
+});
+
+test('the framework reloads the pre-migration workspace from the same storage key', async ({page}) => {
+  const workspace = newWorkspace(seed as Seed);
+  actOnTask(workspace, 'W02', 'T1', 'verify', 'DEMO-IT-007');
+  await page.addInitScript(value => localStorage.setItem('hur-demo-v1', value), JSON.stringify(workspace));
+  await page.goto('/#lifecycle/W02');
+  await expect(task(page, 'Revoke account access')).toContainText('Verified reference DEMO-IT-007');
+  await page.getByText('Case activity', {exact: true}).click();
+  await expect(page.getByRole('cell', {name: 'reported → verified'})).toBeVisible();
+});
+
+test('the optional browser module loads only after semantic search is submitted', async ({page}) => {
+  let imports = 0;
+  await page.route(LIBRARY, route => {
+    imports += 1;
+    return route.fulfill({
+      contentType: 'text/javascript',
+      headers: {'access-control-allow-origin': '*'},
+      body: 'export const env = {}; export const pipeline = async () => async () => ({data: [1, 0]});',
+    });
+  });
+  await page.goto('/#knowledge');
+  await button(page, 'Search policies').click();
+  await expect(page.getByRole('status')).toContainText('Keyword overlap:');
+  expect(imports).toBe(0);
+  await page.getByLabel('Search method').selectOption('semantic');
+  expect(imports).toBe(0);
+  await button(page, 'Search policies').click();
+  await expect(page.getByRole('status').getByRole('article')).toHaveCount(3);
+  await expect(page.getByRole('status')).toContainText('Cosine similarity:');
+  expect(imports).toBe(1);
 });

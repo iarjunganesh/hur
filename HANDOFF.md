@@ -3,9 +3,8 @@
 Public shared state. Follow [AGENTS.md](AGENTS.md). Keep private material in the ignored
 `.local/` directory.
 
-Last update: 2026-12-10. [GitHub #14](https://github.com/iarjunganesh/hur/pull/14) is merged into
-`main` as `6f45337`: the local lifecycle platform, the evidence-layer documents and the review
-fixes. Next is the Next.js static export in planned PR 4.
+Last update: 2026-12-13. The Next.js and React static export (HUR-006, planned PR 4) is open
+for review in [#16](https://github.com/iarjunganesh/hur/pull/16).
 
 ## Session prompt
 
@@ -28,23 +27,34 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
 6. Run `npm ci` if `node_modules/` is missing or `package-lock.json` changed, then
    `npm run check`.
 
-## Current state — 2026-12-10
+## Current state — 2026-12-13
 
-- **Git.** `main` tracks `origin/main` at `6f45337`, the maintainer's squash merge of
-  [GitHub #14](https://github.com/iarjunganesh/hur/pull/14) on 2026-12-10. Its files match
+- **Git.** Local and GitHub `main` are at `de59227`, the merge of the handoff update
+  [GitHub #15](https://github.com/iarjunganesh/hur/pull/15). The HUR-006 export was initially committed
+  as `61dc58e` and pushed on `hur-006-nextjs-static-export`; the maintainer approved squashing
+  the branch into one commit, including the CSP-sort fix. [#16](https://github.com/iarjunganesh/hur/pull/16)
+  is open against `main`. The maintainer squash-merged
+  [GitHub #14](https://github.com/iarjunganesh/hur/pull/14) as `6f45337` on 2026-12-10. Its files match
   `ba994ee`, the branch's last commit, on which all seven checks passed: the four required ones
   (Checks and tests on Node.js 26, Documentation, Secret scan, No AI attribution), Browser and
   accessibility tests, SonarCloud Code Analysis and codecov/patch. `main` holds one commit for
-  #14; the pull request lists its six. GitHub deleted the branch, and the local copy was deleted
-  at the maintainer's request. Only `main` remains.
+  #14; the pull request lists its six. GitHub deleted its branch, and the local copy was deleted
+  at the maintainer's request.
 - **#14 review.** SonarQube's gate failed once, on one `typescript:S2871` finding, fixed in
   `bb72825`. Copilot's two comments, on restoring verified references and on tests for saved
   cases, were fixed in `6ea95e0`, then answered and resolved. The Codex review bot reported no
   findings.
-- **HUR-006.** The static TypeScript app, merged in #14, opens on a case queue. A simulated HR reviewer can
+- **#16 review.** On `b321a90`, six checks passed and SonarCloud Code Analysis failed on
+  `typescript:S2871` in the CSP-hash sort. The sort now uses `localeCompare`; local checks
+  and all 16 Chromium tests passed. SonarCloud must reanalyse the fix before it is confirmed.
+- **HUR-006.** The workspace merged in #14 opens on a case queue. A simulated HR reviewer can
   create cases from the fictional roster, verify references, return tasks with a reason and
   reopen verified work. Task owners submit references by team. Progress and activity live in
-  browser storage. The existing workforce, policy and portfolio views are available.
+  browser storage. The local migration uses Next.js 16.5.1 and React 19.3.1 for all five views,
+  retaining hash navigation and the same storage key. The build pairs each exported HTML
+  document with hashes of its framework bootstrap scripts. Local review found no issues;
+  repository checks, retrieval smoke cases, Markdown lint and 16 production-export browser tests
+  passed. [ADR-009](docs/engineering/decisions/009-static-export-csp.md)
 - **HUR-001.** The maintainer and analyst ran all seven [UAT cases](docs/lifecycle/UAT.md) on
   2026-12-10. The worksheet records completion. The [contribution record](docs/lifecycle/contributions.md)
   credits participation.
@@ -58,23 +68,26 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
 - **HUR-007.** [ADR-008](docs/engineering/decisions/008-department-agents-a2a.md) plans IT,
   Payroll and Operations as local A2A agents whose replies only report a task, with no
   big-cloud service. It is PR 11 in the plan and runs after PR 8.
-- **Hosting.** There is no public demo or published release. The local server uses the CSP
-  declared in `vercel.json`. [Claims](docs/product/claims.md) describes the tested boundaries.
+- **Hosting.** There is no public demo or published release. The local server reads the static
+  artifact and its generated CSP from `.vercel/output/`. [Claims](docs/product/claims.md)
+  describes the tested boundaries.
 
 Latest check results: [sessions](docs/engineering/sessions.md#latest-check-results).
 
-**NOT RUN:** Live hosting headers, release and dependency
-refresh workflows on a release tag, screen-reader testing, mobile on a real device, and reduced
+**PENDING:** GitHub CI and SonarCloud reanalysis of the sort fix for
+[#16](https://github.com/iarjunganesh/hur/pull/16).
+
+**NOT RUN:** Live hosting headers, real embedding inference after the
+migration, release and dependency refresh workflows on a release tag, screen-reader testing,
+mobile on a real device, and reduced
 motion for README images under a real system preference. The real SCB archive was unavailable
 for rerunning the derivation after its folder restriction. PR 1 was checked as a final tree.
 
 ## Next step
 
-Start the Next.js static export in [planned PR 4](docs/product/plan.md) (HUR-006). First record
-in a decision record how Next.js's inline bootstrap scripts pass the strict CSP: build-time
-hashes suit a static export, since per-request nonces need a server. Apply the approval rules in [AGENTS.md](AGENTS.md).
-In parallel, the HR process lead can start the discovery interviews (HUR-009); they need a
-person, not an agent.
+Check [#16](https://github.com/iarjunganesh/hur/pull/16) for CI and review results; obtain
+maintainer approval before merging. Start the Zod work (HUR-011) after the export lands.
+The HR process lead owns the discovery interviews (HUR-009).
 
 ## Decisions already made
 
@@ -87,8 +100,8 @@ See the [decision records](docs/engineering/decisions/README.md).
 - **Repository settings.** Decide whether SonarQube Cloud should be required, whether to add
   `CODECOV_TOKEN` and `DEPS_BOT_TOKEN`, and whether to extend the Claude command allowlist.
   When the CI Node line changes, rename its required check in the ruleset.
-- **Local Node.** The default shell used a v27 prerelease. A portable Node.js 26.14.0 was used
-  for verification. A system installation needs administrator access.
+- **Local Node.** The default shell uses a v27 prerelease. A checksum-verified portable Node.js
+  26.14.0 was used for the export checks.
 - **Names.** Review the eight site and 100 workforce draws for recognisable people. Add any
   exclusions in `scripts/lib/names.ts` and regenerate. Check the HuR name and trademark before launch.
 - **Other data sources.** Only Statistics Sweden's name list is adopted. Synthetic-hris.com
@@ -107,6 +120,6 @@ when you add an entry, move the oldest there.
 
 | Date | Session and outcome |
 | --- | --- |
-| 2026-12-10 | `claude`: HUR-006 fixed both Copilot comments on [#14](https://github.com/iarjunganesh/hur/pull/14) with the maintainer's go-ahead. Saved progress now fails closed when a verified task's reference fails the check live verification uses, and `tests/workspace.test.ts` adds eight tests for it and for the restore of saved cases; the two reference tests failed on the code before the fix. On the local Node.js v27.0.0-alpha pre-release, `npm run check` passed (68 tests, 100% domain coverage), `npm run eval` 5 of 5, `npm run lint:md` 0 issues in 42 files and `npm run test:browser` 13 passed. |
-| 2026-12-10 | `claude`: HUR-010, with the maintainer's go-ahead, answered and resolved Copilot's two comments on [#14](https://github.com/iarjunganesh/hur/pull/14), each pointing to `6ea95e0`, and recorded that all six checks passed on it. The maintainer approved merging #14 with a merge commit, which keeps the separate commits; this entry was written before the merge, so Git shows the merge commit. `npm run check:docs` and `npm run lint:md` passed for this record on the local Node.js v27.0.0-alpha pre-release. |
-| 2026-12-10 | `claude`: HUR-010 recorded the maintainer's squash merge of [#14](https://github.com/iarjunganesh/hur/pull/14) as `6f45337`, whose files match `ba994ee`, where all seven checks passed. The earlier entry's note of a merge commit no longer holds: `main` holds one commit for #14. Deleted the local branch at the maintainer's request; only `main` remains. The plan and backlog mark the local platform merged. On the local Node.js v27.0.0-alpha pre-release, `npm run check` passed (68 tests, 100% domain coverage) and `npm run lint:md` found 0 issues in 42 files. |
+| 2026-12-13 | `copilot`: HUR-006 reviewed the local Next.js and React static-export diff; no issues found. On local Node.js v27.0.0-alpha.0.0.0, `npm run check` passed (69 tests, 100% domain coverage), `npm run eval` passed 5 of 5, `npm run lint:md` found 0 issues in 43 files, `npm run test:browser` passed all 16 production-export tests, and `git diff --check` passed. Git and GitHub main both remain at `de59227`; there are no open PRs. No commit or GitHub write was made; PR 4 awaits explicit maintainer approval. |
+| 2026-12-13 | `copilot`: HUR-006 committed the reviewed export as `61dc58e`, pushed `hur-006-nextjs-static-export` and opened [#16](https://github.com/iarjunganesh/hur/pull/16) with maintainer approval. On Node.js v27.0.0-alpha.0.0.0, `npm run check` passed 69 tests with 100% domain coverage, `npm run eval` passed 5 of 5, `npm run lint:md` found 0 issues in 43 files, and `npm run test:browser` passed 16 Chromium tests. GitHub checks were queued or in progress on `61dc58e`; merge was not requested. Live hosting and real embedding inference were NOT RUN. |
+| 2026-12-13 | `copilot`: HUR-006 addressed SonarCloud issue `AaJw0dAcAs383l2yB3MA` (`typescript:S2871`) on [#16](https://github.com/iarjunganesh/hur/pull/16) by adding a `localeCompare` comparator to the CSP-hash sort. On Node.js v27.0.0-alpha.0.0.0, `npm run check` passed 69 tests with 100% domain coverage, `npm run eval` passed 5 of 5, `npm run test:browser` passed all 16 Chromium tests, `npm run check:docs` passed and `npm run lint:md` found 0 issues in 43 files. The maintainer approved committing the fix without AI attribution, squashing the PR branch into one commit and a force-with-lease push, while keeping #16 open. A local backup branch preserves the pre-squash history. SonarCloud reanalysis is pending; no merge or manual issue-resolution action was requested. |

@@ -4,8 +4,8 @@
  *
  *   node scripts/check-site.ts
  *
- * Everything under public/ is deployed as is, and src/web/ is compiled into it, so every text byte
- * of both is inspected before a host sees it. The checks:
+ * The scan covers public assets and application source. The build separately validates the
+ * inline scripts emitted by Next.js before packaging the export. The checks:
  *
  * 1. No personal-data or secret shapes: e-mail addresses, Swedish personal identity numbers
  *    (personnummer) and phone numbers, private keys and common API-token formats.
@@ -16,7 +16,7 @@
  *    name made of listed parts would pass: this narrows, not proves.
  * 4. Markup is compatible with the Content-Security-Policy: no inline scripts, event-handler
  *    attributes or style attributes.
- * 5. vercel.json sends the required headers, and its CSP allows only allowlisted hosts and no
+ * 5. The base policy carries the required headers and allows only allowlisted hosts and no
  *    'unsafe-inline' or 'unsafe-eval'.
  *
  * Pattern scanning reduces risk; it does not prove the absence of personal data.
@@ -24,11 +24,11 @@
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {ROOT, isMain, report, repositoryFiles} from './lib/repo.ts';
+import {baseHeaders, CSP} from './lib/static-export.ts';
 import {MINIMUM_SHARED_ON_SITE, loadNames, nameChecker, sharedBy} from './lib/names.ts';
 
-export const TEXT_SUFFIXES = ['.css', '.html', '.js', '.json', '.md', '.svg', '.ts', '.txt', '.webmanifest', '.xml'];
-/** The deployable sources: the static site and the browser TypeScript compiled into it. */
-export const SITE_ROOTS = ['public/', 'src/web/'];
+export const TEXT_SUFFIXES = ['.css', '.html', '.js', '.json', '.md', '.svg', '.ts', '.tsx', '.txt', '.webmanifest', '.xml'];
+export const SITE_ROOTS = ['public/', 'src/app/', 'src/web/'];
 // github.com is a link only: the footer offers the source, as the AGPL asks of a network service.
 export const ALLOWED_HOSTS = new Set(['cdn.jsdelivr.net', 'github.com', 'huggingface.co', 'hur.arjunganesh.dev']);
 // XML namespace identifiers are names, not requests, and are defined with http: SonarQube's S5332
@@ -53,16 +53,11 @@ const CSP_UNSAFE = /'unsafe-(?:inline|eval|hashes)'/;
 export const REQUIRED_HEADERS = ['Content-Security-Policy', 'Cross-Origin-Opener-Policy', 'Permissions-Policy', 'Referrer-Policy', 'Strict-Transport-Security', 'X-Content-Type-Options', 'X-Frame-Options'];
 const EMPLOYEE_FIELDS = ['id', 'name', 'team', 'status', 'type'];
 
-/** The parts of public/data/seed.json and vercel.json the checks read; anything else may be malformed. */
+/** The part of the static seed the name check reads. */
 export interface SeedShape {
   synthetic?: unknown;
   employees?: Array<Record<string, unknown>>;
 }
-export interface VercelShape {
-  outputDirectory?: string;
-  headers?: Array<{source: string; headers: Array<{key: string; value: string}>}>;
-}
-
 export function scanText(path: string, text: string): string[] {
   const problems: string[] = [];
   text.split('\n').forEach((line, i) => {
@@ -73,10 +68,12 @@ export function scanText(path: string, text: string): string[] {
       if (protocol !== 'https:') problems.push(`${path}:${i + 1}: insecure URL ${url}`);
       else if (!ALLOWED_HOSTS.has(hostname)) problems.push(`${path}:${i + 1}: host ${hostname} is not in the allowlist`);
     }
-    if (/\.(?:html|js|ts)$/.test(path)) {
+    if (/\.(?:html|js|tsx?)$/.test(path)) {
       if (/\bstyle\s*=\s*["']/.test(line)) problems.push(`${path}:${i + 1}: inline style attribute (blocked by the CSP)`);
-      if (/<[a-z][^>]*\son[a-z]+\s*=/i.test(line)) problems.push(`${path}:${i + 1}: inline event handler (blocked by the CSP)`);
+      const eventHandler = path.endsWith('.tsx') ? /<[a-z][^>]*\son[a-z]+\s*=\s*["']/i : /<[a-z][^>]*\son[a-z]+\s*=/i;
+      if (eventHandler.test(line)) problems.push(`${path}:${i + 1}: inline event handler (blocked by the CSP)`);
       if (/<script(?![^>]*\ssrc=)[^>]*>/i.test(line)) problems.push(`${path}:${i + 1}: inline script (blocked by the CSP)`);
+      if (path.endsWith('.tsx') && /\bdangerouslySetInnerHTML\s*=/.test(line)) problems.push(`${path}:${i + 1}: raw HTML in a React view`);
     }
   });
   return problems;
@@ -104,19 +101,16 @@ export function checkSeed(seed: SeedShape, listed: (name: string) => boolean, sh
   return problems;
 }
 
-export function checkHeaders(vercel: VercelShape): string[] {
+export function checkHeaders(headers: Readonly<Record<string, string>>): string[] {
   const problems: string[] = [];
-  const all = vercel.headers?.find(rule => rule.source === '/(.*)')?.headers ?? [];
-  const value = (key: string): string | undefined => all.find(h => h.key === key)?.value;
-  for (const key of REQUIRED_HEADERS) if (!value(key)) problems.push(`vercel.json: header ${key} missing for /(.*)`);
-  const csp = value('Content-Security-Policy') ?? '';
-  if (CSP_UNSAFE.test(csp)) problems.push('vercel.json: the CSP must not allow unsafe-inline, unsafe-eval or unsafe-hashes');
+  for (const key of REQUIRED_HEADERS) if (!headers[key]) problems.push(`static headers: ${key} missing`);
+  const csp = headers[CSP] ?? '';
+  if (CSP_UNSAFE.test(csp)) problems.push('static headers: the CSP must not allow unsafe-inline, unsafe-eval or unsafe-hashes');
   for (const source of csp.match(/https:\/\/[^\s;]+/g) ?? []) {
     const host = new URL(source.replace('*.', 'wildcard.')).hostname.replace(/^wildcard\./, '');
     const allowed = [...ALLOWED_HOSTS].some(h => host === h || host.endsWith('.' + h)) || host === 'hf.co';
-    if (!allowed) problems.push(`vercel.json: CSP source ${source} is not an allowlisted host`);
+    if (!allowed) problems.push(`static headers: CSP source ${source} is not an allowlisted host`);
   }
-  if (vercel.outputDirectory !== 'public') problems.push('vercel.json: outputDirectory must be public');
   return problems;
 }
 
@@ -125,6 +119,6 @@ if (isMain(import.meta.url)) {
   const problems = files.flatMap(f => scanText(f, readFileSync(join(ROOT, f), 'utf8')));
   const names = loadNames();
   problems.push(...checkSeed(JSON.parse(readFileSync(join(ROOT, 'public/data/seed.json'), 'utf8')) as SeedShape, nameChecker(names), sharedBy(names)));
-  problems.push(...checkHeaders(JSON.parse(readFileSync(join(ROOT, 'vercel.json'), 'utf8')) as VercelShape));
-  report(problems, `Site checks passed (${files.length} deployable text files).`);
+  problems.push(...checkHeaders(baseHeaders));
+  report(problems, `Site checks passed (${files.length} source and public text files).`);
 }

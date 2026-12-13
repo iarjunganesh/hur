@@ -180,7 +180,7 @@ ul { padding-left: 22px; line-height: 1.7; }
 details { margin-top: 12px; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--code-bg); padding: 12px; border-radius: 8px; }
 
-/* Clickable diagrams: regions over the image mirror the buttons below it (src/web/app.ts). */
+/* Clickable diagrams: regions over the image mirror the buttons below it. */
 .diagram { margin: 0; }
 .diagram-stage { position: relative; }
 .diagram-stage img { display: block; width: 100%; height: auto; }

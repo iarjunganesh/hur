@@ -15,6 +15,9 @@
     "**/node_modules/**",
     ".tmp/**",
     ".local/**",
+    ".next/**",
+    ".vercel/**",
+    "out/**",
     "test-results/**",
     "playwright-report/**"
   ]

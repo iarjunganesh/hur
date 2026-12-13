@@ -1,6 +1,6 @@
 {
   // Type checks the scripts, the tests and the browser code. Nothing is emitted: Node runs the
-  // .ts files directly (type stripping, Node.js 26+), and tsconfig.web.json builds src/web/.
+  // .ts files directly (type stripping, Node.js 26+), and Next.js builds the static site.
   "compilerOptions": {
     "target": "es2023",
     "lib": ["es2023", "dom", "dom.iterable"],
@@ -16,9 +16,10 @@
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true,
     "rewriteRelativeImportExtensions": true,
-    "resolveJsonModule": false,
+    "resolveJsonModule": true,
+    "jsx": "react-jsx",
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["playwright.config.ts", "scripts/**/*.ts", "tests/**/*.ts", "src/web/**/*.ts"]
+  "include": ["next.config.ts", "playwright.config.ts", "scripts/**/*.ts", "tests/**/*.ts", "src/**/*.ts", "src/**/*.tsx"]
 }

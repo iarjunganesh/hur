@@ -25,7 +25,7 @@ let corpusCache: {key: string; vectors: number[][]} | undefined;
  */
 export async function semanticSearch(query: string, policies: Policy[]): Promise<Array<Scored<Policy>>> {
   if (!query.trim()) return [];
-  extractorPromise ??= (import(LIBRARY) as Promise<TransformersModule>)
+  extractorPromise ??= (import(/* webpackIgnore: true */ /* turbopackIgnore: true */ LIBRARY) as Promise<TransformersModule>)
     .then(({env, pipeline}) => {
       // Import the ONNX Runtime WASM factory from the CDN directly. With the cache on, Transformers.js
       // re-serves it from a blob: URL, which the Content-Security-Policy's script-src rightly refuses.

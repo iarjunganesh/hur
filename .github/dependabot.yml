@@ -7,7 +7,7 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 0
-  # Development dependencies only (TypeScript and the Node.js types); the site ships no npm code.
+  # Exact-pinned build, browser and development dependencies.
   - package-ecosystem: npm
     directory: /
     schedule:
