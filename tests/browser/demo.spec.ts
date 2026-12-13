@@ -42,11 +42,16 @@ for (const [label, title] of views) {
   });
 }
 
-test('the Engineering diagram describes pinned tokenizer metadata', async ({page}) => {
+test('the Engineering diagram distinguishes the embedding worker and local department agents', async ({page}) => {
   await page.goto('/');
   await page.getByRole('link', {name: 'Engineering', exact: true}).click();
   await button(page, 'Hugging Face').click();
   await expect(page.getByText('Hugging Face serves model files and tokenizer metadata at the same pinned revision.')).toBeVisible();
+  await button(page, 'Department agents').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('IT, Payroll and Operations run as separate loopback processes and return synthetic evidence using fixed rules.')).toBeVisible();
+  await button(page, 'Simulated HR reviewer').click();
+  await expect(page.getByText('The reviewer can request a simulated agent report. Verification is a separate HR action.')).toBeVisible();
 });
 
 async function submit(page: Page, owner: string, label: string, reference: string): Promise<void> {

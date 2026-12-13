@@ -25,7 +25,6 @@ import {ROOT, isMain, report} from './lib/repo.ts';
 export const MASTERS = [
   'public/assets/brand/banner.svg',
   'docs/engineering/architecture/evidence-gate.svg',
-  'docs/engineering/architecture/stack.svg',
   'docs/engineering/architecture/system.svg',
   'docs/lifecycle/diagrams/offboarding-process.svg',
 ];

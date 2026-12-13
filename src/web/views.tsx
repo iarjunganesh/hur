@@ -172,6 +172,6 @@ export function Engineering({databaseMode = false}: Readonly<{databaseMode?: boo
         {databaseMode ? ' PostgreSQL and pgvector run locally.' : ' PostgreSQL with pgvector is available in the separate local mode.'}</li>
     </ul></div>
     <section className="card"><h2>How evidence gates closure</h2><DiagramFigure diagram={EVIDENCE_GATE} /></section>
-    <section className="card"><h2>How the site runs today</h2><DiagramFigure diagram={SYSTEM} /></section>
+    <section className="card"><h2>Static and local modes</h2><DiagramFigure diagram={SYSTEM} /></section>
   </>;
 }

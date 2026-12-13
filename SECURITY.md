@@ -20,6 +20,9 @@ The database mode is local-only, binds the server and database to loopback, and 
 the request origin. It has no authenticated roles and is not suitable for real people or production.
 Its event table rejects ordinary updates and deletes, but database owners can change it. The static
 export's CSP packaging described below does not apply to the separate Next.js server mode.
+The optional department agents also bind to loopback. The server checks their cards and
+receipts, correlates replies to its requests and rejects duplicate receipts. Each reply is a
+simulated report for human review.
 
 What the site does to limit harm:
 

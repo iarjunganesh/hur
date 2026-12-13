@@ -42,12 +42,19 @@ in each new shell. Do not remove the volume unless its data can be discarded. Th
 listen only on loopback; connection URLs cannot override the host in query parameters. Roles are
 simulated, and the mode is not production security.
 
+Run `npm run dev:database -- --agents` to add the simulated IT, Payroll and Operations agents.
+Their loopback ports are 4311 to 4313. Open a case as the simulated HR reviewer and select
+**Request agent report** on an eligible task. Review the submitted reference separately.
+The agents run fixed rules on synthetic tasks and use no model, external system or account.
+
 The database tests require a **dedicated empty database named `hur_test`**, never an existing
 workspace. Set `HUR_TEST_DATABASE_URL` to that database and run `npm run test:postgres`.
 The separate browser integration test also needs `HUR_DATABASE_URL` set to the same test database,
 `HUR_TEST_SERVER_URL` set to the loopback test server and `npm run test:database:browser`.
 `npm run test:database:model` uses another empty test database and downloads the opt-in model
 to exercise actual embeddings; it is a smoke check rather than a benchmark.
+For `npm run test:department-agents`, use the same test variables and Chromium setup with a fresh
+`hur_test` and start the test server with `npm run dev:database -- --agents`.
 
 ## Licences of your contribution
 

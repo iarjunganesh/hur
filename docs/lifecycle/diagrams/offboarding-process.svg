@@ -117,7 +117,7 @@ text { font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Aria
   <path class="no" d="M720 380V354H560V336" marker-end="url(#arrow-no)"/>
   <text class="answer" x="728" y="368">No</text>
 
-  <text class="small" x="60" y="500">Real verification is outside v0.1: in the demo, a person types the evidence reference. It is simulated, not independent evidence.</text>
+  <text class="small" x="60" y="500">A simulated owner or department agent can submit a reference. HR reviews it before verifying the task.</text>
 
   <!-- Motion, on a 12-second loop. As-is: the case runs straight through on reports and closes
        (0.03-0.16), and the closing step glows in the risk colour. To-be: the task reaches the check,

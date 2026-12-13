@@ -6,16 +6,19 @@ how it was checked. No version has been tagged or released yet ([docs/engineerin
 
 ## [Unreleased]
 
-Local verification on Node.js 26.14.0 passed `npm run check` (79 tests, 100% domain and task-machine
-coverage), `npm run test:browser` (22 tests), `npm run eval` (5/5), `npm run lint:md` (0 issues
-in 43 files) and `git diff --check`. All seven remote checks passed on `e245477` in
-[#17](https://github.com/iarjunganesh/hur/pull/17), squash-merged as `40f8ba8`.
-All seven remote checks also passed on final head `900bc47` in
-[#18](https://github.com/iarjunganesh/hur/pull/18), squash-merged as `398dba0`.
-[Verification history](docs/engineering/sessions.md).
+See the [verification record](docs/engineering/sessions.md#latest-check-results) for current
+check results and the session log for historical results.
 
 ### Added
 
+- **HUR-007 local department agents.** The optional database mode can request synthetic evidence
+  from IT, Payroll and Operations over A2A 1.0. HR review remains a separate action. PostgreSQL
+  records outcomes and rejects duplicate receipts. Protocol fault tests and an isolated PostgreSQL
+  and Chromium run covered request validation, both workflows, replay rejection and report labelling.
+  One system diagram now shows both runtime modes and the local A2A path. The Chromium suite
+  checks the diagram's interactive explanations, including the separate HR verification action.
+  The README walks through the static and A2A demos, with a Chromium capture of an open case
+  awaiting HR review after a synthetic IT report.
 - **Resume skill.** The manually invoked repository skill replaces the resume prompt and retains
   the shared handoff workflow; documentation checks and the repository checks passed.
 - **Database configuration errors.** Malformed connection URLs fail with a generic error without
@@ -71,11 +74,6 @@ All seven remote checks also passed on final head `900bc47` in
   [guide for the HR process lead](docs/lifecycle/hr-lead.md) and a
   [discovery interview guide](docs/lifecycle/interview-guide.md) prepare the interviews. The
   documentation checks and Markdown lint passed; no code changed.
-- **Department agents, planned (HUR-007).**
-  [ADR-008](docs/engineering/decisions/008-department-agents-a2a.md) and PR 11 in the
-  [plan](docs/product/plan.md) define IT, Payroll and Operations as local A2A agents with fixed
-  rules, whose replies make a task reported and never verified, with no big-cloud service,
-  account or SDK. Nothing is built yet; the documentation checks and Markdown lint passed.
 - **Lifecycle workspace (HUR-006).** Create synthetic cases, switch between simulated team and
   HR reviewer views, and submit, return, verify or reopen evidence. Playwright checked the
   handoffs, persistence, case creation and filters, and mobile layout.

@@ -5,6 +5,8 @@ import type {Seed, Task, Workflow} from './lib/domain.ts';
 import {RETURN_REASONS, taskKey} from './lib/workspace.ts';
 import type {Workspace, WorkspaceAction} from './lib/workspace.ts';
 import type {WorkspaceCommand} from './lib/schemas.ts';
+import {agentMessages} from './lib/department-agents.ts';
+import type {AgentOutcome} from './lib/department-agents.ts';
 import {CasePanel, CaseQueue, owners, reviewReady, visibleCases} from './workspace-view.tsx';
 import type {WorkspaceView} from './workspace-view.tsx';
 
@@ -14,8 +16,9 @@ interface LifecycleProps {
   caseId?: string;
   seed: Seed;
   workspace: Workspace;
-  execute: (command: WorkspaceCommand) => Promise<{saved: boolean; caseId?: string}>;
+  execute: (command: WorkspaceCommand) => Promise<{saved: boolean; caseId?: string; agentOutcome?: AgentOutcome}>;
   databaseMode: boolean;
+  agentsEnabled: boolean;
   selectCase: (caseId: string) => void;
 }
 
@@ -102,10 +105,11 @@ function CaseEditor({editor, seed, workspace, close, submit}: Readonly<{
   </dialog>;
 }
 
-export function Lifecycle({hidden, caseId, seed, workspace, execute, databaseMode, selectCase}: Readonly<LifecycleProps>) {
+export function Lifecycle({hidden, caseId, seed, workspace, execute, databaseMode, agentsEnabled, selectCase}: Readonly<LifecycleProps>) {
   const [view, setView] = useState(initialView);
   const [message, setMessage] = useState('');
   const [editor, setEditor] = useState<Editor>();
+  const [requestingAgent, setRequestingAgent] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const cases = visibleCases(workspace, view);
   const selected = cases.find(workflow => workflow.id === (caseId ?? view.selected)) ?? cases[0];
@@ -159,6 +163,21 @@ export function Lifecycle({hidden, caseId, seed, workspace, execute, databaseMod
     }
   }
 
+  async function requestAgent(task: Task) {
+    if (!selected || requestingAgent) return;
+    setRequestingAgent(true);
+    setMessage('Sent to the simulated agent.');
+    try {
+      const {agentOutcome} = await execute({type: 'agent', workflow: selected.id, task: task.id});
+      if (!agentOutcome) throw new Error('The local server did not return an agent outcome.');
+      setMessage(agentMessages[agentOutcome]);
+    } catch (problem) {
+      setMessage(problem instanceof Error ? problem.message : 'The agent request failed.');
+    } finally {
+      setRequestingAgent(false);
+    }
+  }
+
   function switchRole(reviewer: boolean) {
     setView(current => ({...current, reviewer, filter: 'All cases'}));
     setMessage('');
@@ -191,6 +210,7 @@ export function Lifecycle({hidden, caseId, seed, workspace, execute, databaseMod
       <CaseQueue seed={seed} cases={cases} selected={selected?.id} filter={view.filter}
         onFilter={filter => setView({...view, filter})} />
       {selected ? <CasePanel seed={seed} workspace={workspace} workflow={selected} view={view}
+        databaseMode={databaseMode} onAgent={agentsEnabled ? requestAgent : undefined} requestingAgent={requestingAgent}
         heading={heading} onAction={(action, task) => setEditor({action, workflow: selected, task})} />
         : <div className="case-panel empty-case"><h2>No case selected</h2><p>Change the filter to see other cases.</p></div>}
     </div>

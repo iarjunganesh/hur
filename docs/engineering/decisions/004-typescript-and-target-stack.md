@@ -46,7 +46,7 @@ and without big-cloud services ([ADR-008](008-department-agents-a2a.md)).
 | AI inference | Transformers.js · Hugging Face | Transformers.js 4.3.2 | Worker and Chromium smoke observations merged in [#19](https://github.com/iarjunganesh/hur/pull/19) |
 | Persistence | PostgreSQL · pgvector | PostgreSQL 19.0, pgvector 1.0.0 | Local mode merged in [#20](https://github.com/iarjunganesh/hur/pull/20); static export keeps browser storage |
 | AI research and evaluation | Python · PyTorch · Hugging Face | Chosen when PR 9 is written | Planned; a five-case keyword smoke set today |
-| Department agents | A2A · `@a2a-js/sdk` | Chosen when PR 11 is written | Planned ([ADR-008](008-department-agents-a2a.md), added 2026-12-10) |
+| Department agents | A2A 1.0 · `@a2a-js/sdk` | Added on 2026-12-10 | Implemented with SDK 1.3.0 ([ADR-008](008-department-agents-a2a.md), PR 11) |
 | Browser tests | Playwright · axe | Playwright 1.65.2, axe 4.14.1 | Merged in [#13](https://github.com/iarjunganesh/hur/pull/13) (HUR-003) |
 
 ## Context

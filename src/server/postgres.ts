@@ -1,12 +1,14 @@
-import {createHash} from 'node:crypto';
+import {createHash, randomUUID} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {Pool} from 'pg';
 import type {PoolClient} from 'pg';
 import type {Policy, Scored, Seed} from '../web/lib/domain.ts';
 import {MODEL, REVISION} from '../web/lib/ai-model.ts';
-import {WorkspaceCommandSchema} from '../web/lib/schemas.ts';
-import {applyWorkspaceCommand, newWorkspace, restoreWorkspace} from '../web/lib/workspace.ts';
-import type {Workspace, WorkspaceRepository} from '../web/lib/workspace.ts';
+import {AgentCommandSchema, WorkspaceCommandSchema} from '../web/lib/schemas.ts';
+import {actOnTask, applyWorkspaceCommand, newWorkspace, recordEvent, restoreWorkspace, taskKey} from '../web/lib/workspace.ts';
+import type {Workspace, WorkspaceRepository, WorkspaceResult} from '../web/lib/workspace.ts';
+import {DepartmentSchema} from '../web/lib/department-agents.ts';
+import {AssignmentSchema, requestAgentReport} from './department-client.ts';
 
 export interface VersionedWorkspace {version: number; workspace: Workspace}
 
@@ -75,25 +77,71 @@ export class PostgresWorkspace implements WorkspaceRepository {
     return this.decode(result.rows[0]);
   }
 
-  async execute(input: unknown, expectedVersion: number): Promise<VersionedWorkspace & {caseId?: string}> {
+  async execute(input: unknown, expectedVersion: number): Promise<WorkspaceResult> {
     const command = WorkspaceCommandSchema.parse(input);
+    return this.change(expectedVersion, async workspace => {
+      try {
+        return {...applyWorkspaceCommand(this.seed, workspace, command), event: command};
+      } catch (error) {
+        if (error instanceof Error) throw new WorkspaceCommandError(error.message);
+        throw error;
+      }
+    });
+  }
+
+  async reportWithAgent(input: unknown, expectedVersion: number): Promise<WorkspaceResult> {
+    const command = AgentCommandSchema.parse(input);
+    return this.change(expectedVersion, async (workspace, client) => {
+      const workflow = workspace.workflows.find(item => item.id === command.workflow);
+      const task = workflow?.tasks.find(item => item.id === command.task);
+      const department = DepartmentSchema.safeParse(task?.owner);
+      const assignment = AssignmentSchema.safeParse({workflow: workflow?.id, task: task?.id, kind: workflow?.kind});
+      if (!task || !department.success || !assignment.success) {
+        throw new WorkspaceCommandError('This task has no simulated department agent.');
+      }
+      const key = taskKey(command.workflow, command.task);
+      if (task.status === 'verified' || workspace.notes[key]?.submitted) {
+        throw new WorkspaceCommandError('Review the existing evidence before requesting another report.');
+      }
+      const requestId = randomUUID();
+      const reply = await requestAgentReport(department.data, assignment.data, requestId);
+      let outcome: NonNullable<WorkspaceResult['agentOutcome']> = reply.outcome;
+      const attempt = (reply.outcome === 'reported' ? reply.receipt.attempt : reply.attempt)?.toLowerCase();
+      const actor = `Simulated ${department.data} agent`;
+      if (reply.outcome === 'reported') {
+        const duplicate = await client.query(
+          "SELECT 1 FROM hur_events WHERE command->>'type' = 'agent' AND command->>'attempt' = $1 AND command->>'outcome' = 'reported' LIMIT 1",
+          [attempt]);
+        if (duplicate.rows.length) outcome = 'replay';
+        else {
+          actOnTask(workspace, command.workflow, command.task, 'submit', reply.receipt.reference);
+          workspace.notes[key]!.agent = department.data;
+          Object.assign(workspace.audit.at(-1)!, {actor, agentOutcome: outcome});
+        }
+      }
+      if (outcome !== 'reported') {
+        recordEvent(workspace, {workflow: command.workflow, task: command.task, from: task.status,
+          to: task.status, actor, agentOutcome: outcome});
+      }
+      return {workspace, agentOutcome: outcome,
+        event: {...command, department: department.data, requestId, attempt, outcome,
+          ...(reply.outcome === 'reported' && outcome === 'reported' ? {receipt: reply.receipt} : {})}};
+    });
+  }
+
+  private async change(expectedVersion: number, operation: (workspace: Workspace, client: PoolClient) =>
+    Promise<Omit<WorkspaceResult, 'version'> & {event: unknown}>): Promise<WorkspaceResult> {
     if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 0) throw new Error('Invalid workspace version.');
     return this.transaction(async client => {
       const selected = await client.query<{version: number; state: unknown}>(
         'SELECT version, state FROM hur_workspace WHERE id = true FOR UPDATE');
       const current = this.decode(selected.rows[0]);
       if (current.version !== expectedVersion) throw new WorkspaceConflictError('Workspace changed; reload before trying again.');
-      let result: ReturnType<typeof applyWorkspaceCommand>;
-      try {
-        result = applyWorkspaceCommand(this.seed, current.workspace, command);
-      } catch (error) {
-        if (error instanceof Error) throw new WorkspaceCommandError(error.message);
-        throw error;
-      }
+      const {event, ...result} = await operation(current.workspace, client);
       const version = current.version + 1;
       await client.query('UPDATE hur_workspace SET version = $1, state = $2 WHERE id = true',
         [version, JSON.stringify(result.workspace)]);
-      await client.query('INSERT INTO hur_events (version, command) VALUES ($1, $2)', [version, JSON.stringify(command)]);
+      await client.query('INSERT INTO hur_events (version, command) VALUES ($1, $2)', [version, JSON.stringify(event)]);
       return {version, ...result};
     });
   }

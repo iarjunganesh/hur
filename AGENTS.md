@@ -19,8 +19,7 @@ Zod validates seed data, saved progress, evidence and search input, with schema-
 XState models task progress and evidence-gated transitions using pure snapshots.
 The static export has no application server, accounts or database. The opt-in local
 server mode uses PostgreSQL and pgvector; it has no authentication and is for synthetic data only.
-The remaining stack (department agents over A2A, Python research tooling)
-is planned in
+The local server can start simulated department agents over A2A. Python research tooling is planned in
 [ADR-004](docs/engineering/decisions/004-typescript-and-target-stack.md) and arrives one pull request at a
 time ([`docs/product/plan.md`](docs/product/plan.md)). Its direction is an evidence layer between
 HR, IT and payroll systems, where AI gathers evidence and never decides about people
@@ -94,7 +93,9 @@ npm run eval           # keyword-retrieval smoke set (5 synthetic cases; not a b
 npm run lint:md        # markdownlint, as CI's Documentation job runs it (downloads the linter)
 npm run dev            # build, then serve the export with its CSP at http://localhost:3000
 npm run dev:database   # opt-in local Next.js server; configure Docker and HUR_DATABASE_URL first
+npm run dev:database -- --agents # add the three simulated local department agents
 npm run test:postgres  # requires a dedicated empty hur_test database
+npm run test:department-agents # requires an agents-enabled test server, empty hur_test and Chromium
 npm run typecheck      # tsc over scripts/, tests/ and src/ (no output)
 npm run build          # export to out/ and package the static deployment in .vercel/output/
 npm run render         # write the light and dark variants of every SVG master (banner and diagrams)
