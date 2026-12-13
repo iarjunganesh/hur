@@ -9,7 +9,8 @@ how it was checked. No version has been tagged or released yet ([docs/engineerin
 Local verification on Node.js v27.0.0-alpha.0.0.0 passed `npm run check` (73 tests, 100% domain
 coverage), `npm run test:browser` (18 tests), `npm run eval` (5/5), `npm run lint:md` (0 issues
 in 43 files) and `git diff --check`. All seven remote checks passed on `91b57f6` in
-[#16](https://github.com/iarjunganesh/hur/pull/16); HUR-011 remote checks have not run.
+[#16](https://github.com/iarjunganesh/hur/pull/16); HUR-011 remote results in
+[#17](https://github.com/iarjunganesh/hur/pull/17) are pending.
 [Verification history](docs/engineering/sessions.md).
 
 ### Added
