@@ -28,6 +28,7 @@ intended Next.js, TypeScript and PostgreSQL stack.
 
 The registry is reachable, and the maintainer asked for TypeScript, the latest Node.js LTS and the
 target stack. [ADR-004](004-typescript-and-target-stack.md) records the change: the `.mjs`
-modules became `.ts`, the browser code moved to `src/web/` and is compiled into `public/`, and
-Node.js 26 became the floor. The static, free and serverless parts of this record still hold until
+modules became `.ts`, the browser code moved to `src/web/`, and Node.js 26 became the floor.
+That build originally compiled browser code into `public/`; the later Next.js migration exports
+the application separately. The static, free and serverless parts of this record still hold until
 a later pull request in the [delivery plan](../../product/plan.md) changes them with its own record.

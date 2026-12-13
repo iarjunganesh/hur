@@ -1,8 +1,12 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {getSimplePaths} from '@xstate/graph';
+import {getNextSnapshot} from 'xstate';
 import {workflowStatus, transitionTask, metrics, lexicalSearch, tokenize, dot, restoreWorkflows, restoreAudit, AUDIT_LIMIT, EVIDENCE_MAX_LENGTH} from '../src/web/lib/domain.ts';
 import type {Seed, Workflow} from '../src/web/lib/domain.ts';
+import {taskMachine} from '../src/web/lib/task-machine.ts';
+import type {TaskEvent} from '../src/web/lib/task-machine.ts';
 
 const seed = JSON.parse(readFileSync(new URL('../public/data/seed.json', import.meta.url), 'utf8')) as Seed;
 const w = (): Workflow => structuredClone(seed.workflows[0]!);
@@ -35,6 +39,78 @@ test('empty workflow fails closed', () => assert.equal(workflowStatus({tasks: []
 test('unknown task and invalid state rejected', () => {
   assert.throws(() => transitionTask(w(), 'no', 'pending'), /Unknown task/);
   assert.throws(() => transitionTask(w(), 'T2', 'bad'), /Invalid task status/);
+});
+
+test('generated task-machine paths match domain transitions from every saved task state', () => {
+  const events: TaskEvent[] = [{type: 'REPORT'}, {type: 'VERIFY', evidence: 'DEMO-IT-007'}, {type: 'RESET'}];
+  const visited = new Set<string>();
+  for (const initial of ['pending', 'reported', 'verified'] as const) {
+    const evidence = initial === 'verified' ? 'DEMO-BASE' : null;
+    const fromState = taskMachine.resolveState({value: initial, context: {evidence}});
+    const paths = getSimplePaths(taskMachine, {events, fromState});
+    assert.ok(paths.length > 0);
+    for (const path of paths) {
+      let workflow = w();
+      workflow.tasks[1] = {...workflow.tasks[1]!, status: initial, evidence};
+      for (const step of path.steps.slice(1)) {
+        const before = workflow.tasks[1]!.status;
+        switch (step.event.type) {
+          case 'REPORT':
+            workflow = transitionTask(workflow, 'T2', 'reported');
+            break;
+          case 'VERIFY':
+            workflow = transitionTask(workflow, 'T2', 'verified', step.event.evidence);
+            break;
+          case 'RESET':
+            workflow = transitionTask(workflow, 'T2', 'pending');
+            break;
+        }
+        const task = workflow.tasks[1]!;
+        visited.add(`${before}:${step.event.type}:${task.status}`);
+        assert.equal(task.status, step.state.value);
+        assert.equal(task.evidence, step.state.context.evidence);
+      }
+    }
+  }
+  assert.deepEqual([...visited].sort((a, b) => a.localeCompare(b)), [
+    'pending:REPORT:reported', 'reported:RESET:pending', 'reported:VERIFY:verified',
+    'verified:REPORT:reported', 'verified:RESET:pending',
+  ]);
+});
+
+test('machine verification requires a prior report and evidence within the boundary', () => {
+  const reported = taskMachine.resolveState({value: 'reported', context: {evidence: null}});
+  for (const evidence of [null, '', ' ', 'E'.repeat(EVIDENCE_MAX_LENGTH + 1)]) {
+    const event: TaskEvent = {type: 'VERIFY', evidence};
+    assert.equal(reported.can(event), false);
+    assert.equal(getNextSnapshot(taskMachine, reported, event).value, 'reported');
+  }
+  const event: TaskEvent = {type: 'VERIFY', evidence: ' ' + 'E'.repeat(EVIDENCE_MAX_LENGTH) + ' '};
+  assert.equal(reported.can(event), true);
+  const verified = getNextSnapshot(taskMachine, reported, event);
+  assert.equal(verified.value, 'verified');
+  assert.equal(verified.context.evidence, 'E'.repeat(EVIDENCE_MAX_LENGTH));
+  for (const status of ['pending', 'verified'] as const) {
+    const workflow = w();
+    workflow.tasks[1] = {...workflow.tasks[1]!, status};
+    assert.throws(() => transitionTask(workflow, 'T2', 'verified', 'DEMO-IT-007'), /Report/);
+  }
+});
+
+test('resubmission and reset clear stale evidence without mutating the original task', () => {
+  const workflow = w();
+  workflow.tasks[1] = {...workflow.tasks[1]!, evidence: 'STRAY'};
+  assert.equal(transitionTask(workflow, 'T2', 'reported').tasks[1]!.evidence, null);
+  assert.equal(workflow.tasks[1]!.evidence, 'STRAY');
+  const pending = transitionTask(workflow, 'T2', 'pending');
+  assert.deepEqual(transitionTask(pending, 'T2', 'pending'), pending);
+});
+
+test('unknown states and non-string evidence cannot close a workflow', () => {
+  for (const status of [undefined, 'unknown']) {
+    assert.equal(workflowStatus({tasks: [{required: true, status, evidence: 'DEMO-IT-007'}]}), 'pending');
+  }
+  assert.equal(workflowStatus({tasks: [{required: true, status: 'verified', evidence: {reference: 'DEMO-IT-007'}}]}), 'review');
 });
 
 test('saved state restores status and evidence only, from the seed shape', () => {

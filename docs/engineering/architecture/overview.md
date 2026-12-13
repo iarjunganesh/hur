@@ -28,6 +28,11 @@ reader reaches the same text, and the image regions are hidden from assistive te
   metrics and keyword retrieval. Tests keep them at 100% line, branch and function coverage.
 - **Boundary schemas** (`src/web/lib/schemas.ts`) validate the seed, saved progress, evidence and
   search input with Zod. Types are inferred; template matching remains a domain restoration rule.
+- **The task machine** (`src/web/lib/task-machine.ts`) uses XState's pure snapshots for pending,
+  reported and verified progress, with a guard on evidence. Resetting clears the reference when
+  work is returned or reopened. Domain functions retain their immutable API, and workflow status
+  is derived from required-task snapshots. There are no background actors or saved actor snapshots;
+  browser storage and the simulated reviewer/owner controls are unchanged.
 - **The UI** (`src/web/application.tsx`) renders five hash-routed views. The lifecycle workspace has a case
   queue, simulated owner and reviewer views, and case history. `workspace.ts` restores local state
   against synthetic templates. The user can reset it, and malformed saved state is discarded.
@@ -51,7 +56,7 @@ Dashed chips show planned work.
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="stack-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="stack-light.svg">
-    <img width="100%" src="stack-light.svg" alt="TypeScript, Next.js and React build the static application. TypeScript domain rules, Zod boundary schemas and the opt-in Transformers.js adapter are implemented. XState, PostgreSQL, pgvector and Python research are planned.">
+    <img width="100%" src="stack-light.svg" alt="TypeScript, Next.js and React build the static application. TypeScript domain rules, Zod boundary schemas, XState task machines and the opt-in Transformers.js adapter are implemented. PostgreSQL, pgvector and Python research are planned.">
   </picture>
 </p>
 

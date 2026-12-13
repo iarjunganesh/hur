@@ -1,6 +1,6 @@
 # ADR-009: Build-time CSP hashes for the Next.js static export
 
-**Status:** Implemented locally for HUR-006 on 2026-12-11. Live hosting verification is pending.
+**Status:** Implemented for HUR-006 and merged in #16. Live hosting verification is pending.
 
 ## Context
 

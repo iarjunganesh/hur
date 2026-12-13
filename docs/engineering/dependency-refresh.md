@@ -1,11 +1,12 @@
 # Dependency refresh
 
-A manual check, 2026-12-06, which changed nothing else. The updates below are what the refresh
-after the next release would make. [Release guide](releasing.md).
+A manual check on 2026-12-06, which changed nothing else. The results below are a historical
+snapshot, not a prediction of the next refresh after the subsequent Next.js and Zod merges.
+[Release guide](releasing.md).
 
 ## Updates
 
-Everything was already at its latest stable release.
+Everything checked was at its latest stable release on that date.
 
 ## Already current
 

@@ -15,7 +15,7 @@
     "dev": "npm run build && node scripts/server.ts",
     "test": "node --test \"tests/**/*.test.ts\"",
     "test:browser": "npm run build && playwright test",
-    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=src/web/lib/domain.ts --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=lcov.info \"tests/**/*.test.ts\"",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=src/web/lib/domain.ts --test-coverage-include=src/web/lib/task-machine.ts --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=lcov.info \"tests/**/*.test.ts\"",
     "check": "node scripts/check.ts && npm run typecheck && npm run build && node scripts/check-docs.ts && node scripts/check-site.ts && node scripts/check-contrast.ts && node scripts/render-assets.ts --check && node scripts/generate-workforce.ts --check && npm run test:coverage",
     "check:docs": "node scripts/check-docs.ts",
     "check:site": "node scripts/check-site.ts",
@@ -37,6 +37,7 @@
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "@xstate/graph": "3.0.4",
     "parse5": "8.1.1",
     "typescript": "7.0.2"
   },
@@ -44,6 +45,7 @@
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "xstate": "5.33.5",
     "zod": "4.6.7"
   }
 }

@@ -17,6 +17,23 @@ function saved(): Record<string, any> {
 const task = (state: Record<string, any>, workflow: string, id: string): Record<string, any> =>
   state.workflows.find((item: Record<string, any>) => item.id === workflow).tasks.find((item: Record<string, any>) => item.id === id);
 
+test('verified work must be reopened before a task owner can resubmit or HR can verify it again', () => {
+  const workspace = newWorkspace(seed);
+  actOnTask(workspace, 'W02', 'T1', 'submit', 'DEMO-IT-007');
+  actOnTask(workspace, 'W02', 'T1', 'verify', '');
+  const verified = structuredClone(workspace);
+  assert.throws(() => actOnTask(workspace, 'W02', 'T1', 'submit', 'DEMO-IT-008'), /reopen/);
+  assert.throws(() => actOnTask(workspace, 'W02', 'T1', 'verify', 'DEMO-IT-008'), /Report/);
+  assert.deepEqual(workspace, verified);
+  actOnTask(workspace, 'W02', 'T1', 'reopen', 'Evidence disputed');
+  assert.throws(() => actOnTask(workspace, 'W02', 'T1', 'verify', 'DEMO-IT-008'), /Report/);
+  const currentTask = () => workspace.workflows.find(workflow => workflow.id === 'W02')!.tasks.find(task => task.id === 'T1')!;
+  assert.equal(currentTask().evidence, null);
+  actOnTask(workspace, 'W02', 'T1', 'submit', 'DEMO-IT-008');
+  actOnTask(workspace, 'W02', 'T1', 'verify', '');
+  assert.equal(currentTask().evidence, 'DEMO-IT-008');
+});
+
 test('a saved workspace with two added cases restores them in order', () => {
   const restored = restoreWorkspace(saved(), seed);
   assert.ok(restored);

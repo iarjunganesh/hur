@@ -2,7 +2,8 @@
 
 Local captures from `npm run dev` use the synthetic seed. Workforce and Lifecycle were retaken
 on 2026-12-10 in Chrome Headless Shell 159 at 1440 × 980. Policies was captured in Edge 158 at
-1280 × 860. Screenshots illustrate the interface.
+1280 × 860. These captures predate the Next.js migration and illustrate the earlier interface;
+they are not evidence of the current export's appearance.
 
 | File | View | What it shows |
 | --- | --- | --- |

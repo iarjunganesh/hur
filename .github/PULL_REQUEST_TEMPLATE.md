@@ -4,7 +4,7 @@
 
 ## How it was checked
 
-- [ ] `npm run check` (types, build, docs, site safety, contrast, tests with full domain coverage)
+- [ ] `npm run check` (types, build, docs, site safety, contrast, tests with full domain and task-machine coverage)
 - [ ] `npm run eval`
 - [ ] `npm run lint:md`
 - [ ] If the UI changed: walked through in a browser (say which) or covered by an automated test

@@ -1,6 +1,9 @@
 /** Pure domain rules. No network, UI or persistence dependencies. */
+import {getNextSnapshot} from 'xstate';
 import {AUDIT_LIMIT, AuditEntrySchema, EvidenceReferenceSchema, SavedWorkflowsSchema, SearchQuerySchema, TaskStateSchema} from './schemas.ts';
 import type {AuditEntry, Employee, Policy, Workflow} from './schemas.ts';
+import {taskMachine} from './task-machine.ts';
+import type {TaskEvent} from './task-machine.ts';
 export {AUDIT_LIMIT, EVIDENCE_MAX_LENGTH, TASK_STATES} from './schemas.ts';
 export type {AuditEntry, Employee, Policy, Seed, Task, TaskState, Workflow} from './schemas.ts';
 export type WorkflowStatus = 'blocked' | 'pending' | 'review' | 'complete';
@@ -14,8 +17,16 @@ type StatusInput = {tasks: Array<{required?: boolean; status?: unknown; evidence
 export function workflowStatus(workflow: StatusInput): WorkflowStatus {
   const required = workflow.tasks.filter(t => t.required);
   if (!required.length) return 'blocked';
-  if (required.every(t => t.status === 'verified' && isEvidence(t.evidence))) return 'complete';
-  if (required.some(t => t.status === 'reported' || t.status === 'verified')) return 'review';
+  const snapshots = required.map(task => {
+    const status = TaskStateSchema.safeParse(task.status);
+    if (!status.success) return null;
+    return taskMachine.resolveState({
+      value: status.data,
+      context: {evidence: typeof task.evidence === 'string' ? task.evidence : null},
+    });
+  });
+  if (snapshots.every(task => task?.matches('verified') && isEvidence(task.context.evidence))) return 'complete';
+  if (snapshots.some(task => task?.matches('reported') || task?.matches('verified'))) return 'review';
   return 'pending';
 }
 
@@ -24,14 +35,26 @@ export function transitionTask(workflow: Workflow, taskId: string, status: strin
   if (!state.success) throw new Error('Invalid task status');
   const task = workflow.tasks.find(t => t.id === taskId);
   if (!task) throw new Error('Unknown task');
-  let reference: string | null = null;
-  if (status === 'verified') {
-    const parsed = EvidenceReferenceSchema.safeParse(evidence);
-    if (!parsed.success) throw new Error(parsed.error.issues[0]!.message);
-    reference = parsed.data;
-    if (task.status !== 'reported') throw new Error('Report task before verifying');
+  let event: TaskEvent;
+  switch (state.data) {
+    case 'verified': {
+      const parsed = EvidenceReferenceSchema.safeParse(evidence);
+      if (!parsed.success) throw new Error(parsed.error.issues[0]!.message);
+      event = {type: 'VERIFY', evidence: parsed.data};
+      break;
+    }
+    case 'reported':
+      event = {type: 'REPORT'};
+      break;
+    case 'pending':
+      event = {type: 'RESET'};
+      break;
   }
-  return {...workflow, tasks: workflow.tasks.map(t => (t.id === taskId ? {...t, status: state.data, evidence: reference} : t))};
+  const current = taskMachine.resolveState({value: task.status, context: {evidence: task.evidence}});
+  if (!current.can(event)) throw new Error('Report task before verifying');
+  const next = getNextSnapshot(taskMachine, current, event);
+  const nextState = TaskStateSchema.parse(next.value);
+  return {...workflow, tasks: workflow.tasks.map(t => (t.id === taskId ? {...t, status: nextState, evidence: next.context.evidence} : t))};
 }
 
 /**

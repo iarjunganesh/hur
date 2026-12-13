@@ -1,3 +1,12 @@
 # Hugging Face Space deployment — optional
 
-Create a Static Space only after human approval. Run `npm ci && npm run build` first, then copy the contents of `public/` (including the generated `app.js` and `lib/*.js`) to the Space repository root; add Space README YAML (`title: HuR`, `sdk: static`, `app_file: index.html`). Check relative paths, the JavaScript MIME type, the security headers (a Space does not read `vercel.json`), model loading and external asset policies in actual hosting. No secrets or real HR data. A static Space is not an inference endpoint. No upload has been made by the scaffold.
+Create a Static Space only after human approval. Run `npm ci` and `npm run build`; the Next.js
+static export is in `out/`, not `public/`. A prospective Space would need the export's contents
+and Space README YAML (`title: HuR`, `sdk: static`, `app_file: index.html`).
+
+The generated document-specific CSP headers are packaged separately in `.vercel/output/`; a
+Space does not consume that Vercel artifact. Before publishing, determine whether the host can
+serve equivalent headers for every document, and verify paths, JavaScript MIME types, model
+loading and external asset policies on the actual host. Hosting and real model inference on the
+export remain unverified. No secrets or real HR data. A static Space is not an inference endpoint;
+no upload has been made.

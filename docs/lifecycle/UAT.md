@@ -1,6 +1,7 @@
 # Joiner and leaver UAT — analyst review
 
-**Run completed on 2026-12-10.** The maintainer and analyst ran all seven cases together.
+**Run completed on 2026-12-10.** The maintainer and analyst ran all seven cases together on the
+pre-migration app. This records that run, not a new UAT run on the Next.js export.
 
 ## Setup
 
