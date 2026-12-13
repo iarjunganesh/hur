@@ -1,13 +1,14 @@
 # Backlog
 
-Review the local platform before starting the Next.js migration. The [handoff](../../HANDOFF.md)
-records current work, and the [delivery plan](plan.md) defines PR order and acceptance criteria.
+The local Next.js export is under review in [#16](https://github.com/iarjunganesh/hur/pull/16).
+The [handoff](../../HANDOFF.md) records current work, and the
+[delivery plan](plan.md) defines PR order and acceptance criteria.
 
 ## Open
 
 | ID | Status | Work |
 | --- | --- | --- |
-| HUR-006 | Local platform merged (#14) | Migrate to Next.js and React static export under the strict CSP (PR 4). Add local PostgreSQL and pgvector later (PR 8). |
+| HUR-006 | Local platform merged (#14); static export open in #16 | Check CI and review before requesting merge approval. Add local PostgreSQL and pgvector later (PR 8). |
 | HUR-011 | Planned | Validate seed, saved state, evidence and search input with Zod (PR 5). |
 | HUR-012 | Planned | Model the lifecycle with XState and test its paths (PR 6). |
 | HUR-002 | Planned | Bundle embeddings in a browser worker and measure bilingual retrieval against keyword search (PR 7). |

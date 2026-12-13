@@ -3,10 +3,9 @@
 **Status:** Accepted provisionally 2026-12-05. **Superseded in part by
 [ADR-004](004-typescript-and-target-stack.md) on 2026-12-06.**
 
-**What holds today:** the code is TypeScript on Node.js 26 (the current LTS), with exact-pinned
-development dependencies; the site is still static, ships no npm code and needs no server,
-account or paid infrastructure. The rest of this page records the original decision as it was
-made, so the reasoning stays readable.
+The current site uses the Next.js static export and serves its browser bundle with generated
+CSP headers. [ADR-009](009-static-export-csp.md) records that change. This page preserves the
+original decision and its reasoning.
 
 ## Original decision (2026-12-05, superseded)
 

@@ -103,18 +103,15 @@ export function checkDocsIndex(index: string, files: readonly string[]): string[
 export interface VersionSources {
   pkg: {version?: string; engines?: {node?: string}};
   lock: {version?: string; packages?: Record<string, {version?: string}>};
-  html: string;
   changelog: string;
   readme: string;
   ci: string;
 }
 
-export function checkVersions({pkg, lock, html, changelog, readme, ci}: VersionSources): string[] {
+export function checkVersions({pkg, lock, changelog, readme, ci}: VersionSources): string[] {
   const problems: string[] = [];
   const v = pkg.version ?? '';
   if (lock.version !== v || lock.packages?.['']?.version !== v) problems.push(`package-lock.json version differs from package.json ${v}`);
-  const shown = /data-version>([^<]+)</.exec(html)?.[1];
-  if (shown !== v) problems.push(`public/index.html shows version ${shown ?? 'none'}, package.json is ${v}`);
   if (!changelog.includes('## [Unreleased]')) problems.push('CHANGELOG.md has no "## [Unreleased]" section');
   const escaped = v.replaceAll('.', String.raw`\.`);
   if (!new RegExp(String.raw`^## \[${escaped}\] - \d{4}-\d{2}-\d{2}`, 'm').test(changelog)) problems.push(`CHANGELOG.md has no dated section for ${v}`);
@@ -151,19 +148,21 @@ if (isMain(import.meta.url)) {
     problems.push(...checkLinks(rel, text), ...checkUnfinished(rel, text), ...checkClaims(rel, text));
   }
   // The visible text of the site: its HTML and the browser TypeScript that renders the pages.
-  for (const rel of files.filter(f => /^(?:public\/.*\.html|src\/web\/.*\.ts)$/.test(f))) problems.push(...checkClaims(rel, read(rel)));
-  const pkg = JSON.parse(read('package.json')) as VersionSources['pkg'] & {devDependencies?: Record<string, string>};
+  for (const rel of files.filter(f => /^(?:public\/.*\.html|src\/(?:app|web)\/.*\.tsx?)$/.test(f))) problems.push(...checkClaims(rel, read(rel)));
+  const pkg = JSON.parse(read('package.json')) as VersionSources['pkg'] & {dependencies?: Record<string, string>; devDependencies?: Record<string, string>};
   const readme = read('README.md');
   problems.push(
     ...checkRepoMap(read('AGENTS.md'), files),
     ...checkDocsIndex(read('docs/README.md'), files),
     ...checkVersions({
-      pkg, lock: JSON.parse(read('package-lock.json')), html: read('public/index.html'),
+      pkg, lock: JSON.parse(read('package-lock.json')),
       changelog: read('CHANGELOG.md'), readme, ci: read('.github/workflows/ci.yml'),
     }),
     // The refresh after each release moves these badges with the pins; this catches a hand edit that misses one.
     ...checkBadges(readme, {
       TypeScript: pkg.devDependencies?.typescript,
+      'Next.js': pkg.dependencies?.next,
+      React: pkg.dependencies?.react,
       'Node.js': `${/\d+/.exec(pkg.engines?.node ?? '')?.[0] ?? '?'}_LTS`,
       'Transformers.js': cdnVersion(read('src/web/lib/ai.ts')),
     }),

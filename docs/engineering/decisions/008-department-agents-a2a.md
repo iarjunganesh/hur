@@ -30,8 +30,8 @@ and adds a layer to the target stack in [ADR-004](004-typescript-and-target-stac
 - **Fail closed.** A missing or malformed artifact, an unknown agent, an Agent Card that does not
   match, or a timeout leaves the task unchanged and records the error.
 - **Library and transport.** The A2A JavaScript SDK (`@a2a-js/sdk`, implementing A2A 1.0), pinned
-  exactly at its latest stable release when PR 11 is written, on the server only: the static site
-  still ships no npm code. JSON-RPC over HTTP; Zod (PR 5) validates every inbound message.
+  exactly at its latest stable release when PR 11 is written. Keep the SDK on the server.
+  The agents use JSON-RPC over HTTP, and Zod (PR 5) validates every inbound message.
 - **Models.** Optional and opt-in, for example a summary of an agent's report. Local models
   (Ollama or llama.cpp) come first, and model output is labelled. A paid API needs the
   maintainer's approval.

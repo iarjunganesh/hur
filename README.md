@@ -27,11 +27,12 @@
 <br>
 <p align="center">
   <img src="https://img.shields.io/badge/TypeScript-7.0.2-3178C6?logo=typescript&logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Next.js-16.5.1-222222?logo=nextdotjs&logoColor=white" alt="Next.js">
+  <img src="https://img.shields.io/badge/React-19.3.1-146A83?logo=react&logoColor=white" alt="React">
   <img src="https://img.shields.io/badge/Node.js-26_LTS-5FA04E?logo=nodedotjs&logoColor=white" alt="Node.js LTS">
   <img src="https://img.shields.io/badge/Transformers.js-4.3.2-FFD21E?logo=huggingface&logoColor=black" alt="Transformers.js">
   <img src="https://img.shields.io/badge/model-multilingual--e5--small-FFD21E?logo=huggingface&logoColor=black" alt="Embedding model: multilingual-e5-small">
   <img src="https://img.shields.io/badge/tests-node%3Atest-339933?logo=nodedotjs&logoColor=white" alt="Tests: the Node.js test runner">
-  <img src="https://img.shields.io/badge/runtime%20npm%20code-none-555555" alt="Runtime npm code: none">
 </p>
 <p align="center"><sub>Every pin is exact and on its latest stable release. After each release a
 reviewed pull request moves them on (<a href="docs/engineering/releasing.md">release guide</a>).</sub></p>
@@ -46,7 +47,8 @@ npm ci --ignore-scripts
 npm run dev
 ```
 
-Open <http://localhost:3000>. The demo starts on the lifecycle case queue.
+Open <http://localhost:3000>. The demo starts on the lifecycle case queue. The command builds and
+serves the Next.js static export with the generated Content Security Policy (CSP).
 
 ## Try the demo
 
@@ -83,8 +85,8 @@ for what these checks support.
 
 ## Documentation
 
-- [Architecture](docs/engineering/architecture/overview.md) and [PR plan](docs/product/plan.md) explain the static
-  TypeScript app and the planned Next.js and React migration.
+- The [architecture](docs/engineering/architecture/overview.md) covers the Next.js and React static
+  export. The [delivery plan](docs/product/plan.md) tracks the remaining work.
 - [Product overview](docs/product/overview.md) and [ADR-007](docs/engineering/decisions/007-evidence-layer.md)
   describe the direction: an evidence layer between HR, IT and payroll systems, planned, not built.
 - [Docs index](docs/README.md), [changelog](CHANGELOG.md) and [handoff](HANDOFF.md) record

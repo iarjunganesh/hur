@@ -14,9 +14,9 @@ Read [`HANDOFF.md`](HANDOFF.md) next for the current state and the next step, th
 HuR (H∪R, engineering codename 0x4852) is a workforce-intelligence and responsible-HR-automation
 portfolio: a static browser app with a synthetic workforce, evidence-gated onboarding and
 offboarding workflows, and English/Swedish policy retrieval with a keyword baseline and an
-opt-in in-browser embedding model. It is written in TypeScript and is a developer scaffold, not a
-released product: no server, accounts or database yet. The target stack (Next.js and React,
-Zod and XState, PostgreSQL with pgvector, department agents over A2A, Python research tooling)
+opt-in in-browser embedding model. Next.js and React export the TypeScript prototype to static files.
+The prototype has no application server, accounts or database. The remaining stack (Zod and
+XState, PostgreSQL with pgvector, department agents over A2A, Python research tooling)
 is planned in
 [ADR-004](docs/engineering/decisions/004-typescript-and-target-stack.md) and arrives one pull request at a
 time ([`docs/product/plan.md`](docs/product/plan.md)). Its direction is an evidence layer between
@@ -78,10 +78,10 @@ English documentation; Swedish and English fictional policies.
 
 ## Commands
 
-Node.js 26 (the current LTS) or later, which runs the TypeScript scripts and tests directly (type
-stripping). The only packages are development dependencies, pinned exactly in
-`package-lock.json`: TypeScript and the Node.js type definitions. The site ships no npm code
-([ADR-004](docs/engineering/decisions/004-typescript-and-target-stack.md)). Every command runs the same in
+Node.js 26 (the current LTS) or later runs the TypeScript scripts and tests directly.
+Dependencies are pinned exactly in `package-lock.json`. Next.js builds the React application and
+the build packages the reviewed bootstrap hashes with the static export
+([ADR-009](docs/engineering/decisions/009-static-export-csp.md)). Every command runs the same in
 PowerShell, Git Bash and CI.
 
 ```sh
@@ -89,9 +89,9 @@ npm ci                 # once, and after package-lock.json changes
 npm run check          # files, types, build, docs, site safety, contrast, diagram variants, the workforce data, tests with 100% domain coverage
 npm run eval           # keyword-retrieval smoke set (5 synthetic cases; not a benchmark)
 npm run lint:md        # markdownlint, as CI's Documentation job runs it (downloads the linter)
-npm run dev            # build, then http://localhost:3000 with the same response headers as vercel.json
-npm run typecheck      # tsc over scripts/, tests/ and src/web/ (no output)
-npm run build          # src/web/*.ts to public/*.js (ignored by Git; Vercel runs it on deploy)
+npm run dev            # build, then serve the export with its CSP at http://localhost:3000
+npm run typecheck      # tsc over scripts/, tests/ and src/ (no output)
+npm run build          # export to out/ and package the static deployment in .vercel/output/
 npm run render         # write the light and dark variants of every SVG master (banner and diagrams)
 npm run generate:workforce   # write the 100-person synthetic workforce CSV from its fixed seed
 npm test               # the tests alone
@@ -103,7 +103,7 @@ npm run release:notes -- vX.Y.Z   # check a release tag and write its notes (doc
 `npm run check` runs `check-docs`, `check-site`, `check-contrast`, the diagram check and the
 workforce check individually as `npm run check:docs`, `check:site`, `check:contrast`,
 `check:assets` and `check:data`. Edit the
-browser code in `src/web/`, never the generated `public/app.js` and `public/lib/*.js`. Edit an SVG
+application code in `src/app/` and `src/web/`. The build directories are ignored. Edit an SVG
 master, never its `-light` or `-dark` variant or its copy in `public/assets/diagrams/`, then run
 `npm run render`; if the master's layout moved, move its clickable regions in
 `src/web/lib/diagrams.ts` too. Change the workforce generator, never
@@ -129,8 +129,8 @@ A change is done when:
 
 | Path | What it holds |
 | --- | --- |
-| `src/` | The TypeScript source of the browser app: `web/app.ts` (UI) and `web/lib/` (the domain rules and the embedding adapter), compiled into `public/` |
-| `public/` | The deployable static site: `index.html`, `styles.css`, `data/seed.json` (synthetic records), `assets/brand/`, `assets/diagrams/` (copies that `npm run render` writes), the 404 page, manifest, robots and sitemap, and the generated, Git-ignored `app.js` and `lib/*.js` |
+| `src/` | Next.js routes in `app/`, React views in `web/`, and domain rules and the embedding adapter in `web/lib/` |
+| `public/` | Static inputs copied into the export: styles, synthetic seed, brand, diagram copies, manifest, robots and sitemap |
 | `scripts/` | TypeScript run by Node: the local server, the checks (`check*.ts`), the SVG renderer, the workforce generator, the name-list derivation, the evaluation, the session CLI, release notes, the dependency refresh and the attribution check; `lib/` holds their shared helpers |
 | `tests/` | Node test runner suites for the domain rules and scripts, and Playwright and axe suites for the browser |
 | `docs/` | Product, backlog, roadmap, claims, releasing and the dependency refresh report, the pull request plan, architecture diagrams, decisions, brand, BA templates and screenshots; indexed in `docs/README.md` |
@@ -140,8 +140,8 @@ A change is done when:
 table lists one that doesn't exist. Dot-folders hold tool settings: `.github/` (CI, templates,
 Copilot), `.vscode/` (shared tasks and extensions) and `.claude/` (shared Claude Code settings).
 The root holds `LICENSE` (AGPL-3.0-or-later, the code) and `LICENSE-DOCS` (CC BY 4.0, the docs
-and data; [ADR-005](docs/engineering/decisions/005-licensing.md)), `tsconfig.json` (type checking, no output), `tsconfig.web.json` (the browser
-build), `vercel.json` (the static deployment and its headers), `codecov.yml` and
+and data; [ADR-005](docs/engineering/decisions/005-licensing.md)), `tsconfig.json` (type checking),
+`tsconfig.next.json` and `next.config.ts` (the static export), `vercel.json` (deployment build settings), `codecov.yml` and
 `.sonarcloud.properties` (the coverage service and the code-quality service).
 
 ## Brand

@@ -20,16 +20,17 @@ What the site does to limit harm:
 
 - **Saved state is untrusted.** Restored workflow state is validated against the synthetic seed
   and falls back to it when malformed (`restoreWorkflows` in `src/web/lib/domain.ts`).
-- **Output is escaped.** Every value the UI renders passes through an HTML escape.
-- **Response headers.** `vercel.json` sets a Content-Security-Policy (no inline scripts or
-  styles; outside hosts limited to the model library and model files), HSTS, `X-Frame-Options:
-  DENY`, `nosniff`, `no-referrer`, a Permissions-Policy and COOP. The local server sends the same
-  headers. They are configured, not yet observed on a deployment.
-- **Pattern checks.** `npm run check` scans every deployable file, and the browser TypeScript
-  compiled into the site, for personal-data and secret shapes and for hosts outside an allowlist.
-- **No runtime npm code.** The site's own JavaScript is compiled from `src/web/`; the npm
-  packages (TypeScript and the Node.js types) are development tools, pinned exactly in
-  `package-lock.json`, with Dependabot security updates enabled.
+- **Output is escaped.** React renders application data as text.
+- **Response headers.** The [base policy](scripts/static-headers.json) includes a CSP, HSTS,
+  frame denial, `nosniff`, `no-referrer`, Permissions-Policy and COOP. The build hashes reviewed
+  framework bootstrap scripts from each HTML document and packages the headers with the static
+  files. Playwright checks local enforcement. Live hosting headers await deployment.
+  [ADR-009](docs/engineering/decisions/009-static-export-csp.md)
+- **Pattern checks.** `npm run check` scans public assets and application source for personal-data
+  and secret shapes and hosts outside the allowlist. The export validates generated HTML
+  separately for inline styles, event handlers and unexpected scripts.
+- **Bundled code.** Next.js and React are exact-pinned in `package-lock.json`. Dependabot security
+  updates are enabled.
 
 The optional model mode loads JavaScript from cdn.jsdelivr.net and model files from Hugging Face.
 The library version and model revision are pinned, but a dynamic import cannot carry

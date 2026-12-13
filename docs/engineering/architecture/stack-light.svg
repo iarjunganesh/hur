@@ -1,7 +1,7 @@
 <!-- Generated from docs/engineering/architecture/stack.svg by scripts/render-assets.ts (light theme). Edit the master, then run npm run render. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" role="img" aria-labelledby="title desc">
   <title id="title">HuR technology boundaries: built today and planned</title>
-  <desc id="desc">Five layers. HuR application: TypeScript is built; Next.js and React are planned for pull request 4. Business logic: the pure TypeScript domain rules are built; Zod is planned for pull request 5 and XState for pull request 6. AI inference: Transformers.js with a Hugging Face model is built as an opt-in browser adapter. Persistence: browser storage today; PostgreSQL with pgvector is planned for pull request 8, local first. AI research and evaluation: a five-case keyword smoke set today; Python, PyTorch and Hugging Face are planned for pull request 9. In an animation, the dashed outlines of the planned chips move slowly.</desc>
+  <desc id="desc">TypeScript, Next.js and React build the static application. Pure TypeScript business rules and a Transformers.js adapter are implemented. Zod and XState are planned. Browser storage precedes local PostgreSQL with pgvector. Python, PyTorch and Hugging Face research are planned after the keyword smoke set. Dashed outlines mark planned technology.</desc>
   <!-- Hand-placed master; scripts/render-assets.ts writes the -light and -dark variants.
        The statuses are copied from docs/engineering/decisions/004-typescript-and-target-stack.md and
        docs/product/plan.md. When a layer ships, make its chips solid here and there. -->
@@ -44,10 +44,10 @@ text { font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Aria
   <!-- HuR application -->
   <rect class="row" x="60" y="120" width="1080" height="80" rx="14"/>
   <text class="layer" x="90" y="166">HuR application</text>
-  <rect class="planned" x="360" y="142" width="92" height="36" rx="18"/><text class="chip" x="406" y="166" text-anchor="middle">Next.js</text>
-  <rect class="planned" x="464" y="142" width="76" height="36" rx="18"/><text class="chip" x="502" y="166" text-anchor="middle">React</text>
+  <rect class="built" x="360" y="142" width="92" height="36" rx="18"/><text class="chip chip-built" x="406" y="166" text-anchor="middle">Next.js</text>
+  <rect class="built" x="464" y="142" width="76" height="36" rx="18"/><text class="chip chip-built" x="502" y="166" text-anchor="middle">React</text>
   <rect class="built" x="552" y="142" width="118" height="36" rx="18"/><text class="chip chip-built" x="611" y="166" text-anchor="middle">TypeScript</text>
-  <text class="status" x="1110" y="166" text-anchor="end">TypeScript built; Next.js and React in PR 4</text>
+  <text class="status" x="1110" y="166" text-anchor="end">Static export</text>
 
   <!-- Business logic -->
   <rect class="row" x="60" y="216" width="1080" height="80" rx="14"/>

@@ -6,7 +6,7 @@
  *
  * What it moves, each to its latest stable release, majors included:
  *
- * - the development dependencies in package.json (`@types/node` within the Node.js major);
+ * - the exact dependencies in package.json (`@types/node` within the Node.js major);
  * - Node.js itself: the latest LTS major, in `engines`, the CI matrix, every workflow's
  *   `node-version` and the README;
  * - Transformers.js, which the browser imports from the CDN at an exact version (src/web/lib/ai.ts);
@@ -135,7 +135,12 @@ if (isMain(import.meta.url)) {
     try { await work(); } catch (error) { notes.push(`${label}: upstream unavailable (${errorMessage(error)}); left unchanged.`); }
   };
 
-  const pkg = JSON.parse(get('package.json')) as {engines: {node: string}; devDependencies: Record<string, string>; scripts: Record<string, string>};
+  const pkg = JSON.parse(get('package.json')) as {
+    engines: {node: string};
+    dependencies: Record<string, string>;
+    devDependencies: Record<string, string>;
+    scripts: Record<string, string>;
+  };
   let nodeMajor = Number(/\d+/.exec(pkg.engines.node)?.[0]);
 
   await attempt('Node.js', async () => {
@@ -152,13 +157,15 @@ if (isMain(import.meta.url)) {
 
   // One source at a time, on purpose: later updates edit the same files as earlier ones, and the
   // Node.js major must be known before @types/node is chosen.
-  for (const [name, from] of Object.entries(pkg.devDependencies)) {
+  const badgeLabels: Readonly<Record<string, string>> = {typescript: 'TypeScript', next: 'Next.js', react: 'React'};
+  for (const [name, from] of Object.entries({...pkg.dependencies, ...pkg.devDependencies})) {
     await attempt(name, async () => {
       const to = latestStable(await npmVersions(name), name === '@types/node' ? nodeMajor : undefined);
       if (!to || compare(to, from) <= 0) { unchanged.push(`${name} ${from}`); return; }
       updates.push({name, from, to, where: 'package.json (exact)'});
       set('package.json', get('package.json').replace(`"${name}": "${from}"`, `"${name}": "${to}"`));
-      if (name === 'typescript') set('README.md', get('README.md').split(`TypeScript-${from}-`).join(`TypeScript-${to}-`));
+      const badge = badgeLabels[name];
+      if (badge) set('README.md', get('README.md').split(`${badge}-${from}-`).join(`${badge}-${to}-`));
     });
   }
 

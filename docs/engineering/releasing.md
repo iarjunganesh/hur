@@ -8,9 +8,10 @@ publishes a release (AGENTS.md).
 
 1. Open a release-preparation pull request: rename `## [Unreleased]` to
    `## [X.Y.Z] - YYYY-MM-DD` (the day you tag), add a new empty `## [Unreleased]` above it, set
-   `version` in `package.json` to `X.Y.Z`, run `npm install --package-lock-only`, and update the
-   version the site shows (`data-version` in `public/index.html`). `npm run check:docs` fails if
-   these disagree. Merge it before tagging, so the tagged commit carries its own dated notes.
+   `version` in `package.json` to `X.Y.Z`, then run `npm install --package-lock-only`.
+   The site reads its version from `package.json`. The docs check compares the version with
+   the lockfile and changelog, and the browser suite checks the displayed version. Merge the
+   preparation pull request before tagging so the tagged commit carries its own dated notes.
 2. Run every command in [AGENTS.md](../../AGENTS.md), and `npm run release:notes -- vX.Y.Z`, which
    writes `.tmp/release-notes.md`.
 3. Get the maintainer's explicit approval to create and push the tag.
@@ -34,7 +35,7 @@ Nothing is deployed by the tag. Once the Vercel project exists (PR 10 in
 [`scripts/refresh-deps.ts`](../../scripts/refresh-deps.ts) moves each of these to its latest stable
 release:
 
-- the development dependencies, which stay exact pins (`@types/node` follows the Node.js major);
+- the npm dependencies, which stay exact pins (`@types/node` follows the Node.js major);
 - Node.js, to the newest LTS line, in `engines`, the CI matrix, every workflow and the README;
 - Transformers.js, which the browser imports from the CDN at an exact version;
 - the markdownlint-cli2 version that `npm run lint:md` runs;

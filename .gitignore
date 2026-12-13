@@ -1,8 +1,13 @@
 # Dependencies and tool output
 node_modules/
-# Browser JavaScript compiled from src/web/ by `npm run build`; Vercel builds it on deploy
+# Previous TypeScript build outputs may still exist in older checkouts
 /public/app.js
 /public/lib/
+# Next.js build and static export
+/.next/
+/out/
+/next-env.d.ts
+*.tsbuildinfo
 coverage/
 lcov.info
 test-results/

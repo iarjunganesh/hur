@@ -1,6 +1,6 @@
 # Architecture
 
-## Today: a static TypeScript site
+## Today
 
 Every diagram here is a hand-placed SVG master with a light and a dark palette;
 `npm run render` writes the `-light` and `-dark` files the `<picture>` elements show, and
@@ -11,7 +11,7 @@ has a reference. They stop for readers who ask for reduced motion
 
 The site shows three of them, the system, the evidence gate and the offboarding process, with
 clickable parts. `npm run render` also copies their light variants into `public/assets/diagrams/`,
-because only `public/` is deployed. `src/web/lib/diagrams.ts` holds each part's rectangle, in the
+which Next.js copies into the static export. `src/web/lib/diagrams.ts` holds each part's rectangle, in the
 master's own coordinates, and what it means. Each part also has a button, so a keyboard or screen
 reader reaches the same text, and the image regions are hidden from assistive technology.
 
@@ -19,14 +19,14 @@ reader reaches the same text, and the image regions are hidden from assistive te
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="system-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="system-light.svg">
-    <img width="100%" src="system-light.svg" alt="How the site runs today. Build: npm run build compiles src/web TypeScript into public/app.js and public/lib, and Vercel runs it on deploy. In the browser, the UI uses the pure domain rules, localStorage with simulated state validated on load, the synthetic seed, and the opt-in embedding adapter, which downloads Transformers.js at an exact version from jsDelivr and model files at a pinned revision from Hugging Face. The checks run on the current Node.js LTS.">
+    <img width="100%" src="system-light.svg" alt="The Next.js build exports the React application and packages static files with CSP headers. In the browser, the UI uses pure domain rules, validated browser storage, the synthetic seed and the opt-in embedding adapter. The checks run on Node.js LTS.">
   </picture>
 </p>
 
 - **The domain rules** (`src/web/lib/domain.ts`) are pure functions with no network, UI or storage
   access: workflow status, task transitions with the evidence gate, restoring saved state, the
   metrics and keyword retrieval. Tests keep them at 100% line, branch and function coverage.
-- **The UI** (`src/web/app.ts`) renders five hash-routed views. The lifecycle workspace adds a case
+- **The UI** (`src/web/application.tsx`) renders five hash-routed views. The lifecycle workspace has a case
   queue, simulated owner and reviewer views, and case history. `workspace.ts` restores local state
   against synthetic templates. The user can reset it, and malformed saved state is discarded.
 - **The embedding adapter** (`src/web/lib/ai.ts`) is opt-in. It dynamically imports a pinned
@@ -34,9 +34,9 @@ reader reaches the same text, and the image regions are hidden from assistive te
   Integrity. The [delivery plan](../../product/plan.md) calls for bundling it in PR 7.
   It turns off Transformers.js's WASM cache, which would otherwise re-serve the ONNX Runtime
   factory from a `blob:` URL that the CSP refuses.
-- **Hosting** is static. `vercel.json` declares the security headers, and the local server
-  (`scripts/server.ts`) sends the same ones, so a local run meets the same CSP. Nothing runs on a
-  server, and no API key exists.
+- **Hosting** is static. The build packages the export with its response headers in
+  `.vercel/output/`. The local server reads that artifact and enforces the document-specific policy.
+  [ADR-009](../decisions/009-static-export-csp.md)
 - Do not enter personal data: the site is a public sandbox.
 
 ## Target
@@ -49,7 +49,7 @@ Dashed chips show planned work.
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="stack-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="stack-light.svg">
-    <img width="100%" src="stack-light.svg" alt="Technology boundaries. HuR application: TypeScript built, Next.js and React planned. Business logic: TypeScript domain rules built, Zod and XState planned. AI inference: Transformers.js and Hugging Face built as an opt-in adapter. Persistence: PostgreSQL and pgvector planned. AI research and evaluation: Python, PyTorch and Hugging Face planned.">
+    <img width="100%" src="stack-light.svg" alt="TypeScript, Next.js and React build the static application. TypeScript domain rules and the opt-in Transformers.js adapter are implemented. Zod, XState, PostgreSQL, pgvector and Python research are planned.">
   </picture>
 </p>
 

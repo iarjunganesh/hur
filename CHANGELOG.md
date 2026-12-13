@@ -6,9 +6,10 @@ how it was checked. No version has been tagged or released yet ([docs/engineerin
 
 ## [Unreleased]
 
-Local verification on Node.js 26.14.0 passed 60 repository tests with 100% domain coverage, 13
-Chromium browser tests, five keyword smoke cases and Markdown lint. The merged browser CI
-suite passed on `648ac14`. [Verification history](docs/engineering/sessions.md).
+Local verification on Node.js v27.0.0-alpha.0.0.0 passed `npm run check` (69 tests, 100% domain
+coverage), `npm run test:browser` (16 tests), `npm run eval` (5/5), `npm run lint:md` (0 issues
+in 43 files) and `git diff --check`. The merged browser CI suite passed on `648ac14`.
+[Verification history](docs/engineering/sessions.md).
 
 ### Added
 
@@ -43,6 +44,11 @@ suite passed on `648ac14`. [Verification history](docs/engineering/sessions.md).
 
 ### Changed
 
+- **Next.js static export (HUR-006).** React renders the five views, with the existing hash links
+  and browser storage. The build hashes reviewed bootstrap scripts and packages each HTML
+  document with its CSP. Chromium checked the five views, restored pre-migration state,
+  blocked an unlisted inline script and verified that the embedding module loads only on opt-in
+  using a simulated adapter. [ADR-009](docs/engineering/decisions/009-static-export-csp.md)
 - The handoff, which Claude Code loads into every session, keeps only the start-of-session
   check, current state, next step, open items and the newest three session-log entries (130 to
   89 lines). The session prompt, the latest check results and older entries moved word for word
@@ -62,6 +68,9 @@ suite passed on `648ac14`. [Verification history](docs/engineering/sessions.md).
 
 ### Fixed
 
+- CSP hashes use a `localeCompare` comparator, addressing SonarCloud's `typescript:S2871`
+  finding on #16 without changing the authorized scripts. Repository checks (69 tests, 100%
+  domain coverage), retrieval (5/5) and all 16 Chromium browser tests passed.
 - Saved progress fails closed when a verified task carries a reference that live verification
   would reject, such as `NOT-A-DEMO-REFERENCE`; it could close a case before. New unit tests
   cover that rule and the restore of saved cases: invalid dates, unknown workflow types or
@@ -81,8 +90,9 @@ suite passed on `648ac14`. [Verification history](docs/engineering/sessions.md).
 
 ### Security
 
-- Local responses use the strict CSP and security headers in `vercel.json`. The site check
-  scans for personal-data and secret patterns. Hosting verification is planned.
+- Local responses use the strict CSP and security headers from `scripts/static-headers.json`;
+  the export carries per-document bootstrap hashes. The site check scans for personal-data and
+  secret patterns. Live hosting verification is pending.
 - GitHub protects `main` with four required checks, enabled Dependabot security updates and
   private vulnerability reporting. Settings were verified when configured.
 - **HUR-016.** Fixed seven SonarQube findings with install scripts disabled in CI, linear pattern

@@ -1,0 +1,194 @@
+import {useEffect, useRef, useState} from 'react';
+import type {FormEvent} from 'react';
+import {EVIDENCE_MAX_LENGTH, workflowStatus} from './lib/domain.ts';
+import type {Seed, Task, Workflow} from './lib/domain.ts';
+import {actOnTask, createCase, newWorkspace, recordEvent, RETURN_REASONS, taskKey} from './lib/workspace.ts';
+import type {Workspace, WorkspaceAction} from './lib/workspace.ts';
+import {CasePanel, CaseQueue, owners, reviewReady, visibleCases} from './workspace-view.tsx';
+import type {WorkspaceView} from './workspace-view.tsx';
+
+type Editor = {action: 'create'} | {action: WorkspaceAction; workflow: Workflow; task: Task};
+interface LifecycleProps {
+  hidden: boolean;
+  caseId?: string;
+  seed: Seed;
+  workspace: Workspace;
+  save: (workspace: Workspace, reset?: boolean) => boolean;
+  selectCase: (caseId: string) => void;
+}
+
+const initialView: WorkspaceView = {reviewer: true, owner: 'IT', filter: 'All cases', selected: 'W02'};
+const responseText: Record<WorkspaceAction, string> = {
+  submit: 'Evidence submitted for HR review.', verify: 'Evidence verified.',
+  return: 'Task returned to its owner.', reopen: 'Task reopened.',
+};
+
+function CaseEditor({editor, seed, workspace, close, submit}: Readonly<{
+  editor: Editor;
+  seed: Seed;
+  workspace: Workspace;
+  close: () => void;
+  submit: (data: FormData) => void;
+}>) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [error, setError] = useState('');
+  useEffect(() => { dialog.current?.showModal(); }, []);
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    try {
+      submit(new FormData(event.currentTarget));
+    } catch (problem) {
+      setError(problem instanceof Error ? problem.message : 'The change could not be saved.');
+    }
+  }
+
+  const context = editor.action === 'create' ? null : <p className="dialog-context">{editor.task.label}</p>;
+  let title: string;
+  let button: string;
+  let fields;
+  if (editor.action === 'create') {
+    title = 'New case';
+    button = 'Create case';
+    fields = <>
+      <label htmlFor="case-type">Case type</label>
+      <select id="case-type" name="kind" required>
+        {seed.workflows.map(workflow => <option key={workflow.id}>{workflow.kind}</option>)}
+      </select>
+      <label htmlFor="case-person">Synthetic employee</label>
+      <select id="case-person" name="employee" required>
+        {seed.employees.map(employee => <option key={employee.id} value={employee.id}>{employee.name} · {employee.team}</option>)}
+      </select>
+      <label htmlFor="case-date">Effective date</label>
+      <input id="case-date" name="date" type="date" required />
+    </>;
+  } else if (editor.action === 'return' || editor.action === 'reopen') {
+    title = editor.action === 'return' ? 'Return to task owner' : 'Reopen task';
+    button = editor.action === 'return' ? 'Return task' : 'Reopen task';
+    fields = <>
+      <label htmlFor="review-reason">Reason</label>
+      <select id="review-reason" name="value" required>
+        <option value="">Choose a reason</option>
+        {RETURN_REASONS.map(reason => <option key={reason}>{reason}</option>)}
+      </select>
+    </>;
+  } else {
+    const verify = editor.action === 'verify';
+    title = verify ? 'Review submitted work' : 'Submit evidence';
+    button = verify ? 'Verify evidence' : 'Submit for review';
+    const supplied = verify && workspace.notes[taskKey(editor.workflow.id, editor.task.id)]?.submitted;
+    fields = <>
+      <p className="muted">{editor.task.guidance}</p>
+      {supplied ? <p className="task-reference">Submitted reference <strong>{supplied}</strong></p> : <>
+        <label htmlFor="evidence">Synthetic evidence reference</label>
+        <input id="evidence" name="value" maxLength={EVIDENCE_MAX_LENGTH} autoComplete="off"
+          placeholder="DEMO-IT-007" aria-describedby="evidence-hint" />
+        <p id="evidence-hint" className="muted">Use a fictional reference beginning with DEMO-.</p>
+      </>}
+    </>;
+  }
+
+  return <dialog id="workspace-dialog" ref={dialog} onClose={close} aria-labelledby="workspace-dialog-title">
+    <form id="workspace-form" onSubmit={onSubmit}>
+      <h2 id="workspace-dialog-title">{title}</h2>
+      {context}{fields}<p role="alert" className="dialog-error">{error}</p>
+      <div className="dialog-actions">
+        <button type="button" className="secondary" onClick={() => dialog.current?.close()}>Cancel</button>
+        <button type="submit">{button}</button>
+      </div>
+    </form>
+  </dialog>;
+}
+
+export function Lifecycle({hidden, caseId, seed, workspace, save, selectCase}: Readonly<LifecycleProps>) {
+  const [view, setView] = useState(initialView);
+  const [message, setMessage] = useState('');
+  const [editor, setEditor] = useState<Editor>();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const cases = visibleCases(workspace, view);
+  const selected = cases.find(workflow => workflow.id === (caseId ?? view.selected)) ?? cases[0];
+  const count = workspace.workflows.length;
+  const closed = workspace.workflows.filter(workflow => workflowStatus(workflow) === 'complete').length;
+  const review = workspace.workflows.filter(reviewReady).length;
+
+  useEffect(() => {
+    setEditor(undefined);
+    if (caseId) setView(current => ({...current, selected: caseId}));
+    else {
+      setMessage('');
+      setView(current => ({...current, filter: 'All cases'}));
+    }
+  }, [caseId, hidden]);
+
+  function persist(updated: Workspace, text: string, reset = false) {
+    const saved = save(updated, reset);
+    setMessage(saved ? text : text + ' Browser storage is unavailable. This change is temporary.');
+  }
+
+  function submit(data: FormData) {
+    if (!editor) return;
+    const value = (name: string) => String(data.get(name) ?? '');
+    const updated = structuredClone(workspace);
+    if (editor.action === 'create' && view.reviewer) {
+      const id = createCase(seed, updated, value('kind'), value('employee'), value('date'));
+      recordEvent(updated, {workflow: id, task: 'case', from: 'draft', to: 'created', actor: 'HR reviewer'});
+      setView(current => ({...current, filter: 'All cases', selected: id}));
+      selectCase(id);
+      persist(updated, 'Case ' + id + ' created.');
+    } else if (editor.action !== 'create') {
+      actOnTask(updated, editor.workflow.id, editor.task.id, editor.action, value('value'));
+      persist(updated, responseText[editor.action]);
+    }
+    setEditor(undefined);
+    requestAnimationFrame(() => heading.current?.focus());
+  }
+
+  function reset() {
+    if (!confirm('Reset this browser’s demo state?')) return;
+    setView(initialView);
+    selectCase(initialView.selected);
+    persist(newWorkspace(seed), 'Synthetic workspace restored.', true);
+  }
+
+  function switchRole(reviewer: boolean) {
+    setView(current => ({...current, reviewer, filter: 'All cases'}));
+    setMessage('');
+  }
+
+  return <div hidden={hidden}>
+    <div className="workspace-title">
+      <div><h1>Lifecycle workspace</h1><p>Track joiners and leavers from assignment through evidence review.</p></div>
+      {view.reviewer && <button id="new-case" type="button" onClick={() => setEditor({action: 'create'})}>New case</button>}
+    </div>
+    <div className="workspace-toolbar">
+      <div className="role-switch" role="group" aria-label="Simulated role">
+        <button type="button" className="secondary" data-role="reviewer" aria-pressed={view.reviewer} onClick={() => switchRole(true)}>HR reviewer</button>
+        <button type="button" className="secondary" data-role="owner" aria-pressed={!view.reviewer} onClick={() => switchRole(false)}>Task owner</button>
+      </div>
+      {!view.reviewer && <div className="inline-field"><label htmlFor="owner-picker">Team</label>
+        <select id="owner-picker" value={view.owner} onChange={event => {
+          setView({...view, owner: event.currentTarget.value});
+        }}>{owners(seed).map(owner => <option key={owner}>{owner}</option>)}</select>
+      </div>}
+      <span className="workspace-hint">Simulated roles · Synthetic evidence</span>
+    </div>
+    <p id="status" role="status" className="workspace-status">{message}</p>
+    <dl className="workspace-metrics">
+      <div><dt>Open cases</dt><dd>{count - closed}</dd></div>
+      <div><dt>Cases awaiting review</dt><dd>{review}</dd></div>
+      <div><dt>Closed cases</dt><dd>{closed}</dd></div>
+    </dl>
+    <div className="workbench">
+      <CaseQueue seed={seed} cases={cases} selected={selected?.id} filter={view.filter}
+        onFilter={filter => setView({...view, filter})} />
+      {selected ? <CasePanel seed={seed} workspace={workspace} workflow={selected} view={view}
+        heading={heading} onAction={(action, task) => setEditor({action, workflow: selected, task})} />
+        : <div className="case-panel empty-case"><h2>No case selected</h2><p>Change the filter to see other cases.</p></div>}
+    </div>
+    <div className="workspace-footer">
+      <span>Changes are saved in this browser.</span>
+      <button type="button" id="reset" className="secondary" onClick={reset}>Reset synthetic workspace</button>
+    </div>
+    {!hidden && editor && <CaseEditor editor={editor} seed={seed} workspace={workspace} close={() => setEditor(undefined)} submit={submit} />}
+  </div>;
+}

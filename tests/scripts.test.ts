@@ -1,9 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {contrastRatio, declaredPairs, checkPairs, colourVariables} from '../scripts/check-contrast.ts';
-import {FORBIDDEN, scanText, checkSeed, checkHeaders, type VercelShape} from '../scripts/check-site.ts';
+import {FORBIDDEN, scanText, checkSeed, checkHeaders} from '../scripts/check-site.ts';
 import {MINIMUM_SHARED_ON_SITE} from '../scripts/lib/names.ts';
 import {checkLinks, checkUnfinished, checkClaims, checkRepoMap, checkDocsIndex, checkVersions, checkBadges, checkHandoff, checkNeverTracked} from '../scripts/check-docs.ts';
 import {attributions} from '../scripts/check-attribution.ts';
@@ -11,9 +10,8 @@ import {extract} from '../scripts/release-notes.ts';
 import {GENERATED} from '../scripts/lib/repo.ts';
 import {MASTERS, checkMaster, palette, variant, variantPath, wellFormedProblems} from '../scripts/render-assets.ts';
 import {actionPins, cdnVersion, isMajor, latestLtsMajor, latestStable, moveNodeMajor, renderReport, replaceActionPin} from '../scripts/refresh-deps.ts';
-import {headersFor, resolvePath, sourcePattern, type HeaderRule} from '../scripts/server.ts';
-
-const vercel = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')) as VercelShape & {headers: HeaderRule[]};
+import {resolvePath} from '../scripts/server.ts';
+import {baseHeaders, CSP, documentPolicy, headersFor, outputConfig, scriptHashes} from '../scripts/lib/static-export.ts';
 
 test('contrast ratio matches WCAG reference values', () => {
   assert.equal(contrastRatio('#000000', '#ffffff').toFixed(1), '21.0');
@@ -55,11 +53,11 @@ test('site scan finds personal data, secrets, outside hosts and CSP-breaking mar
   assert.deepEqual(found('<div style="color:red" onclick="x()">'), ['inline style attribute (blocked by the CSP)', 'inline event handler (blocked by the CSP)']);
   assert.deepEqual(found('<script>alert(1)</script>'), ['inline script (blocked by the CSP)']);
   assert.deepEqual(found('<script type="module" src="./app.js"></script> https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2 http://www.w3.org/2000/svg'), []);
-  assert.deepEqual(scanText('src/web/app.ts', "main.innerHTML = '<p style=\"x\">';").map(p => p.split(': ').slice(1).join(': ')), ['inline style attribute (blocked by the CSP)']);
+  assert.deepEqual(scanText('src/web/example.ts', "main.innerHTML = '<p style=\"x\">';").map(p => p.split(': ').slice(1).join(': ')), ['inline style attribute (blocked by the CSP)']);
 });
 test('generated browser JavaScript is recognised and nothing else', () => {
-  assert.ok(GENERATED.test('public/app.js') && GENERATED.test('public/lib/domain.js'));
-  assert.ok(!GENERATED.test('public/assets/brand/tokens.css') && !GENERATED.test('src/web/app.ts') && !GENERATED.test('public/data/seed.json'));
+  assert.ok(GENERATED.test('public/app.js') && GENERATED.test('public/lib') && GENERATED.test('public/lib/domain.js'));
+  assert.ok(!GENERATED.test('public/assets/brand/tokens.css') && !GENERATED.test('src/web/application.tsx') && !GENERATED.test('public/data/seed.json'));
 });
 test('the roster rule allows only listed, widely shared, unique names and the allowed fields', () => {
   const listed = (name: string): boolean => ['Anna Svensson', 'Anna Ek'].includes(name);
@@ -75,13 +73,12 @@ test('the roster rule allows only listed, widely shared, unique names and the al
     `seed employee E04: name "Anna Ek" is shared by an estimated 4.0 people, fewer than ${MINIMUM_SHARED_ON_SITE}`,
   ]);
 });
-test('vercel.json carries every required header and a strict CSP', () => {
-  assert.deepEqual(checkHeaders(vercel), []);
-  const weak: VercelShape = {outputDirectory: 'dist', headers: [{source: '/(.*)', headers: [{key: 'Content-Security-Policy', value: "script-src 'self' 'unsafe-inline' https://evil.example"}]}]};
+test('the base policy carries every required header and a strict CSP', () => {
+  assert.deepEqual(checkHeaders(baseHeaders), []);
+  const weak = {[CSP]: "script-src 'self' 'unsafe-inline' https://evil.example"};
   const problems = checkHeaders(weak);
   assert.ok(problems.some(p => /unsafe-inline/.test(p)));
   assert.ok(problems.some(p => /evil\.example/.test(p)));
-  assert.ok(problems.some(p => /outputDirectory/.test(p)));
   assert.ok(problems.some(p => /X-Frame-Options/.test(p)));
 });
 
@@ -106,14 +103,14 @@ test('docs checks: repository map, docs index, handoff and never-committed files
   assert.equal(checkHandoff('# empty').length, 7);
   assert.deepEqual(checkNeverTracked(['.env', '.env.example', '.local/notes.md', 'README.md', '.hur-session.lock']), ['.env must not be committed', '.local/notes.md must not be committed', '.hur-session.lock must not be committed']);
 });
-test('docs checks: versions agree across package, page, changelog, README and CI', () => {
+test('docs checks: versions agree across package, changelog, README and CI', () => {
   const good = {
     pkg: {version: '1.2.3', engines: {node: '>=26'}}, lock: {version: '1.2.3', packages: {'': {version: '1.2.3'}}},
-    html: 'Version <span data-version>1.2.3</span>', changelog: '## [Unreleased]\n\n## [1.2.3] - 2026-12-05\n', readme: 'Node.js 26+', ci: "node: ['26']",
+    changelog: '## [Unreleased]\n\n## [1.2.3] - 2026-12-05\n', readme: 'Node.js 26+', ci: "node: ['26']",
   };
   assert.deepEqual(checkVersions(good), []);
-  const bad = checkVersions({...good, lock: {version: '1.0.0'}, html: '', changelog: '', readme: '', ci: ''});
-  assert.equal(bad.length, 6);
+  const bad = checkVersions({...good, lock: {version: '1.0.0'}, changelog: '', readme: '', ci: ''});
+  assert.equal(bad.length, 5);
   assert.deepEqual(checkVersions({...good, pkg: {version: '1.2.3', engines: {node: '>=26.1'}}, readme: 'Node.js 26.1+'}), []);
   assert.deepEqual(checkVersions({...good, pkg: {version: '1.2.3', engines: {node: '22'}}}), ['package.json engines.node must be ">=N" or ">=N.M"']);
 });
@@ -138,16 +135,31 @@ test('release notes come from exactly one changelog section matching the package
   assert.throws(() => extract('v0.3.0', {version: '0.3.0'}, changelog), /one nonempty/);
 });
 
-test('local server mirrors vercel.json headers and stays inside public/', () => {
-  assert.ok(sourcePattern('/data/(.*)').test('/data/seed.json'));
-  assert.ok(!sourcePattern('/data/(.*)').test('/app.js'));
-  const headers = headersFor('/index.html', vercel.headers);
-  assert.match(headers['Content-Security-Policy'] ?? '', /default-src 'none'/);
+test('local server reads document-specific export headers and stays inside its root', () => {
+  const home = documentPolicy('<script>(self.__next_f=self.__next_f||[]).push([0])</script>');
+  const fallback = documentPolicy('<script>self.__next_f.push([1,"404"])</script>');
+  const config = outputConfig(new Map([['index.html', home], ['404.html', fallback]]));
+  const headers = headersFor('/index.html', config);
+  assert.equal(headers[CSP], home);
+  assert.equal(headersFor('/', config)[CSP], home);
+  assert.equal(headersFor('/404.html', config)[CSP], fallback);
+  assert.deepEqual(config.routes.at(-1), {src: '^/.*$', dest: '/404.html', status: 404, headers: {[CSP]: fallback}});
+  assert.equal(headersFor('/data/seed.json', config)[CSP], baseHeaders[CSP]);
   assert.equal(headers['X-Frame-Options'], 'DENY');
   const base = fileURLToPath(new URL('../public/', import.meta.url));
   assert.ok(resolvePath('/index.html', base));
   assert.equal(resolvePath('/../package.json', base), null);
   assert.equal(resolvePath('/..%2F..%2Fpackage.json', base), null);
+});
+
+test('export hashes only the reviewed framework bootstrap scripts', () => {
+  const bootstrap = '<script>(self.__next_f=self.__next_f||[]).push([0])</script>';
+  assert.equal(scriptHashes(bootstrap + bootstrap).length, 1);
+  assert.notDeepEqual(scriptHashes('<script>self.__next_f.push([1,"a"])</script>'), scriptHashes(bootstrap));
+  assert.throws(() => scriptHashes('<script>self.__next_f.push([1,"x"]); console.log(0)</script>'), /unexpected inline script/i);
+  assert.throws(() => scriptHashes('<script src="/other.js"></script>'), /unexpected script source/i);
+  assert.throws(() => scriptHashes('<div style="width: 50%"></div>'), /inline style/i);
+  assert.throws(() => scriptHashes('<template><button onclick="void 0">Check</button></template>'), /event handler/i);
 });
 
 test('dependency refresh: versions, Node.js LTS, action pins and the report', () => {

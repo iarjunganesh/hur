@@ -37,7 +37,7 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       # Use the exact lockfile and disable dependency install scripts.
-      - name: Install development dependencies
+      - name: Install locked dependencies
         run: npm ci --ignore-scripts
       # Required files, JSON validity, types, the browser build, docs agree with the repository,
       # deployable files carry no personal-data or secret shapes, declared colour pairs pass WCAG AA,
@@ -69,7 +69,7 @@ jobs:
         with:
           node-version: '26'
           cache: npm
-      - name: Install development dependencies
+      - name: Install locked dependencies
         run: npm ci --ignore-scripts
       - name: Install headless Chromium and system dependencies
         run: ./node_modules/.bin/playwright install --with-deps chromium --only-shell

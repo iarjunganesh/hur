@@ -23,7 +23,7 @@ changes before the subsequent schema and state-machine work.
 | PR 1 | Repository standard, TypeScript and the scan fixes | HUR-010 | Merged 2026-12-07 as `c6f34e7` |
 | PR 2 | Analyst walk-through: joiner and leaver UAT, exception decisions and resulting requirements | HUR-001 | UAT run completed on 2026-12-10 |
 | PR 3 | Browser tests: Playwright and axe | HUR-003 | [GitHub #13](https://github.com/iarjunganesh/hur/pull/13) merged as `648ac14` |
-| PR 4 | Local lifecycle platform and a redesigned workspace, then Next.js and React static export | HUR-006 | Local platform merged in [#14](https://github.com/iarjunganesh/hur/pull/14) as `6f45337`; migration pending |
+| PR 4 | Local lifecycle platform and a redesigned workspace, then Next.js and React static export | HUR-006 | Local platform merged in [#14](https://github.com/iarjunganesh/hur/pull/14) as `6f45337`. Static export open in [#16](https://github.com/iarjunganesh/hur/pull/16); CI and review pending. |
 | PR 5 | Zod at every boundary | HUR-011 | Planned |
 | PR 6 | XState for the task and workflow lifecycle | HUR-012 | Planned |
 | PR 7 | Transformers.js bundled, in a worker, and measured | HUR-002 | Planned |
@@ -61,19 +61,16 @@ browser requests are blocked. The migration must preserve those behaviours and k
 
 ## PR 4: Next.js and React shell (HUR-006, part 1)
 
-The first local release uses the current static TypeScript runtime. Deliver a case queue, case
+The first local implementation used the static TypeScript runtime. It delivered a case queue, case
 creation using synthetic roster entries, simulated task-owner and HR reviewer views, evidence
 submission and review, return and reopening, and a persistent browser-local history. Preserve
 the workforce overview, policy retrieval, analyst workshop and keyboard access. Keep the current
 strict CSP and check the provisional flow in Chromium at desktop and mobile widths.
 
-The framework migration is the next slice of PR 4.
-
-Next.js with React and the App Router, `output: 'export'`, so the site stays static and free on
-Vercel. The five views become components; the domain rules move unchanged. **Risk to solve in
-the pull request:** Next.js bootstraps with inline scripts, and the CSP forbids
-`'unsafe-inline'`. Either hash the inline scripts at build time or serve with per-request nonces,
-and record the choice in a decision record. Weakening the CSP is not an option.
+The framework migration uses the Next.js App Router with `output: 'export'` and React components
+for all five views. It retains the hash links, browser storage and existing domain rules.
+The build derives document-specific CSP hashes from the generated scripts and packages the
+policy with the export. [ADR-009](../engineering/decisions/009-static-export-csp.md)
 
 ## PR 5: Zod at every boundary (HUR-011)
 
@@ -122,7 +119,8 @@ is reported as null. Publishing a dataset on Hugging Face needs approval.
 ## PR 10: deployment (HUR-005)
 
 A Vercel project from the repository, `hur.arjunganesh.dev`, and a check that the deployed headers
-match `vercel.json`. Only then do SECURITY.md and the claim matrix say the headers were observed.
+match the generated deployment artifact. Only then do SECURITY.md and the claim matrix record
+observations from live hosting.
 
 ## Licence, citation and archiving
 
