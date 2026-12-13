@@ -20,7 +20,7 @@ from authorizing a document's inline bootstrap.
   and add them to its HTTP `script-src` directive.
   [MDN script-src reference](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/script-src)
 - Derive the export's headers from the [base policy](../../../scripts/static-headers.json).
-  Retain the current directives, approved origins and external stylesheets. Fail the build on
+  Retain the current directives and approved origins. Fail the build on
   unexpected inline scripts, HTML event handlers or inline styles. Keep the final HTML and its
   header metadata together so a rebuild cannot pair new HTML with old hashes.
 - Serve the same policy locally and in the static deployment artifact. For Vercel, use the
@@ -36,6 +36,6 @@ from authorizing a document's inline bootstrap.
 - Run the existing Playwright and axe suite against the served production export. Verify React
   becomes interactive with zero unexpected CSP violations and that the browser blocks an
   unlisted inline script in a test fixture.
-- Run the repository checks, including the source safety scan and full domain coverage, plus the
+- Run the repository checks, including the source safety scan and full domain and task-machine coverage, plus the
   five keyword smoke cases and Markdown lint. Verify old browser-local cases by loading the saved
   state through the existing restore rules.

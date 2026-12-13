@@ -87,8 +87,8 @@ the build packages the reviewed bootstrap hashes with the static export
 PowerShell, Git Bash and CI.
 
 ```sh
-npm ci                 # once, and after package-lock.json changes
-npm run check          # files, types, build, docs, site safety, contrast, diagram variants, the workforce data, tests with 100% domain coverage
+npm ci --ignore-scripts # once, and after package-lock.json changes, as in CI
+npm run check          # files, types, build, docs, site safety, contrast, diagrams, data, domain and machine coverage
 npm run eval           # keyword-retrieval smoke set (5 synthetic cases; not a benchmark)
 npm run lint:md        # markdownlint, as CI's Documentation job runs it (downloads the linter)
 npm run dev            # build, then serve the export with its CSP at http://localhost:3000

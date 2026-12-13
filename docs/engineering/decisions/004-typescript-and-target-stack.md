@@ -1,6 +1,6 @@
 # ADR-004: TypeScript now, and the target stack one pull request at a time
 
-**Status:** Accepted 2026-12-06. Updated 2026-12-13 for merged Zod boundaries and XState lifecycle machines in review in [#18](https://github.com/iarjunganesh/hur/pull/18).
+**Status:** Accepted 2026-12-06. Updated 2026-12-13 for merged Zod boundaries and XState lifecycle machines in [#18](https://github.com/iarjunganesh/hur/pull/18).
 **Supersedes in part:** [ADR-001](001-runtime.md) (the language and the build).
 
 ## Decision
@@ -23,9 +23,9 @@
   and rejected verification. Domain and machine rules are both checked for full coverage.
 - The configuration is strict (`strict`, `noUncheckedIndexedAccess`), and `erasableSyntaxOnly`
   keeps every file runnable by type stripping: no enums, namespaces or parameter properties.
-- TypeScript supports direct Node.js execution for the scripts and domain tests. The browser
-  bundle includes exact-pinned Next.js and React packages. The opt-in model adapter imports
-  Transformers.js 4.3.2 from jsDelivr.
+- TypeScript supports direct Node.js execution for the scripts and domain tests. In the
+  HUR-002 branch, exact-pinned Transformers.js is bundled and opt-in model inference
+  runs in a worker that downloads model files from Hugging Face.
 
 **Target.** HuR grows into this stack, each layer in its own pull request with its own tests and
 documentation in the [delivery plan](../../product/plan.md). **Every layer enters at its latest stable
@@ -42,8 +42,8 @@ and without big-cloud services ([ADR-008](008-department-agents-a2a.md)).
 | Layer | Technology | Latest stable on 2026-12-06 | Status |
 | --- | --- | --- | --- |
 | HuR application | Next.js · React · TypeScript | Next.js 16.5.0, React 19.3.1, TypeScript 7.0.2 | Static export with Next.js 16.5.1 and React 19.3.1, merged in [#16](https://github.com/iarjunganesh/hur/pull/16) |
-| Business logic | TypeScript · Zod · XState | Zod 4.6.7, XState 5.33.4 | Zod merged in [#17](https://github.com/iarjunganesh/hur/pull/17); XState 5.33.5 task machines in review in [#18](https://github.com/iarjunganesh/hur/pull/18) |
-| AI inference | Transformers.js · Hugging Face | Transformers.js 4.3.2 | Built as an opt-in browser adapter; one Swedish query observed in Edge 158 before the migration |
+| Business logic | TypeScript · Zod · XState | Zod 4.6.7, XState 5.33.4 | Zod merged in [#17](https://github.com/iarjunganesh/hur/pull/17); XState 5.33.5 task machines merged in [#18](https://github.com/iarjunganesh/hur/pull/18) |
+| AI inference | Transformers.js · Hugging Face | Transformers.js 4.3.2 | Worker and Chromium smoke observations are branch work for PR 7 |
 | Persistence | PostgreSQL · pgvector | Chosen when PR 8 is written | Planned; browser storage today |
 | AI research and evaluation | Python · PyTorch · Hugging Face | Chosen when PR 9 is written | Planned; a five-case keyword smoke set today |
 | Department agents | A2A · `@a2a-js/sdk` | Chosen when PR 11 is written | Planned ([ADR-008](008-department-agents-a2a.md), added 2026-12-10) |

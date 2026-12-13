@@ -7,8 +7,9 @@ approval and a dataset card documenting these limits.
 ## Policy retrieval smoke set: `evaluation.json`
 
 Five synthetic English and Swedish queries, including a negative case, use policies in
-`public/data/seed.json`. Run the keyword smoke set with `npm run eval`. A comparative embedding
-evaluation needs a held-out set and a documented model revision.
+`public/data/seed.json`. Run the keyword smoke set with `npm run eval`. One local embedding
+comparison is recorded in the [plan](../../docs/product/plan.md#pr-7-transformersjs-bundled-and-measured-hur-002);
+a meaningful evaluation still needs a held-out set.
 
 ## Synthetic workforce: `workforce.csv`
 

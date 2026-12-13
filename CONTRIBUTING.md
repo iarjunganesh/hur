@@ -11,11 +11,11 @@ short version.
 ## Set up
 
 Install [Node.js](https://nodejs.org/) 26 (the current LTS) or later. No accounts or API keys are
-needed. The lockfile pins the application and development dependencies, including Next.js, React
-and Zod, plus XState for task progress.
+needed. The lockfile pins the application and development dependencies, including Next.js, React,
+Zod and XState. The HUR-002 worker also pins Transformers.js.
 
 ```sh
-npm ci         # once
+npm ci --ignore-scripts  # once, as in CI
 npm run dev    # builds and serves the static export at http://localhost:3000
 ```
 
@@ -47,8 +47,7 @@ add `--with-deps` to the browser install command if system dependencies are miss
 Documentation, Secret scan and No AI attribution checks pass.
 
 - **Tests come with the code.** The domain rules in `src/web/lib/domain.ts` and task machine in
-  `src/web/lib/task-machine.ts` keep 100% line,
-  branch and function coverage, and CI enforces it.
+  `src/web/lib/task-machine.ts` keep 100% line, branch and function coverage, enforced by CI.
 - **Add a `CHANGELOG.md` entry** under `[Unreleased]` that says what became true and how you
   checked it.
 - **Keep the docs true.** README, `docs/` and [`docs/product/claims.md`](docs/product/claims.md) describe what the

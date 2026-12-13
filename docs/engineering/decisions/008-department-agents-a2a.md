@@ -13,7 +13,7 @@ and adds a layer to the target stack in [ADR-004](004-typescript-and-target-stac
 - **Flow.** HuR's server is the A2A client. It sends each task to the department's agent. A
   completed reply with an evidence artifact makes the task **reported**, never verified. Only the
   HR reviewer verifies, through the task state machine introduced in
-  [#18](https://github.com/iarjunganesh/hur/pull/18) (planned PR 6, currently in review).
+  [#18](https://github.com/iarjunganesh/hur/pull/18) (PR 6, merged).
 - **State mapping.**
 
   | A2A state | HuR task |
@@ -74,6 +74,6 @@ and adds a layer to the target stack in [ADR-004](004-typescript-and-target-stac
 ## Consequences and limits
 
 - Local development runs several processes; a script to start them arrives with PR 11.
-- The public site stays static until PR 10 decides hosting.
+- Any public site stays static until PR 10 decides hosting.
 - A2A 1.0 is recent; specification and SDK changes arrive through the dependency refresh.
 - Reversible: the orchestrator can call the departments in-process instead.

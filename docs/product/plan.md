@@ -25,8 +25,8 @@ changes before the subsequent schema and state-machine work.
 | PR 3 | Browser tests: Playwright and axe | HUR-003 | [GitHub #13](https://github.com/iarjunganesh/hur/pull/13) merged as `648ac14` |
 | PR 4 | Local lifecycle platform and a redesigned workspace, then Next.js and React static export | HUR-006 | Local platform merged in [#14](https://github.com/iarjunganesh/hur/pull/14) as `6f45337`. Static export merged in [#16](https://github.com/iarjunganesh/hur/pull/16) as `916fbf6`. |
 | PR 5 | Zod at every boundary | HUR-011 | [#17](https://github.com/iarjunganesh/hur/pull/17) merged as `40f8ba8`; all seven checks passed on `e245477` |
-| PR 6 | XState for the task and workflow lifecycle | HUR-012 | Open in [#18](https://github.com/iarjunganesh/hur/pull/18); local checks passed, CI and review pending |
-| PR 7 | Transformers.js bundled, in a worker, and measured | HUR-002 | Planned |
+| PR 6 | XState for the task and workflow lifecycle | HUR-012 | [#18](https://github.com/iarjunganesh/hur/pull/18) merged as `398dba0`; all seven checks passed on `900bc47` |
+| PR 7 | Transformers.js bundled, in a worker, and measured | HUR-002 | [#19](https://github.com/iarjunganesh/hur/pull/19) open |
 | PR 8 | PostgreSQL and pgvector, local first | HUR-006 | Planned; hosting needs approval |
 | PR 11 | Department agents over A2A, local first ([ADR-008](../engineering/decisions/008-department-agents-a2a.md)) | HUR-007 | Planned; added 2026-12-10, runs after PR 8 |
 | PR 9 | Python research and evaluation | HUR-008 | Planned |
@@ -96,13 +96,31 @@ so the lockfile pins its integrity. Inference runs in a Web Worker. Then the mea
 asks for: the browser, the model revision and licence, the download size, the latency and the
 failures, beside the keyword baseline, recorded as observed. No invented numbers.
 
+Local observation on 2026-12-13: headless Chromium 159.0.8154.6 on Windows, fresh browser context,
+using Transformers.js 4.3.2 and `Xenova/multilingual-e5-small` revision
+`761b726dd34fb83930e26aab4e9ac3899aa1fa78`, q8 WASM. The Xenova card does not declare a
+licence; its base `intfloat/multilingual-e5-small` declares MIT, and Transformers.js is Apache-2.0.
+The model and tokenizer responses reported 118,308,185 and 17,082,730 bytes respectively;
+the local runtime WASM is 26,861,777 bytes. First search took 5,211 ms including download and
+corpus encoding; four subsequent searches took 71, 61, 61 and 61 ms. These are one run, not
+reproducible performance guarantees. Both methods ranked the expected passage first on all four
+answerable cases; keyword returned no result for the fifth, unrelated case, while semantic returned
+`P03-EN`. This five-case smoke set is not held out or a benchmark. No model or request failures
+were observed in that run. In that run, Transformers.js probed tokenizer metadata at `main`
+despite pinned file downloads. The worker now fixes its remote path to the model revision; a
+subsequent Chromium run observed pinned tokenizer requests and the same five top results. A
+browser regression test checks the metadata request. Held-out evaluation is PR 9. The worker
+and its measurements are branch work, not merged into `main`. Transformers.js 4.3.2
+pins an ONNX Runtime Web 1.31.0 development build; stable 1.31.1 exists but is not the runtime
+specified by this library version.
+
 ## PR 8: PostgreSQL and pgvector (HUR-006, part 2)
 
 A local PostgreSQL with pgvector in a container, migrations, and Next.js server code behind a
 repository interface that the browser-storage version also implements. Workflow events become a
 server-side, append-only table; policy embeddings move to pgvector. **Hosting is a separate
 decision:** a hosted database is an account and possibly a cost, so it waits for the maintainer.
-Until then the deployed site stays static.
+Until then any deployed site stays static.
 
 ## PR 11: department agents over A2A (HUR-007)
 

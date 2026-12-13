@@ -9,8 +9,8 @@ Today it is a collaborative HR domain and applied AI portfolio on synthetic data
 layer, connectors and agents are planned. Target roles: HR operations, HRIS, BA and SDE. Business
 use waits for the validation gate in ADR-007.
 
-The static Next.js/React prototype and Zod boundaries are merged. XState lifecycle machines are
-in review in [#18](https://github.com/iarjunganesh/hur/pull/18), preserving the existing simulated
+The static Next.js/React prototype and Zod boundaries are merged; XState lifecycle machines merged
+in [#18](https://github.com/iarjunganesh/hur/pull/18), preserving the existing simulated
 review flow and browser storage. There is no deployed public demo.
 
 ## v0.1 scope

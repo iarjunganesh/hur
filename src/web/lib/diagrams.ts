@@ -46,9 +46,9 @@ export const SYSTEM: Diagram = {
     [380, 250, 412, 62, 'Domain rules, domain.ts', 'Domain rules: pure functions for workflow state, saved-state validation, metrics and the keyword baseline. Tests cover every line and branch.'],
     [380, 326, 412, 62, 'localStorage', 'Browser storage: the demo state lives in this browser only. It is checked against the seed on load and can be reset.'],
     [380, 402, 412, 62, 'Synthetic seed', 'Synthetic seed: eight fictional people, two workflows and eight fictional policies in data/seed.json. The names are common in Sweden and drawn at random; no real person is described.'],
-    [380, 478, 412, 62, 'Embedding adapter, ai.ts', 'Embedding adapter: opt-in semantic search. It returns the three nearest passages by similarity, which is not confidence.'],
-    [870, 402, 270, 62, 'jsDelivr CDN', 'jsDelivr: serves Transformers.js at an exact version, only after you opt in to semantic search.'],
-    [870, 478, 270, 62, 'Hugging Face', 'Hugging Face: serves the embedding model files at a pinned revision, only after you opt in.'],
+    [380, 478, 412, 62, 'Embedding worker', 'Embedding worker: opt-in semantic search. It returns the three nearest passages by similarity, which is not confidence.'],
+    [870, 402, 270, 62, 'Local runtime assets', 'The exported site serves the bundled ONNX runtime after you opt in.'],
+    [870, 478, 270, 62, 'Hugging Face', 'Hugging Face serves model files and tokenizer metadata at the same pinned revision.'],
     [870, 196, 270, 190, 'Checks', 'Checks, run by Node.js: unit tests, the retrieval smoke set, site and data scans, colour contrast and strict type checking.'],
   ],
 };

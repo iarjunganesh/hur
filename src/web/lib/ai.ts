@@ -1,56 +1,58 @@
-// Opt-in browser inference: no tokens, no hosted inference API and no private data.
-// The library version and the model revision are pinned. The Xenova repository card declares no
-// licence of its own; the base model, intfloat/multilingual-e5-small, is MIT (read 2026-12-05).
-// Validate model loading, latency and licence again before any production or publication use.
-import {dot, type Policy, type Scored} from './domain.ts';
+// Opt-in browser inference: no tokens, hosted inference API or private data.
+import type {Policy, Scored} from './domain.ts';
 import {SearchQuerySchema} from './schemas.ts';
 
-export const MODEL = 'Xenova/multilingual-e5-small';
-export const REVISION = '761b726dd34fb83930e26aab4e9ac3899aa1fa78';
-export const LIBRARY: string = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
+export {MODEL, REVISION} from './ai-model.ts';
 
-/** The part of the Transformers.js API this adapter uses. */
-type Extractor = (text: string, options: {pooling: 'mean'; normalize: boolean}) => Promise<{data: ArrayLike<number>}>;
-interface TransformersModule {
-  env: {useWasmCache: boolean};
-  pipeline(task: 'feature-extraction', model: string, options: {revision: string; dtype: 'q8'; device: 'wasm'}): Promise<Extractor>;
+export interface SearchRequest {
+  id: number;
+  query: string;
+  policies: Policy[];
 }
 
-let extractorPromise: Promise<Extractor> | undefined;
-let corpusCache: {key: string; vectors: number[][]} | undefined;
+export type SearchResponse =
+  | {id: number; matches: Array<Scored<Policy>>}
+  | {id: number; error: string};
 
-/**
- * Returns the three passages nearest to the query by cosine similarity of normalised embeddings.
- * There is no relevance threshold: an unrelated query still gets three passages. Scores are
- * similarities, not calibrated confidence; nothing is generated and no policy decision is made.
- */
-export async function semanticSearch(query: string, policies: Policy[]): Promise<Array<Scored<Policy>>> {
+let worker: Worker | undefined;
+let nextId = 0;
+const pending = new Map<number, {resolve: (matches: Array<Scored<Policy>>) => void; reject: (error: Error) => void}>();
+
+function getWorker(): Worker {
+  if (worker) return worker;
+  const instance = new Worker(new URL('./ai-worker.ts', import.meta.url), {type: 'module'});
+  instance.onmessage = (event: MessageEvent<SearchResponse>) => {
+    const request = pending.get(event.data.id);
+    if (!request) return;
+    pending.delete(event.data.id);
+    if ('error' in event.data) request.reject(new Error(event.data.error));
+    else request.resolve(event.data.matches);
+  };
+  const fail = () => {
+    instance.terminate();
+    if (worker === instance) worker = undefined;
+    for (const request of pending.values()) request.reject(new Error('Embedding worker failed.'));
+    pending.clear();
+  };
+  instance.onerror = fail;
+  instance.onmessageerror = fail;
+  worker = instance;
+  return instance;
+}
+
+/** Returns the nearest passages by similarity, not confidence; no relevance threshold is applied. */
+export function semanticSearch(query: string, policies: Policy[]): Promise<Array<Scored<Policy>>> {
   query = SearchQuerySchema.parse(query);
-  if (!query.trim()) return [];
-  extractorPromise ??= (import(/* webpackIgnore: true */ /* turbopackIgnore: true */ LIBRARY) as Promise<TransformersModule>)
-    .then(({env, pipeline}) => {
-      // Import the ONNX Runtime WASM factory from the CDN directly. With the cache on, Transformers.js
-      // re-serves it from a blob: URL, which the Content-Security-Policy's script-src rightly refuses.
-      env.useWasmCache = false;
-      return pipeline('feature-extraction', MODEL, {revision: REVISION, dtype: 'q8', device: 'wasm'});
-    })
-    .catch((error: unknown) => {
-      extractorPromise = undefined;
-      throw error;
-    });
-  const extractor = await extractorPromise;
-  const encode = async (text: string): Promise<number[]> => Array.from((await extractor(text, {pooling: 'mean', normalize: true})).data);
-  const key = JSON.stringify(policies);
-  if (corpusCache?.key !== key) {
-    const vectors: number[][] = [];
-    // One passage at a time: the single WASM session gains nothing from concurrent calls.
-    for (const policy of policies) vectors.push(await encode('passage: ' + policy.title + ' ' + policy.text)); // NOSONAR
-    corpusCache = {key, vectors};
-  }
-  const vector = await encode('query: ' + query);
-  const vectors = corpusCache.vectors;
-  return policies
-    .map((p, i) => ({...p, score: dot(vector, vectors[i] ?? [])}))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 3);
+  if (!query.trim()) return Promise.resolve([]);
+  const instance = getWorker();
+  const id = ++nextId;
+  return new Promise((resolve, reject) => {
+    pending.set(id, {resolve, reject});
+    try {
+      instance.postMessage({id, query, policies} satisfies SearchRequest);
+    } catch (error) {
+      pending.delete(id);
+      reject(error instanceof Error ? error : new Error(String(error)));
+    }
+  });
 }

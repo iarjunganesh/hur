@@ -36,21 +36,22 @@ reader reaches the same text, and the image regions are hidden from assistive te
 - **The UI** (`src/web/application.tsx`) renders five hash-routed views. The lifecycle workspace has a case
   queue, simulated owner and reviewer views, and case history. `workspace.ts` restores local state
   against synthetic templates. The user can reset it, and malformed saved state is discarded.
-- **The embedding adapter** (`src/web/lib/ai.ts`) is opt-in. It dynamically imports a pinned
-  Transformers.js version and a pinned model revision. A dynamic import cannot carry Subresource
-  Integrity. The [delivery plan](../../product/plan.md) calls for bundling it in PR 7.
-  It turns off Transformers.js's WASM cache, which would otherwise re-serve the ONNX Runtime
-  factory from a `blob:` URL that the CSP refuses.
-- **Hosting** is static. The build packages the export with its response headers in
-  `.vercel/output/`. The local server reads that artifact and enforces the document-specific policy.
+- **The embedding adapter** (`src/web/lib/ai.ts`) starts a worker only on opt-in in the HUR-002
+  branch. The build bundles the pinned Transformers.js package and serves its
+  ONNX runtime locally. Its fixed remote path pins model files and tokenizer metadata to the same
+  revision; see [measurements and limitations](../../product/plan.md#pr-7-transformersjs-bundled-and-measured-hur-002).
+  Transformers.js's WASM cache is off so the CSP need not allow a `blob:` script.
+- **Hosting** is planned as static; no public demo is deployed. The build packages the export
+  with its response headers in `.vercel/output/`. The local server reads that artifact and
+  enforces the document-specific policy.
   [ADR-009](../decisions/009-static-export-csp.md)
-- Do not enter personal data: the site is a public sandbox.
+- Do not enter personal data: the prototype is for synthetic data only.
 
 ## Target
 
 [ADR-004](../decisions/004-typescript-and-target-stack.md) sets the target, and
-the [delivery plan](../../product/plan.md) the order. Solid chips show current components.
-Dashed chips show planned work.
+the [delivery plan](../../product/plan.md) the order. Solid chips show components in this
+checkout, including HUR-002 branch work; dashed chips show planned work.
 
 <p align="center">
   <picture>

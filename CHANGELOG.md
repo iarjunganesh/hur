@@ -7,16 +7,30 @@ how it was checked. No version has been tagged or released yet ([docs/engineerin
 ## [Unreleased]
 
 Local verification on Node.js v27.0.0-alpha.0.0.0 passed `npm run check` (78 tests, 100% domain and task-machine
-coverage), `npm run test:browser` (18 tests), `npm run eval` (5/5), `npm run lint:md` (0 issues
+coverage), `npm run test:browser` (21 tests), `npm run eval` (5/5), `npm run lint:md` (0 issues
 in 43 files) and `git diff --check`. All seven remote checks passed on `e245477` in
 [#17](https://github.com/iarjunganesh/hur/pull/17), squash-merged as `40f8ba8`.
-All seven remote checks also passed on HUR-012 implementation commit `5c55f5a` in
-[#18](https://github.com/iarjunganesh/hur/pull/18); subsequent documentation commits need their own checks.
+All seven remote checks also passed on final head `900bc47` in
+[#18](https://github.com/iarjunganesh/hur/pull/18), squash-merged as `398dba0`.
 [Verification history](docs/engineering/sessions.md).
 
 ### Added
 
-- **Lifecycle state machines (HUR-012, in review in [#18](https://github.com/iarjunganesh/hur/pull/18)).** Exact-pinned XState models task progress through pure
+- **Development dependencies.** Updated Playwright to 1.66.0 and Node types to 26.6.12;
+  `npm run check` passed 78 tests and the Chromium browser suite passed 21 tests.
+- **Documentation audit.** Clarified what is merged, what remains local and where hosting is
+  planned; retained historical results and the model measurements. Checked with repository
+  documentation checks and Markdown lint.
+- **Bundled embedding worker (HUR-002, PR 7 work).** Transformers.js and its ONNX
+  runtime are served from the export; opt-in model inference runs in a worker. Local Chromium
+  exercised real inference and failure fallback; `npm run check` passed 78 tests with full domain
+  and task-machine coverage, and `npm run test:browser` passed 21 tests. The worker now fixes the
+  remote path to the model revision, including the tokenizer metadata probe; a Chromium regression
+  test and real inference checked it. A dedicated-worker origin false positive is suppressed:
+  Chromium confirmed the worker message origin is empty, and all 21 browser tests passed.
+  The Engineering diagram describes the pinned metadata request; a browser test checks its detail.
+  See the [measurements](docs/product/plan.md#pr-7-transformersjs-bundled-and-measured-hur-002).
+- **Lifecycle state machines (HUR-012, merged in [#18](https://github.com/iarjunganesh/hur/pull/18)).** Exact-pinned XState models task progress through pure
   snapshots with an evidence guard; workflow status is derived from required-task snapshots.
   Generated graph paths from each task state, self-transitions and rejected verification are
   tested. Immutable domain functions, browser-storage shape and simulated workspace permissions

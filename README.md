@@ -34,8 +34,9 @@
   <img src="https://img.shields.io/badge/model-multilingual--e5--small-FFD21E?logo=huggingface&logoColor=black" alt="Embedding model: multilingual-e5-small">
   <img src="https://img.shields.io/badge/tests-node%3Atest-339933?logo=nodedotjs&logoColor=white" alt="Tests: the Node.js test runner">
 </p>
-<p align="center"><sub>Every pin is exact and on its latest stable release. After each release a
-reviewed pull request moves them on (<a href="docs/engineering/releasing.md">release guide</a>).</sub></p>
+<p align="center"><sub>Dependencies are pinned exactly; a reviewed pull request refreshes them
+after each release (<a href="docs/engineering/releasing.md">release guide</a>). Some pins may
+lag the latest stable versions between refreshes.</sub></p>
 </details>
 
 ## Quick start
@@ -67,8 +68,9 @@ This screenshot predates the Next.js migration; see the [capture notes](docs/des
 - **Workforce** summarises the eight fictional employees and their workflows. The separate
   [100-person dataset](huggingface/dataset/README.md) is generated from a fixed seed.
 - **Policies** finds fictional Swedish and English passages. Try `annual leave` or `semester`.
-  Semantic retrieval is opt-in and downloads model files. It was observed locally once before
-  the migration; real inference on the current export has not been checked.
+  Semantic retrieval is opt-in and downloads model files. The HUR-002 worker was
+  compared with the keyword baseline in a local Chromium run; see the
+  [claim matrix](docs/product/claims.md).
 - **Business analysis** contains the fictional case study.
   The maintainer and analyst completed the [seven-case HR lifecycle UAT run](docs/lifecycle/UAT.md).
 
@@ -83,8 +85,8 @@ npm run test:browser
 ```
 
 `check` enforces 100% line, branch and function coverage for the domain rules and task machine.
-Playwright and axe check browser workflows and
-accessibility rules. `eval` is a five-case keyword smoke set. See the [claim matrix](docs/product/claims.md)
+Playwright and axe check browser workflows and accessibility rules. `eval` is a five-case
+keyword smoke set. See the [claim matrix](docs/product/claims.md)
 for what these checks support.
 
 Zod schemas validate the synthetic seed, saved progress, evidence references and policy-search
@@ -95,8 +97,7 @@ XState models each task's progress and evidence gate through pure snapshots, wit
 actors. Workflow status is derived from the required tasks' snapshots. Generated graph paths
 exercise reporting, verification, returning and reopening; browser storage keeps the same shape
 and key. Task owners must still wait for HR to reopen verified work before resubmitting.
-This lifecycle-machine layer is under review in [#18](https://github.com/iarjunganesh/hur/pull/18);
-the Next.js export and Zod boundaries are already merged.
+The lifecycle-machine layer merged in [#18](https://github.com/iarjunganesh/hur/pull/18).
 
 ## Documentation
 
