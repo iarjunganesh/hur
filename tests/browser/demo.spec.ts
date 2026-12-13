@@ -190,6 +190,32 @@ test('keyword search returns English and Swedish policy passages', async ({page}
   }
 });
 
+test('malformed seed data is rejected before rendering the workspace', async ({page}) => {
+  await page.route('**/data/seed.json', route => route.fulfill({
+    contentType: 'application/json', body: JSON.stringify({...seed, synthetic: false}),
+  }));
+  await page.goto('/');
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('synthetic demo data could not be loaded');
+  await expect(page.locator('.case-panel')).toHaveCount(0);
+});
+
+test('search validation blocks overlong questions and unknown modes even when HTML constraints are bypassed', async ({page}) => {
+  await page.goto('/#knowledge');
+  const query = page.getByRole('searchbox', {name: 'Example policy question'});
+  await expect(query).toBeVisible();
+  await query.evaluate((element: HTMLInputElement) => { element.value = 'z'.repeat(251); });
+  await button(page, 'Search policies').click();
+  await expect(page.locator('#results')).toHaveText('Search questions must be at most 250 characters.');
+  await expect(page.locator('#results article')).toHaveCount(0);
+  await query.fill('semester');
+  await page.getByLabel('Search method').evaluate((element: HTMLSelectElement) => {
+    element.add(new Option('Unknown', 'unknown', true, true));
+  });
+  await button(page, 'Search policies').click();
+  await expect(page.locator('#results')).toHaveText('Choose a valid search method.');
+  await expect(page.locator('#results article')).toHaveCount(0);
+});
+
 test('the first Tab reaches the skip link and Enter focuses the current view', async ({page}) => {
   await page.goto('/#engineering');
   const main = page.getByRole('main');

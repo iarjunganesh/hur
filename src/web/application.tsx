@@ -2,6 +2,7 @@
 
 import {useEffect, useRef, useState} from 'react';
 import type {Seed} from './lib/domain.ts';
+import {SeedSchema} from './lib/schemas.ts';
 import {newWorkspace, restoreWorkspace} from './lib/workspace.ts';
 import type {Workspace} from './lib/workspace.ts';
 import {Lifecycle} from './lifecycle.tsx';
@@ -28,7 +29,7 @@ function readRoute(): Route {
 async function loadSession(signal: AbortSignal): Promise<Session> {
   const response = await fetch('/data/seed.json', {signal});
   if (!response.ok) throw new Error('Seed unavailable');
-  const seed = await response.json() as Seed;
+  const seed = SeedSchema.parse(await response.json());
   const workspace = newWorkspace(seed);
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(storageKey) ?? 'null');

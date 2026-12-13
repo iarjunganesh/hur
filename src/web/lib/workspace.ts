@@ -1,9 +1,10 @@
-import {AUDIT_LIMIT, EVIDENCE_MAX_LENGTH, restoreAudit, restoreWorkflows, transitionTask} from './domain.ts';
+import {AUDIT_LIMIT, restoreWorkflows, transitionTask} from './domain.ts';
 import type {AuditEntry, Seed, Workflow} from './domain.ts';
+import {CaseDetailsSchema, DemoReferenceSchema, NotesSchema, ReturnReasonSchema, ReviewNoteSchema, SavedEventSchema, SavedWorkspaceSchema} from './schemas.ts';
+import type {CaseDetails, ReturnReason} from './schemas.ts';
 
-export const RETURN_REASONS = ['Evidence missing', 'Evidence incomplete', 'Evidence disputed'] as const;
-export type ReturnReason = (typeof RETURN_REASONS)[number];
-export interface CaseDetails { id: string; kind: string; employee: string; date: string }
+export {RETURN_REASONS} from './schemas.ts';
+export type {CaseDetails, ReturnReason} from './schemas.ts';
 export interface ReviewNote { submitted?: string; reason?: ReturnReason }
 interface WorkspaceEvent extends AuditEntry { actor?: string; reason?: ReturnReason }
 export interface Workspace {
@@ -19,17 +20,9 @@ export function newWorkspace(seed: Seed): Workspace {
 
 export const taskKey = (workflow: string, task: string): string => `${workflow}/${task}`;
 export const isDemoReference = (value: string): boolean =>
-  value.length <= EVIDENCE_MAX_LENGTH && /^DEMO-[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(value);
+  DemoReferenceSchema.safeParse(value).success;
 export const isReturnReason = (value: unknown): value is ReturnReason =>
-  RETURN_REASONS.some(reason => reason === value);
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  value !== null && typeof value === 'object' && !Array.isArray(value);
-
-function isDate(value: unknown): value is string {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const date = new Date(value);
-  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
-}
+  ReturnReasonSchema.safeParse(value).success;
 
 function instantiate(seed: Seed, entry: CaseDetails): Workflow | undefined {
   const template = seed.workflows.find(workflow => workflow.kind === entry.kind);
@@ -41,7 +34,7 @@ function instantiate(seed: Seed, entry: CaseDetails): Workflow | undefined {
 }
 
 export function createCase(seed: Seed, workspace: Workspace, kind: string, employee: string, date: string): string {
-  if (!isDate(date)) throw new Error('Choose a valid effective date.');
+  if (!CaseDetailsSchema.shape.date.safeParse(date).success) throw new Error('Choose a valid effective date.');
   if (workspace.cases.length >= 100) throw new Error('This workspace holds up to 100 additional cases.');
   if (workspace.workflows.some(c => c.kind === kind && c.employee === employee)) {
     throw new Error('This person already has a case of that type.');
@@ -56,13 +49,12 @@ export function createCase(seed: Seed, workspace: Workspace, kind: string, emplo
 }
 
 export function restoreWorkspace(raw: unknown, seed: Seed): Workspace | null {
-  if (!isRecord(raw)) return null;
+  const parsed = SavedWorkspaceSchema.safeParse(raw);
+  if (!parsed.success) return null;
+  const saved = parsed.data;
   const workspace = newWorkspace(seed);
-  if (raw.cases !== undefined) {
-    if (!Array.isArray(raw.cases) || raw.cases.length > 100) return null;
-    for (const entry of raw.cases) {
-      if (!isRecord(entry) || typeof entry.kind !== 'string' || typeof entry.employee !== 'string'
-        || !isDate(entry.date)) return null;
+  if (saved.cases !== undefined) {
+    for (const entry of saved.cases) {
       try {
         if (createCase(seed, workspace, entry.kind, entry.employee, entry.date) !== entry.id) return null;
       } catch {
@@ -70,7 +62,7 @@ export function restoreWorkspace(raw: unknown, seed: Seed): Workspace | null {
       }
     }
   }
-  const workflows = restoreWorkflows(raw.workflows, workspace.workflows);
+  const workflows = restoreWorkflows(saved.workflows, workspace.workflows);
   if (!workflows) return null;
   // A verified task must carry a reference that live verification would accept.
   if (workflows.some(workflow => workflow.tasks.some(task => task.status === 'verified' && !isDemoReference(task.evidence ?? '')))) {
@@ -78,21 +70,24 @@ export function restoreWorkspace(raw: unknown, seed: Seed): Workspace | null {
   }
   workspace.workflows = workflows;
   const actors = new Set(['HR reviewer', ...seed.workflows.flatMap(workflow => workflow.tasks.map(task => task.owner))]);
-  if (Array.isArray(raw.audit)) workspace.audit = raw.audit.flatMap((entry: unknown) => {
-    const event = restoreAudit([entry])[0];
-    if (!event || !isRecord(entry)) return [];
+  if (Array.isArray(saved.audit)) workspace.audit = saved.audit.flatMap((entry: unknown) => {
+    const parsedEvent = SavedEventSchema.safeParse(entry);
+    if (!parsedEvent.success) return [];
+    const event = parsedEvent.data;
     return [{
       ...event,
-      actor: typeof entry.actor === 'string' && actors.has(entry.actor) ? entry.actor : undefined,
-      reason: isReturnReason(entry.reason) ? entry.reason : undefined,
+      actor: typeof event.actor === 'string' && actors.has(event.actor) ? event.actor : undefined,
+      reason: isReturnReason(event.reason) ? event.reason : undefined,
     }];
   }).slice(-AUDIT_LIMIT);
-  const notes = isRecord(raw.notes) ? raw.notes : {};
+  const parsedNotes = NotesSchema.safeParse(saved.notes);
+  const notes = parsedNotes.success ? parsedNotes.data : {};
   for (const workflow of workflows) {
     for (const task of workflow.tasks) {
       const key = taskKey(workflow.id, task.id);
-      const note = notes[key];
-      if (!isRecord(note)) continue;
+      const parsedNote = ReviewNoteSchema.safeParse(notes[key]);
+      if (!parsedNote.success) continue;
+      const note = parsedNote.data;
       if (task.status === 'reported' && typeof note.submitted === 'string' && isDemoReference(note.submitted)) {
         workspace.notes[key] = {submitted: note.submitted};
       }

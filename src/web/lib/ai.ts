@@ -3,6 +3,7 @@
 // licence of its own; the base model, intfloat/multilingual-e5-small, is MIT (read 2026-12-05).
 // Validate model loading, latency and licence again before any production or publication use.
 import {dot, type Policy, type Scored} from './domain.ts';
+import {SearchQuerySchema} from './schemas.ts';
 
 export const MODEL = 'Xenova/multilingual-e5-small';
 export const REVISION = '761b726dd34fb83930e26aab4e9ac3899aa1fa78';
@@ -24,6 +25,7 @@ let corpusCache: {key: string; vectors: number[][]} | undefined;
  * similarities, not calibrated confidence; nothing is generated and no policy decision is made.
  */
 export async function semanticSearch(query: string, policies: Policy[]): Promise<Array<Scored<Policy>>> {
+  query = SearchQuerySchema.parse(query);
   if (!query.trim()) return [];
   extractorPromise ??= (import(/* webpackIgnore: true */ /* turbopackIgnore: true */ LIBRARY) as Promise<TransformersModule>)
     .then(({env, pipeline}) => {

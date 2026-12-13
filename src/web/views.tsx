@@ -6,6 +6,7 @@ import {MODEL, REVISION, semanticSearch} from './lib/ai.ts';
 import {EVIDENCE_GATE, OFFBOARDING, SYSTEM} from './lib/diagrams.ts';
 import type {Diagram} from './lib/diagrams.ts';
 import type {Workspace} from './lib/workspace.ts';
+import {SearchInputSchema} from './lib/schemas.ts';
 
 function Heading({title, description}: Readonly<{title: string; description: string}>) {
   return <div className="page-title"><h1>{title}</h1><p>{description}</p></div>;
@@ -78,8 +79,14 @@ export function PolicyLibrary({policies}: Readonly<{policies: Policy[]}>) {
   async function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const text = String(data.get('query') ?? '');
-    const semantic = data.get('mode') === 'semantic';
+    const input = SearchInputSchema.safeParse({query: data.get('query'), mode: data.get('mode')});
+    if (!input.success) {
+      setResult(undefined);
+      setMessage(input.error.issues[0]!.message);
+      return;
+    }
+    const {query: text, mode} = input.data;
+    const semantic = mode === 'semantic';
     setBusy(true);
     setResult(undefined);
     setMessage(semantic ? 'Loading model and retrieving passages…' : 'Searching…');
@@ -156,7 +163,7 @@ export function Engineering() {
       <li>No production authentication, server persistence or live HRIS integration.</li>
       <li>Evidence is a simulated reference.</li>
       <li>Node tests cover every line and branch of the pure domain rules. Playwright and axe check the five views and offline demo flows. Model testing remains pending.</li>
-      <li>Zod, XState and PostgreSQL with pgvector are planned.</li>
+      <li>Zod validates seed data, saved progress, evidence and search input. XState and PostgreSQL with pgvector are planned.</li>
     </ul></div>
     <section className="card"><h2>How evidence gates closure</h2><DiagramFigure diagram={EVIDENCE_GATE} /></section>
     <section className="card"><h2>How the site runs today</h2><DiagramFigure diagram={SYSTEM} /></section>

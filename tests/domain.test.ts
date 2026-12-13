@@ -95,4 +95,8 @@ test('a query of stop words or punctuation only finds nothing', () => {
   assert.deepEqual(lexicalSearch('how do I', seed.policies), []);
   assert.deepEqual(lexicalSearch('?! —', seed.policies), []);
 });
+test('keyword queries enforce the 250-character boundary without truncation', () => {
+  assert.deepEqual(lexicalSearch('z'.repeat(250), seed.policies), []);
+  assert.throws(() => lexicalSearch('z'.repeat(251), seed.policies), /at most 250/);
+});
 test('dot product', () => { assert.equal(dot([1, 0], [1, 1]), 1); assert.throws(() => dot([1], [1, 2]), /dimension/); });

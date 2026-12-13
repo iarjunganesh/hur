@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" role="img" aria-labelledby="title desc">
   <title id="title">HuR technology boundaries: built today and planned</title>
-  <desc id="desc">TypeScript, Next.js and React build the static application. Pure TypeScript business rules and a Transformers.js adapter are implemented. Zod and XState are planned. Browser storage precedes local PostgreSQL with pgvector. Python, PyTorch and Hugging Face research are planned after the keyword smoke set. Dashed outlines mark planned technology.</desc>
+  <desc id="desc">TypeScript, Next.js and React build the static application. Pure TypeScript business rules, Zod boundary schemas and a Transformers.js adapter are implemented. XState is planned. Browser storage precedes local PostgreSQL with pgvector. Python, PyTorch and Hugging Face research are planned after the keyword smoke set. Dashed outlines mark planned technology.</desc>
   <!-- Hand-placed master; scripts/render-assets.ts writes the -light and -dark variants.
        The statuses are copied from docs/engineering/decisions/004-typescript-and-target-stack.md and
        docs/product/plan.md. When a layer ships, make its chips solid here and there. -->
@@ -58,9 +58,9 @@ text { font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Aria
   <rect class="row" x="60" y="216" width="1080" height="80" rx="14"/>
   <text class="layer" x="90" y="262">Business logic</text>
   <rect class="built" x="360" y="238" width="118" height="36" rx="18"/><text class="chip chip-built" x="419" y="262" text-anchor="middle">TypeScript</text>
-  <rect class="planned" x="490" y="238" width="60" height="36" rx="18"/><text class="chip" x="520" y="262" text-anchor="middle">Zod</text>
+  <rect class="built" x="490" y="238" width="60" height="36" rx="18"/><text class="chip chip-built" x="520" y="262" text-anchor="middle">Zod</text>
   <rect class="planned" x="562" y="238" width="84" height="36" rx="18"/><text class="chip" x="604" y="262" text-anchor="middle">XState</text>
-  <text class="status" x="1110" y="262" text-anchor="end">Domain rules built; Zod in PR 5, XState in PR 6</text>
+  <text class="status" x="1110" y="262" text-anchor="end">Rules and schemas built; XState in PR 6</text>
 
   <!-- AI inference -->
   <rect class="row" x="60" y="312" width="1080" height="80" rx="14"/>

@@ -83,6 +83,10 @@ npm run test:browser
 accessibility rules. `eval` is a five-case keyword smoke set. See the [claim matrix](docs/product/claims.md)
 for what these checks support.
 
+Zod schemas validate the synthetic seed, saved progress, evidence references and policy-search
+input. Invalid seed data blocks the workspace; malformed saved workflows restore the synthetic
+defaults with a notice. Optional history and notes retain only valid entries, as before.
+
 ## Documentation
 
 - The [architecture](docs/engineering/architecture/overview.md) covers the Next.js and React static
