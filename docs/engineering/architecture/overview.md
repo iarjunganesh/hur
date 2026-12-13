@@ -36,8 +36,8 @@ reader reaches the same text, and the image regions are hidden from assistive te
 - **The UI** (`src/web/application.tsx`) renders five hash-routed views. The lifecycle workspace has a case
   queue, simulated owner and reviewer views, and case history. `workspace.ts` restores local state
   against synthetic templates. The user can reset it, and malformed saved state is discarded.
-- **The embedding adapter** (`src/web/lib/ai.ts`) starts a worker only on opt-in in the HUR-002
-  branch. The build bundles the pinned Transformers.js package and serves its
+- **The embedding adapter** (`src/web/lib/ai.ts`) starts a worker only on opt-in.
+  The build bundles the pinned Transformers.js package and serves its
   ONNX runtime locally. Its fixed remote path pins model files and tokenizer metadata to the same
   revision; see [measurements and limitations](../../product/plan.md#pr-7-transformersjs-bundled-and-measured-hur-002).
   Transformers.js's WASM cache is off so the CSP need not allow a `blob:` script.
@@ -45,19 +45,24 @@ reader reaches the same text, and the image regions are hidden from assistive te
   with its response headers in `.vercel/output/`. The local server reads that artifact and
   enforces the document-specific policy.
   [ADR-009](../decisions/009-static-export-csp.md)
+- **Local database mode** is opt-in. The same repository interface has a browser
+  storage implementation and a local PostgreSQL implementation behind a Next.js endpoint.
+  Commands execute against locked, versioned state and are recorded separately as append-only
+  events. The browser worker can send synthetic policy vectors to pgvector for similarity search.
+  This local mode has no authentication and does not use the static export's CSP packaging.
 - Do not enter personal data: the prototype is for synthetic data only.
 
 ## Target
 
 [ADR-004](../decisions/004-typescript-and-target-stack.md) sets the target, and
 the [delivery plan](../../product/plan.md) the order. Solid chips show components in this
-checkout, including HUR-002 branch work; dashed chips show planned work.
+checkout; dashed chips show planned work.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="stack-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="stack-light.svg">
-    <img width="100%" src="stack-light.svg" alt="TypeScript, Next.js and React build the static application. TypeScript domain rules, Zod boundary schemas, XState task machines and the opt-in Transformers.js adapter are implemented. PostgreSQL, pgvector and Python research are planned.">
+    <img width="100%" src="stack-light.svg" alt="TypeScript, Next.js and React build the static application. Domain rules, Zod, XState and the opt-in Transformers.js adapter are implemented. PostgreSQL and pgvector are available in local mode; Python research is planned.">
   </picture>
 </p>
 
@@ -73,10 +78,10 @@ checkout, including HUR-002 branch work; dashed chips show planned work.
 
 ## Extension seams
 
-- **State.** Put browser state behind a repository interface, then add an authenticated server
-  API with PostgreSQL transactions. Never rely on client-side controls for authorization.
-- **Contracts.** Zod validates the browser boundaries; version contracts and add server-side
-  validation, event IDs and idempotency before any real integration.
+- **State.** Add authenticated roles before any real integration. Never rely on client-side
+  controls for authorization; the local prototype's roles are simulated.
+- **Contracts.** Zod validates browser boundaries and local server commands; version contracts
+  and add authenticated event IDs and idempotency before any real integration.
 - **Evidence.** Define the expected effect of each task, and bind a receipt to the task, the
   subject, a correlation ID and the attempt; a separate observer checks the effect. The simulated
   reference in the demo does not meet this future contract.

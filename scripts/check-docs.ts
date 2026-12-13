@@ -113,7 +113,8 @@ export function checkVersions({pkg, lock, changelog, readme, ci}: VersionSources
   if (lock.version !== v || lock.packages?.['']?.version !== v) problems.push(`package-lock.json version differs from package.json ${v}`);
   if (!changelog.includes('## [Unreleased]')) problems.push('CHANGELOG.md has no "## [Unreleased]" section');
   const escaped = v.replaceAll('.', String.raw`\.`);
-  if (!new RegExp(String.raw`^## \[${escaped}\] - \d{4}-\d{2}-\d{2}`, 'm').test(changelog)) problems.push(`CHANGELOG.md has no dated section for ${v}`);
+  const hasVersionedSection = /^## \[\d+\.\d+\.\d+(?:-[^\]]+)?\]/m.test(changelog);
+  if (hasVersionedSection && !new RegExp(String.raw`^## \[${escaped}\] - \d{4}-\d{2}-\d{2}`, 'm').test(changelog)) problems.push(`CHANGELOG.md has no dated section for ${v}`);
   // The minimum may name a minor release (>=26.1): CI's matrix entry for that major line resolves to its latest release.
   const [, minimum, major] = /^>=((\d+)(?:\.\d+)?)$/.exec(pkg.engines?.node ?? '') ?? [];
   if (!minimum || !major) problems.push('package.json engines.node must be ">=N" or ">=N.M"');

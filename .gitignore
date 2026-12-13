@@ -5,6 +5,7 @@ node_modules/
 /public/lib/
 # Next.js build and static export
 /.next/
+/.next-db/
 /out/
 /next-env.d.ts
 *.tsbuildinfo

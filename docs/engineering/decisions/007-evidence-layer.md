@@ -1,7 +1,8 @@
 # ADR-007: An evidence layer between HR, IT and payroll
 
 **Accepted 2026-12-10.** The maintainer chose this position for HuR. The evidence layer, its
-connectors and its agents are **planned, not built**: today's code is the static demo that
+connectors and its agents are **planned, not built**. Today's synthetic prototype includes a
+static demo and an opt-in local database mode proposed in PR 8, as
 [ADR-004](004-typescript-and-target-stack.md) describes. [Claim boundary](../../product/claims.md).
 
 ## Decision

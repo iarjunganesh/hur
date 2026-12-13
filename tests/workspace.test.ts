@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {actOnTask, createCase, newWorkspace, restoreWorkspace} from '../src/web/lib/workspace.ts';
+import {actOnTask, applyWorkspaceCommand, createCase, newWorkspace, restoreWorkspace} from '../src/web/lib/workspace.ts';
 import type {Seed} from '../src/web/lib/domain.ts';
 import {DemoReferenceSchema, EvidenceReferenceSchema, SearchInputSchema, SeedSchema} from '../src/web/lib/schemas.ts';
 
@@ -16,6 +16,21 @@ function saved(): Record<string, any> {
 }
 const task = (state: Record<string, any>, workflow: string, id: string): Record<string, any> =>
   state.workflows.find((item: Record<string, any>) => item.id === workflow).tasks.find((item: Record<string, any>) => item.id === id);
+
+test('workspace commands use the same evidence rules without mutating their input', () => {
+  const initial = newWorkspace(seed);
+  const snapshot = structuredClone(initial);
+  const created = applyWorkspaceCommand(seed, initial, {type: 'create', kind: 'Onboarding', employee: 'E01', date: '2027-01-15'});
+  assert.equal(created.caseId, 'W03');
+  assert.equal(created.workspace.audit.at(-1)?.to, 'created');
+  assert.deepEqual(initial, snapshot);
+  const reported = applyWorkspaceCommand(seed, initial, {type: 'task', workflow: 'W02', task: 'T1', action: 'submit', value: 'DEMO-IT-007'}).workspace;
+  assert.throws(() => applyWorkspaceCommand(seed, initial, {type: 'task', workflow: 'W02', task: 'T1', action: 'verify', value: 'invalid'}));
+  assert.throws(() => applyWorkspaceCommand(seed, initial, {type: 'task', workflow: 'W02', task: 'T1', action: 'verify', value: 'x', extra: true}));
+  const verified = applyWorkspaceCommand(seed, reported, {type: 'task', workflow: 'W02', task: 'T1', action: 'verify', value: ''}).workspace;
+  assert.equal(verified.workflows.find(w => w.id === 'W02')?.tasks.find(t => t.id === 'T1')?.evidence, 'DEMO-IT-007');
+  assert.deepEqual(applyWorkspaceCommand(seed, verified, {type: 'reset'}).workspace, initial);
+});
 
 test('verified work must be reopened before a task owner can resubmit or HR can verify it again', () => {
   const workspace = newWorkspace(seed);

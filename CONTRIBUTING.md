@@ -12,7 +12,7 @@ short version.
 
 Install [Node.js](https://nodejs.org/) 26 (the current LTS) or later. No accounts or API keys are
 needed. The lockfile pins the application and development dependencies, including Next.js, React,
-Zod and XState. The HUR-002 worker also pins Transformers.js.
+Zod, XState and Transformers.js.
 
 ```sh
 npm ci --ignore-scripts  # once, as in CI
@@ -20,6 +20,34 @@ npm run dev    # builds and serves the static export at http://localhost:3000
 ```
 
 The Next.js routes live in `src/app/`, and the React views and domain code live in `src/web/`.
+
+## Optional local database mode
+
+The static export above remains the default. For local server mode, use Docker and
+stable Node.js 26. The following PowerShell commands keep the password out of the command history;
+choose and remember a local password, and never enter real data:
+
+```powershell
+$secret = Read-Host 'Local database password' -AsSecureString
+$env:HUR_DB_PASSWORD = [System.Net.NetworkCredential]::new('', $secret).Password
+$env:HUR_DATABASE_URL = 'postgresql://hur:' + [uri]::EscapeDataString($env:HUR_DB_PASSWORD) + '@127.0.0.1:54329/hur'
+docker compose -f scripts\db\compose.yml up -d --wait
+npm run dev:database
+```
+
+Open <http://127.0.0.1:3000>. Stop the server with Ctrl+C and stop the database with
+`docker compose -f scripts\db\compose.yml stop`. The named volume persists; changing the password
+variable later does not change the password already stored in that volume. Re-enter the same password
+in each new shell. Do not remove the volume unless its data can be discarded. The server and database
+listen only on loopback; connection URLs cannot override the host in query parameters. Roles are
+simulated, and the mode is not production security.
+
+The database tests require a **dedicated empty database named `hur_test`**, never an existing
+workspace. Set `HUR_TEST_DATABASE_URL` to that database and run `npm run test:postgres`.
+The separate browser integration test also needs `HUR_DATABASE_URL` set to the same test database,
+`HUR_TEST_SERVER_URL` set to the loopback test server and `npm run test:database:browser`.
+`npm run test:database:model` uses another empty test database and downloads the opt-in model
+to exercise actual embeddings; it is a smoke check rather than a benchmark.
 
 ## Licences of your contribution
 

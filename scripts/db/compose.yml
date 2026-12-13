@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: pgvector/pgvector:1.0.0-pg19@sha256:982950097fbc56a7e66f3e2a064d767c7421bd58cf879d9ea1e4be403e2bb837
+    environment:
+      POSTGRES_USER: hur
+      POSTGRES_DB: hur
+      POSTGRES_PASSWORD: ${HUR_DB_PASSWORD:?Set HUR_DB_PASSWORD before starting PostgreSQL}
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - hur-postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hur -d hur"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  hur-postgres:

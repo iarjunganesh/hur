@@ -17,8 +17,9 @@ offboarding workflows, and English/Swedish policy retrieval with a keyword basel
 opt-in in-browser embedding model. Next.js and React export the TypeScript prototype to static files.
 Zod validates seed data, saved progress, evidence and search input, with schema-inferred types.
 XState models task progress and evidence-gated transitions using pure snapshots.
-The prototype has no application server, accounts or database. The remaining stack
-(PostgreSQL with pgvector, department agents over A2A, Python research tooling)
+The static export has no application server, accounts or database. The opt-in local
+server mode uses PostgreSQL and pgvector; it has no authentication and is for synthetic data only.
+The remaining stack (department agents over A2A, Python research tooling)
 is planned in
 [ADR-004](docs/engineering/decisions/004-typescript-and-target-stack.md) and arrives one pull request at a
 time ([`docs/product/plan.md`](docs/product/plan.md)). Its direction is an evidence layer between
@@ -92,6 +93,8 @@ npm run check          # files, types, build, docs, site safety, contrast, diagr
 npm run eval           # keyword-retrieval smoke set (5 synthetic cases; not a benchmark)
 npm run lint:md        # markdownlint, as CI's Documentation job runs it (downloads the linter)
 npm run dev            # build, then serve the export with its CSP at http://localhost:3000
+npm run dev:database   # opt-in local Next.js server; configure Docker and HUR_DATABASE_URL first
+npm run test:postgres  # requires a dedicated empty hur_test database
 npm run typecheck      # tsc over scripts/, tests/ and src/ (no output)
 npm run build          # export to out/ and package the static deployment in .vercel/output/
 npm run render         # write the light and dark variants of every SVG master (banner and diagrams)
@@ -110,8 +113,8 @@ master, never its `-light` or `-dark` variant or its copy in `public/assets/diag
 `npm run render`; if the master's layout moved, move its clickable regions in
 `src/web/lib/diagrams.ts` too. Change the workforce generator, never
 `huggingface/dataset/workforce.csv`, then run `npm run generate:workforce`. Diagrams are theme-aware
-SVG, never Mermaid. Every dependency, Node.js line and Action is on its latest stable release; the
-refresh after each release keeps it so ([docs/engineering/releasing.md](docs/engineering/releasing.md)).
+SVG, never Mermaid. Dependencies, Node.js and Actions are pinned; the post-release refresh proposes
+stable updates for review ([docs/engineering/releasing.md](docs/engineering/releasing.md)).
 
 ## Definition of done
 
@@ -131,7 +134,7 @@ A change is done when:
 
 | Path | What it holds |
 | --- | --- |
-| `src/` | Next.js routes in `app/`, React views in `web/`, and domain rules, task machine and embedding adapter in `web/lib/` |
+| `src/` | Next.js routes in `app/`, local PostgreSQL repository in `server/`, React views in `web/`, and domain rules, task machine and embedding adapter in `web/lib/` |
 | `public/` | Static inputs copied into the export: styles, synthetic seed, brand, diagram copies, manifest, robots and sitemap |
 | `scripts/` | TypeScript run by Node: the local server, the checks (`check*.ts`), the SVG renderer, the workforce generator, the name-list derivation, the evaluation, the session CLI, release notes, the dependency refresh and the attribution check; `lib/` holds their shared helpers |
 | `tests/` | Node test runner suites for the domain rules and scripts, and Playwright and axe suites for the browser |

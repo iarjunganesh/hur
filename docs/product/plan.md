@@ -26,8 +26,8 @@ changes before the subsequent schema and state-machine work.
 | PR 4 | Local lifecycle platform and a redesigned workspace, then Next.js and React static export | HUR-006 | Local platform merged in [#14](https://github.com/iarjunganesh/hur/pull/14) as `6f45337`. Static export merged in [#16](https://github.com/iarjunganesh/hur/pull/16) as `916fbf6`. |
 | PR 5 | Zod at every boundary | HUR-011 | [#17](https://github.com/iarjunganesh/hur/pull/17) merged as `40f8ba8`; all seven checks passed on `e245477` |
 | PR 6 | XState for the task and workflow lifecycle | HUR-012 | [#18](https://github.com/iarjunganesh/hur/pull/18) merged as `398dba0`; all seven checks passed on `900bc47` |
-| PR 7 | Transformers.js bundled, in a worker, and measured | HUR-002 | [#19](https://github.com/iarjunganesh/hur/pull/19) open |
-| PR 8 | PostgreSQL and pgvector, local first | HUR-006 | Planned; hosting needs approval |
+| PR 7 | Transformers.js bundled, in a worker, and measured | HUR-002 | [#19](https://github.com/iarjunganesh/hur/pull/19) merged as `4aa110d`; seven checks passed on `31b2b62` |
+| PR 8 | PostgreSQL and pgvector, local first | HUR-006 | Local implementation in review in [#20](https://github.com/iarjunganesh/hur/pull/20); hosting needs approval |
 | PR 11 | Department agents over A2A, local first ([ADR-008](../engineering/decisions/008-department-agents-a2a.md)) | HUR-007 | Planned; added 2026-12-10, runs after PR 8 |
 | PR 9 | Python research and evaluation | HUR-008 | Planned |
 | PR 10 | Deployment and the custom domain | HUR-005 | Planned; needs approval |
@@ -110,7 +110,7 @@ were observed in that run. In that run, Transformers.js probed tokenizer metadat
 despite pinned file downloads. The worker now fixes its remote path to the model revision; a
 subsequent Chromium run observed pinned tokenizer requests and the same five top results. A
 browser regression test checks the metadata request. Held-out evaluation is PR 9. The worker
-and its measurements are branch work, not merged into `main`. Transformers.js 4.3.2
+and its measurements were merged in #19. Transformers.js 4.3.2
 pins an ONNX Runtime Web 1.31.0 development build; stable 1.31.1 exists but is not the runtime
 specified by this library version.
 
@@ -121,6 +121,14 @@ repository interface that the browser-storage version also implements. Workflow 
 server-side, append-only table; policy embeddings move to pgvector. **Hosting is a separate
 decision:** a hosted database is an account and possibly a cost, so it waits for the maintainer.
 Until then any deployed site stays static.
+
+On 2026-12-13 the maintainer chose a separate opt-in local database-backed server mode. The static
+export continues to use browser storage; neither mode is implemented as a user-visible storage
+switch. The proposed code connects the local Next.js server to a PostgreSQL repository, validates
+commands in transactions, records append-only events and searches opt-in embeddings with pgvector.
+Container and Chromium tests checked synthetic vectors,
+and one real-model query returned its expected passage through pgvector. This is a smoke check,
+not a benchmark.
 
 ## PR 11: department agents over A2A (HUR-007)
 

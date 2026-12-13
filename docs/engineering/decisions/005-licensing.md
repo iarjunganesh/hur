@@ -41,7 +41,7 @@ The repository is public.
   - Next.js, React, React DOM, Zod and XState are MIT-licensed dependencies; browser code includes the
     application dependencies.
   - `@xstate/graph` (MIT) is a development-only path-testing dependency and is not shipped.
-  - In the HUR-002 branch, Transformers.js (Apache-2.0) is bundled and ONNX Runtime
+  - Transformers.js (Apache-2.0) is bundled and ONNX Runtime
     Web (MIT) is included in the export. The model is fetched from Hugging Face, not redistributed.
   - The Xenova conversion does not declare its own licence; the upstream base model declares MIT.
     Resolve conversion provenance and licensing before any model publication (AGENTS.md).
