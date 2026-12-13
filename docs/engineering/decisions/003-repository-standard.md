@@ -14,7 +14,7 @@
 - CI pins Actions to commit SHAs, disables credential persistence, and checks secrets, attribution,
   Markdown and tests. Dependabot opens security updates only. The static export packages the
   strict CSP and other response headers used by the local server. [ADR-009](009-static-export-csp.md)
-- The Node test runner enforces 100% domain line, branch and function coverage. Codecov receives
+- The Node test runner enforces 100% domain and task-machine line, branch and function coverage. Codecov receives
   `lcov.info`. SonarQube Cloud automatic analysis uses `.sonarcloud.properties`.
 - Use editable SVG masters with light and dark palettes. `npm run render` writes their variants.
   Checks enforce well-formed SVG, current variants, declared WCAG AA contrast and reduced motion.

@@ -31,14 +31,13 @@ What the site does to limit harm:
 - **Pattern checks.** `npm run check` scans public assets and application source for personal-data
   and secret shapes and hosts outside the allowlist. The export validates generated HTML
   separately for inline styles, event handlers and unexpected scripts.
-- **Bundled code.** Next.js, React, Zod and XState are exact-pinned in `package-lock.json`. Dependabot security
-  updates are enabled.
+- **Bundled code.** Next.js, React, Zod and XState are exact-pinned in `package-lock.json`.
+  The HUR-002 branch also pins Transformers.js. Dependabot security updates are enabled.
 
-The optional model mode loads JavaScript from cdn.jsdelivr.net and model files from Hugging Face.
-The library version and model revision are pinned, but a dynamic import cannot carry
-Subresource Integrity, so the CDN is trusted. Review provenance, integrity and licences before
-any production use. Production use would need its own threat model, authorization, privacy and
-legal assessment and operational controls.
+In the HUR-002 branch, the optional model mode loads the bundled library and ONNX runtime locally
+and model files from Hugging Face. A fixed remote path pins both model files and the tokenizer
+metadata probe. Review provenance, integrity and licences before production use, which also needs
+a threat model, authorization, privacy and legal assessment, and operational controls.
 
 ## Supported versions
 

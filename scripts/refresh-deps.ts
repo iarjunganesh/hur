@@ -9,7 +9,6 @@
  * - the exact dependencies in package.json (`@types/node` within the Node.js major);
  * - Node.js itself: the latest LTS major, in `engines`, the CI matrix, every workflow's
  *   `node-version` and the README;
- * - Transformers.js, which the browser imports from the CDN at an exact version (src/web/lib/ai.ts);
  * - the markdownlint-cli2 version `npm run lint:md` runs;
  * - every GitHub Action, pinned to the commit SHA of its latest release;
  * - the README badges that name those versions.
@@ -69,9 +68,6 @@ export function actionPins(workflow: string): ActionPin[] {
 export function replaceActionPin(workflow: string, pin: ActionPin, sha: string, tag: string): string {
   return workflow.split(`${pin.repo}@${pin.sha} # ${pin.tag}`).join(`${pin.repo}@${sha} # ${tag}`);
 }
-
-/** The Transformers.js version the browser imports from the CDN. */
-export const cdnVersion = (source: string): string | undefined => /@huggingface\/transformers@(\d+\.\d+\.\d+)/.exec(source)?.[1];
 
 /** Moves the Node.js major everywhere it is pinned: engines, CI matrix, workflows and README. */
 export function moveNodeMajor(text: string, from: number, to: number, kind: 'package' | 'ci' | 'workflow' | 'readme'): string {
@@ -157,7 +153,7 @@ if (isMain(import.meta.url)) {
 
   // One source at a time, on purpose: later updates edit the same files as earlier ones, and the
   // Node.js major must be known before @types/node is chosen.
-  const badgeLabels: Readonly<Record<string, string>> = {typescript: 'TypeScript', next: 'Next.js', react: 'React'};
+  const badgeLabels: Readonly<Record<string, string>> = {typescript: 'TypeScript', next: 'Next.js', react: 'React', '@huggingface/transformers': 'Transformers.js'};
   for (const [name, from] of Object.entries({...pkg.dependencies, ...pkg.devDependencies})) {
     await attempt(name, async () => {
       const to = latestStable(await npmVersions(name), name === '@types/node' ? nodeMajor : undefined);
@@ -166,18 +162,9 @@ if (isMain(import.meta.url)) {
       set('package.json', get('package.json').replace(`"${name}": "${from}"`, `"${name}": "${to}"`));
       const badge = badgeLabels[name];
       if (badge) set('README.md', get('README.md').split(`${badge}-${from}-`).join(`${badge}-${to}-`));
+      if (name === '@huggingface/transformers') notes.push('Transformers.js moved: check the opt-in model in a browser under the CSP before merging (HUR-002).');
     });
   }
-
-  await attempt('Transformers.js', async () => {
-    const from = cdnVersion(get('src/web/lib/ai.ts'));
-    const to = latestStable(await npmVersions('@huggingface/transformers'));
-    if (!from || !to || compare(to, from) <= 0) { unchanged.push(`Transformers.js ${from ?? 'unknown'}`); return; }
-    updates.push({name: 'Transformers.js (CDN)', from, to, where: 'src/web/lib/ai.ts, README badge'});
-    set('src/web/lib/ai.ts', get('src/web/lib/ai.ts').replace(`@huggingface/transformers@${from}`, `@huggingface/transformers@${to}`));
-    set('README.md', get('README.md').split(`Transformers.js-${from}-`).join(`Transformers.js-${to}-`));
-    notes.push('Transformers.js moved: check the opt-in model in a browser under the CSP before merging (HUR-002).');
-  });
 
   await attempt('markdownlint-cli2', async () => {
     const from = /markdownlint-cli2@(\d+\.\d+\.\d+)/.exec(pkg.scripts['lint:md'] ?? '')?.[1];
@@ -201,7 +188,7 @@ if (isMain(import.meta.url)) {
 
   await attempt('Embedding model', async () => {
     const {sha} = await json<{sha: string}>('https://huggingface.co/api/models/Xenova/multilingual-e5-small');
-    const pinned = /REVISION = '([0-9a-f]{40})'/.exec(get('src/web/lib/ai.ts'))?.[1];
+    const pinned = /REVISION = '([0-9a-f]{40})'/.exec(get('src/web/lib/ai-model.ts'))?.[1];
     notes.push(sha === pinned
       ? 'The embedding model revision is the latest.'
       : `The embedding model has a newer revision (${sha.slice(0, 7)}; pinned ${pinned?.slice(0, 7)}). Not moved: measure it first (HUR-002).`);

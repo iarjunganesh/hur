@@ -13,7 +13,6 @@
 import {existsSync, readFileSync} from 'node:fs';
 import {dirname, join, normalize} from 'node:path';
 import {ROOT, hasGit, indexedFiles, isMain, report, repositoryFiles} from './lib/repo.ts';
-import {cdnVersion} from './refresh-deps.ts';
 
 // Public documents that must not ship with unfinished markers.
 const PUBLIC_DOCS = ['README.md', 'CHANGELOG.md', 'SECURITY.md', 'CONTRIBUTING.md', 'docs/'];
@@ -164,7 +163,7 @@ if (isMain(import.meta.url)) {
       'Next.js': pkg.dependencies?.next,
       React: pkg.dependencies?.react,
       'Node.js': `${/\d+/.exec(pkg.engines?.node ?? '')?.[0] ?? '?'}_LTS`,
-      'Transformers.js': cdnVersion(read('src/web/lib/ai.ts')),
+      'Transformers.js': pkg.dependencies?.['@huggingface/transformers'],
     }),
     ...checkHandoff(read('HANDOFF.md')),
   );

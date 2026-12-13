@@ -36,8 +36,8 @@ Nothing is deployed by the tag. Once the Vercel project exists (PR 10 in
 release:
 
 - the npm dependencies, which stay exact pins (`@types/node` follows the Node.js major);
+  the HUR-002 branch adds Transformers.js to these pins;
 - Node.js, to the newest LTS line, in `engines`, the CI matrix, every workflow and the README;
-- Transformers.js, which the browser imports from the CDN at an exact version;
 - the markdownlint-cli2 version that `npm run lint:md` runs;
 - every GitHub Action, still pinned to a full commit SHA: the commit of its latest release;
 - the README badges that name those versions.

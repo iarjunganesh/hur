@@ -112,7 +112,7 @@ export function PolicyLibrary({policies}: Readonly<{policies: Policy[]}>) {
           <option value="lexical">Keyword baseline — offline</option>
           <option value="semantic">Hugging Face embeddings — opt in</option>
         </select>
-        <p className="muted">Semantic mode downloads about 120 MB of model files from external hosts and runs them in this browser.
+        <p className="muted">Semantic mode downloads about 135 MB of model files from external hosts and runs them in a browser worker.
           It always returns its three nearest passages, even for an unrelated question. Use fictional queries only.
           Model: {MODEL}, revision {REVISION.slice(0, 7)}.</p>
         <button type="submit" disabled={busy}>Search policies</button>
@@ -162,7 +162,7 @@ export function Engineering() {
     <div className="card"><h2>Engineering boundaries</h2><ul>
       <li>No production authentication, server persistence or live HRIS integration.</li>
       <li>Evidence is a simulated reference.</li>
-      <li>Node tests cover every line and branch of the pure domain rules and task machine, including generated lifecycle paths. Playwright and axe check the five views and offline demo flows. Embedding-model testing remains pending.</li>
+      <li>Node tests cover every line and branch of the pure domain rules and task machine, including generated lifecycle paths. Playwright and axe check the five views and offline demo flows. Real embedding inference has been checked locally in Chromium; broader evaluation remains pending.</li>
       <li>Zod validates seed data, saved progress, evidence and search input. XState models task progress and evidence-gated transitions. PostgreSQL with pgvector is planned.</li>
     </ul></div>
     <section className="card"><h2>How evidence gates closure</h2><DiagramFigure diagram={EVIDENCE_GATE} /></section>

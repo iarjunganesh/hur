@@ -2,10 +2,10 @@ import AxeBuilder from '@axe-core/playwright';
 import {expect, test} from '@playwright/test';
 import type {Page} from '@playwright/test';
 import packageInfo from '../../package.json' with {type: 'json'};
-import {LIBRARY} from '../../src/web/lib/ai.ts';
 import {newWorkspace, actOnTask} from '../../src/web/lib/workspace.ts';
 import seed from '../../public/data/seed.json' with {type: 'json'};
 import type {Seed} from '../../src/web/lib/domain.ts';
+import {MODEL, REVISION} from '../../src/web/lib/ai-model.ts';
 
 const views = [
   ['Workforce', 'Workforce overview'],
@@ -41,6 +41,13 @@ for (const [label, title] of views) {
     await checkAccessibility(page);
   });
 }
+
+test('the Engineering diagram describes pinned tokenizer metadata', async ({page}) => {
+  await page.goto('/');
+  await page.getByRole('link', {name: 'Engineering', exact: true}).click();
+  await button(page, 'Hugging Face').click();
+  await expect(page.getByText('Hugging Face serves model files and tokenizer metadata at the same pinned revision.')).toBeVisible();
+});
 
 async function submit(page: Page, owner: string, label: string, reference: string): Promise<void> {
   await button(page, 'Task owner').click();
@@ -276,24 +283,76 @@ test('the framework reloads the pre-migration workspace from the same storage ke
   await expect(page.getByRole('cell', {name: 'reported → verified'})).toBeVisible();
 });
 
-test('the optional browser module loads only after semantic search is submitted', async ({page}) => {
-  let imports = 0;
-  await page.route(LIBRARY, route => {
-    imports += 1;
-    return route.fulfill({
-      contentType: 'text/javascript',
-      headers: {'access-control-allow-origin': '*'},
-      body: 'export const env = {}; export const pipeline = async () => async () => ({data: [1, 0]});',
-    });
+test('the optional worker starts only after semantic search is submitted', async ({page}) => {
+  await page.addInitScript(() => {
+    let starts = 0;
+    Object.defineProperty(window, 'workerStarts', {get: () => starts});
+    Object.defineProperty(window, 'Worker', {value: class {
+      onmessage?: (event: {data: unknown}) => void;
+      constructor() { starts++; }
+      postMessage(request: {id: number; policies: Array<Record<string, unknown>>}) {
+        this.onmessage?.({data: {id: request.id, matches: request.policies.slice(0, 3).map(policy => ({...policy, score: 1}))}});
+      }
+    }});
   });
   await page.goto('/#knowledge');
   await button(page, 'Search policies').click();
   await expect(page.getByRole('status')).toContainText('Keyword overlap:');
-  expect(imports).toBe(0);
+  expect(await page.evaluate(() => Reflect.get(window, 'workerStarts'))).toBe(0);
   await page.getByLabel('Search method').selectOption('semantic');
-  expect(imports).toBe(0);
+  expect(await page.evaluate(() => Reflect.get(window, 'workerStarts'))).toBe(0);
   await button(page, 'Search policies').click();
   await expect(page.getByRole('status').getByRole('article')).toHaveCount(3);
   await expect(page.getByRole('status')).toContainText('Cosine similarity:');
-  expect(imports).toBe(1);
+  expect(await page.evaluate(() => Reflect.get(window, 'workerStarts'))).toBe(1);
+});
+
+test('a failed model download reports an error and keyword search remains usable', async ({page}) => {
+  await page.goto('/#knowledge');
+  await page.getByLabel('Search method').selectOption('semantic');
+  await button(page, 'Search policies').click();
+  await expect(page.getByRole('status')).toContainText('Model unavailable', {timeout: 30000});
+  await page.getByLabel('Search method').selectOption('lexical');
+  await button(page, 'Search policies').click();
+  await expect(page.getByRole('status')).toContainText('Keyword overlap:');
+});
+
+test('tokenizer metadata is requested at the pinned revision', async ({page, context}) => {
+  const requests: Array<{url: string; range: string | undefined}> = [];
+  await context.route(url => url.origin === 'https://huggingface.co', async route => {
+    const request = route.request();
+    requests.push({url: request.url(), range: request.headers().range});
+    await route.abort();
+  });
+  await page.goto('/#knowledge');
+  await page.getByLabel('Search method').selectOption('semantic');
+  await button(page, 'Search policies').click();
+  await expect(page.getByRole('status')).toContainText('Model unavailable', {timeout: 30000});
+  await expect.poll(() => requests.some(request => request.url.endsWith('/tokenizer_config.json'))).toBe(true);
+  expect(requests.filter(request => request.url.endsWith('/tokenizer_config.json'))).toEqual([
+    {url: `https://huggingface.co/${MODEL}/resolve/${REVISION}/tokenizer_config.json`, range: 'bytes=0-0'},
+  ]);
+  expect(requests.every(request => !request.url.includes('/resolve/main/'))).toBe(true);
+});
+
+test('a crashed embedding worker is restarted on retry', async ({page}) => {
+  await page.addInitScript(() => {
+    let starts = 0;
+    Object.defineProperty(window, 'Worker', {value: class {
+      onmessage?: (event: {data: unknown}) => void;
+      onerror?: () => void;
+      private readonly first = ++starts === 1;
+      terminate() {}
+      postMessage(request: {id: number; policies: Array<Record<string, unknown>>}) {
+        if (this.first) this.onerror?.();
+        else this.onmessage?.({data: {id: request.id, matches: request.policies.slice(0, 3).map(policy => ({...policy, score: 1}))}});
+      }
+    }});
+  });
+  await page.goto('/#knowledge');
+  await page.getByLabel('Search method').selectOption('semantic');
+  await button(page, 'Search policies').click();
+  await expect(page.getByRole('status')).toContainText('Model unavailable');
+  await button(page, 'Search policies').click();
+  await expect(page.getByRole('status').getByRole('article')).toHaveCount(3);
 });

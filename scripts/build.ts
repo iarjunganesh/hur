@@ -13,6 +13,11 @@ execFileSync(process.execPath, [require.resolve('next/dist/bin/next'), 'build'],
 });
 
 const exported = join(ROOT, 'out');
+const onnx = join(exported, 'onnx');
+mkdirSync(onnx, {recursive: true});
+for (const name of ['ort-wasm-simd-threaded.asyncify.mjs', 'ort-wasm-simd-threaded.asyncify.wasm']) {
+  cpSync(join(ROOT, 'node_modules', 'onnxruntime-web', 'dist', name), join(onnx, name));
+}
 const documents = new Map<string, string>();
 for (const file of readdirSync(exported, {encoding: 'utf8', recursive: true}).sort()) {
   if (!file.endsWith('.html')) continue;

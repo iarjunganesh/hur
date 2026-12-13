@@ -9,7 +9,7 @@ import {attributions} from '../scripts/check-attribution.ts';
 import {extract} from '../scripts/release-notes.ts';
 import {GENERATED} from '../scripts/lib/repo.ts';
 import {MASTERS, checkMaster, palette, variant, variantPath, wellFormedProblems} from '../scripts/render-assets.ts';
-import {actionPins, cdnVersion, isMajor, latestLtsMajor, latestStable, moveNodeMajor, renderReport, replaceActionPin} from '../scripts/refresh-deps.ts';
+import {actionPins, isMajor, latestLtsMajor, latestStable, moveNodeMajor, renderReport, replaceActionPin} from '../scripts/refresh-deps.ts';
 import {resolvePath} from '../scripts/server.ts';
 import {baseHeaders, CSP, documentPolicy, headersFor, outputConfig, scriptHashes} from '../scripts/lib/static-export.ts';
 
@@ -176,7 +176,6 @@ test('dependency refresh: versions, Node.js LTS, action pins and the report', ()
   const moved = replaceActionPin(workflow, pins[0]!, sha('c'), 'v8.0.0');
   assert.equal(moved.split(`actions/checkout@${sha('c')} # v8.0.0`).length, 3);
   assert.ok(moved.includes(`x/y@${sha('b')} # v1.0.0`));
-  assert.equal(cdnVersion("'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2'"), '4.3.2');
   assert.equal(moveNodeMajor('"node": ">=26"', 26, 28, 'package'), '"node": ">=28"');
   assert.equal(moveNodeMajor("node: ['26']\nnode-version: '26'", 26, 28, 'ci'), "node: ['28']\nnode-version: '28'");
   assert.equal(moveNodeMajor("node-version: '26'", 26, 28, 'workflow'), "node-version: '28'");
