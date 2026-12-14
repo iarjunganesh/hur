@@ -29,7 +29,7 @@ changes before the subsequent schema and state-machine work.
 | PR 7 | Transformers.js bundled, in a worker, and measured | HUR-002 | [#19](https://github.com/iarjunganesh/hur/pull/19) merged as `4aa110d`; seven checks passed on `31b2b62` |
 | PR 8 | PostgreSQL and pgvector, local first | HUR-006 | Merged in [#20](https://github.com/iarjunganesh/hur/pull/20) as `bffed7a`; hosting needs approval |
 | PR 11 | Department agents over A2A, local first ([ADR-008](../engineering/decisions/008-department-agents-a2a.md)) | HUR-007 | [GitHub #23](https://github.com/iarjunganesh/hur/pull/23) merged as `69834d5` |
-| PR 9 | Python research and evaluation | HUR-008 | Implemented locally |
+| PR 9 | Python research and evaluation | HUR-008 | [GitHub #24](https://github.com/iarjunganesh/hur/pull/24) open for review |
 | PR 10 | Deployment and the custom domain | HUR-005 | Planned; needs approval |
 | Step 0, PR 1 | Licence: AGPL-3.0-or-later for code, CC BY 4.0 for docs and data ([ADR-005](../engineering/decisions/005-licensing.md)) | HUR-005 | Decided 2026-12-06; on `main` since 2026-12-07 |
 | First release | `CITATION.cff` and Zenodo archiving | HUR-005 | Planned |

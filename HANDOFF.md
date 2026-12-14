@@ -3,7 +3,8 @@
 Public shared state. Follow [AGENTS.md](AGENTS.md). Keep private material in the ignored
 `.local/` directory.
 
-Last update: 2026-12-14. HUR-007 merged as `69834d5`. HUR-008 is implemented locally.
+Last update: 2026-12-14. HUR-007 merged as `69834d5`. HUR-008 is in review in
+[#24](https://github.com/iarjunganesh/hur/pull/24).
 
 ## Session prompt
 
@@ -112,8 +113,8 @@ the current CI status.
 
 ## Next step
 
-Review the HUR-008 evaluation before merging PR 9, then get approval for the Vercel deployment
-step (HUR-005).
+Review the HUR-008 evaluation and checks on [#24](https://github.com/iarjunganesh/hur/pull/24)
+before seeking merge approval. HUR-005 follows with the Vercel deployment step.
 
 ## Decisions already made
 
@@ -121,7 +122,7 @@ See the [decision records](docs/engineering/decisions/README.md).
 
 ## Open items
 
-- **HUR-008 review.** The held-out evaluation awaits maintainer review. The CPU run uses the
+- **HUR-008 review.** [#24](https://github.com/iarjunganesh/hur/pull/24) awaits maintainer review. The CPU run uses the
   upstream PyTorch checkpoint. The browser continues to use the q8 ONNX conversion.
 - **Release and hosts.** Vercel and `hur.arjunganesh.dev` are planned for PR 10 (HUR-005).
   v0.2.0, citation metadata, Zenodo, hosting and hosted PostgreSQL await approval. See
@@ -155,4 +156,4 @@ when you add an entry, move the oldest there.
 | --- | --- |
 | 2026-12-14 | `codex`: Moved the existing CI, SonarQube Cloud, Codecov and Pinned toolchain badges below the README banner. The version badges match the lockfile and Node.js line. Node.js 26.14.0 passed 82 repository tests, retrieval 5/5, Markdown lint and the diff check. Browser and database integrations were NOT RUN for this README layout change. |
 | 2026-12-14 | `codex`: Restored the two licence badges, the embedding-model badge and the Node test-runner badge. All 12 badges appear in two visible rows below the README banner. Node.js 26.14.0 passed 82 repository tests, retrieval 5/5, Markdown lint and the diff check. Browser and database integrations were NOT RUN for this README layout change. |
-| 2026-12-14 | `codex`: Verified #23 merged as `69834d5`, fast-forwarded main and cleaned the #22 and #23 local branches and stale tracking refs after saving their matching tips in a verified bundle. Built HUR-008 on `hur-008-retrieval-evaluation`. The 40-query report was reproduced offline byte for byte. Four Python tests, 82 repository tests with full domain and task-machine coverage, the 5/5 smoke check, Markdown lint and `git diff --check` passed. Browser and database integrations were NOT RUN for this research change. |
+| 2026-12-14 | `codex`: Verified #23 merged as `69834d5`, fast-forwarded main and cleaned the #22 and #23 local branches and stale tracking refs after saving their matching tips in a verified bundle. Opened HUR-008 in [#24](https://github.com/iarjunganesh/hur/pull/24). The 40-query report was reproduced offline byte for byte. Four Python tests, 82 repository tests with full domain and task-machine coverage, the 5/5 smoke check, Markdown lint and `git diff --check` passed. Browser and database integrations were NOT RUN for this research change. |
