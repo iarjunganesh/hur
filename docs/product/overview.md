@@ -13,7 +13,8 @@ use waits for the validation gate in ADR-007.
 The static Next.js/React prototype and Zod boundaries are merged; XState lifecycle machines merged
 in [#18](https://github.com/iarjunganesh/hur/pull/18), preserving the existing simulated
 review flow and browser storage. The opt-in embedding worker merged in
-[#19](https://github.com/iarjunganesh/hur/pull/19). There is no deployed public demo.
+[#19](https://github.com/iarjunganesh/hur/pull/19). The [public demo](https://hur.arjunganesh.dev/)
+is a static export.
 An opt-in local server mode stores synthetic progress in PostgreSQL and opt-in policy
 embeddings in pgvector; the static export still uses browser storage.
 

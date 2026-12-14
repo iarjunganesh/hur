@@ -32,7 +32,8 @@ evidence reference. The HR reviewer can verify it, return it with a reason, or r
 The case closes only after HR verifies every required task.
 
 HuR is a working portfolio project for HR operations and software engineering. All people,
-policies and evidence are synthetic. You can run the demo locally with no account or API key.
+policies and evidence are synthetic. Try the [public static demo](https://hur.arjunganesh.dev/)
+or run it locally with no account or API key.
 
 [Run the demo](#run-the-demo) · [Try the department agents](#try-the-department-agents) ·
 [See the architecture](docs/engineering/architecture/overview.md) · [Read the UAT record](docs/lifecycle/UAT.md)

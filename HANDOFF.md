@@ -3,8 +3,8 @@
 Public shared state. Follow [AGENTS.md](AGENTS.md). Keep private material in the ignored
 `.local/` directory.
 
-Last update: 2026-12-14. HUR-007 merged as `69834d5`. HUR-008 is in review in
-[#24](https://github.com/iarjunganesh/hur/pull/24).
+Last update: 2026-12-14. HUR-008 merged as `4dfe7de`. The HUR-005 static demo is live on
+the custom domain; its publication record is uncommitted.
 
 ## Session prompt
 
@@ -29,10 +29,10 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
 
 ## Current state — 2026-12-14
 
-- **Git.** Local and GitHub `main` point to `69834d5`, the merge of HUR-007 in
-  [#23](https://github.com/iarjunganesh/hur/pull/23). The local #22 and #23 branches were removed
-  after verifying both squash trees and saving their exact tips in a recovery bundle. The remote
-  feature branches were already gone.
+- **Git.** Local and GitHub `main` point to `4dfe7de`, the merge of HUR-008 in
+  [#24](https://github.com/iarjunganesh/hur/pull/24). The merged local branch and stale tracking
+  ref were removed after matching the squash tree and verifying a recovery bundle. GitHub had
+  already removed the remote feature branch.
 - **#14 review.** SonarQube's gate failed once, on one `typescript:S2871` finding, fixed in
   `bb72825`. Copilot's two comments, on restoring verified references and on tests for saved
   cases, were fixed in `6ea95e0`, then answered and resolved. The Codex review bot reported no
@@ -71,7 +71,7 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
   updated agent, evidence and static-preview claims, and preserved historical records in the
   session log. Package version `0.1.1` remains unreleased.
   With approval, filled the repository About description and ten domain/current-stack topics;
-  the homepage stays blank because there is no public demo.
+  the homepage was left blank at that time.
 - **HUR-001.** The maintainer and analyst ran all seven [UAT cases](docs/lifecycle/UAT.md) on
   2026-12-10. The worksheet records completion. The [contribution record](docs/lifecycle/contributions.md)
   credits participation.
@@ -93,17 +93,22 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
   search and CPU E5 across 40 held-out synthetic queries. The expected passage appeared in the
   top three on 23/32 and 30/32 answerable queries respectively. Keyword returned no result on
   6/8 unanswerable queries and E5 on 0/8. An offline rerun reproduced the report.
-- **Hosting.** There is no public demo or published release. The static preview server reads the
-  artifact and its generated CSP from `.vercel/output/`. [Claims](docs/product/claims.md)
-  describes the tested boundaries.
+- **Hosting.** The Vercel CLI deployed the prebuilt static artifact from `4dfe7de` to a protected
+  preview. The homepage, direct HTML routes, fallback and WASM asset matched the local bodies and
+  security headers. Vercel promoted the first deployment despite the explicit preview target and
+  assigned a public generated alias. With approval, that deployment was deleted and the CLI's
+  verification credential was revoked. The old alias returned 404 and the separate preview
+  retained sign-in protection. The interrupted Codex session subsequently created a ready
+  production deployment. The custom domain serves responses matching the saved preview bodies;
+  their expected security headers and a Chromium smoke test passed.
 
 Latest check results: [sessions](docs/engineering/sessions.md#latest-check-results).
 
 **Remote checks:** All seven checks, including SonarCloud and Codecov, passed on `e245477` in #17,
-final head `900bc47` in #18, `31b2b62` in #19, `46ab816` in #20 and `886aeb9` in #23.
+final head `900bc47` in #18, `31b2b62` in #19, `46ab816` in #20, `886aeb9` in #23
+and `07f42a0` in #24.
 
-**NOT RUN:** Live hosting headers, release and dependency
-refresh workflows on a release tag, screen-reader testing,
+**NOT RUN:** Release and dependency refresh workflows on a release tag, screen-reader testing,
 mobile on a real device, and reduced
 motion for README images under a real system preference. The real SCB archive was unavailable
 for rerunning the derivation after its folder restriction. PR 1 was checked as a final tree.
@@ -113,8 +118,7 @@ the current CI status.
 
 ## Next step
 
-Verify the SonarCloud reanalysis and other checks on [#24](https://github.com/iarjunganesh/hur/pull/24)
-before seeking merge approval. HUR-005 follows with the Vercel deployment step.
+Review the uncommitted HUR-005 deployment record and decide whether to commit and open a PR.
 
 ## Decisions already made
 
@@ -122,11 +126,12 @@ See the [decision records](docs/engineering/decisions/README.md).
 
 ## Open items
 
-- **HUR-008 review.** [#24](https://github.com/iarjunganesh/hur/pull/24) awaits maintainer review. The CPU run uses the
-  upstream PyTorch checkpoint. The browser continues to use the q8 ONNX conversion.
-  The evaluator writes JSON to stdout after removing the file argument flagged by SonarCloud.
-- **Release and hosts.** Vercel and `hur.arjunganesh.dev` are planned for PR 10 (HUR-005).
-  v0.2.0, citation metadata, Zenodo, hosting and hosted PostgreSQL await approval. See
+- **HUR-005 hosting.** The custom domain is live. Vercel warns that its hosted build image does
+  not accept the repository's Node.js 26 engine range. The verified preview was built locally
+  with Node.js 26.14.0; Git-based deployment remains undecided. A fresh rebuild differs in HTML
+  bytes from the saved deployment responses; it was not used for byte identity.
+- **Release and hosts.** The production domain is planned for PR 10 (HUR-005).
+  v0.2.0, citation metadata, Zenodo and hosted PostgreSQL await approval. See
   [releasing](docs/engineering/releasing.md) and the [plan](docs/product/plan.md).
 - **Repository settings.** Decide whether SonarQube Cloud should be required, whether to add
   `CODECOV_TOKEN` and `DEPS_BOT_TOKEN`, and whether to extend the Claude command allowlist.
@@ -155,6 +160,6 @@ when you add an entry, move the oldest there.
 
 | Date | Session and outcome |
 | --- | --- |
-| 2026-12-14 | `codex`: Restored the two licence badges, the embedding-model badge and the Node test-runner badge. All 12 badges appear in two visible rows below the README banner. Node.js 26.14.0 passed 82 repository tests, retrieval 5/5, Markdown lint and the diff check. Browser and database integrations were NOT RUN for this README layout change. |
-| 2026-12-14 | `codex`: Verified #23 merged as `69834d5`, fast-forwarded main and cleaned the #22 and #23 local branches and stale tracking refs after saving their matching tips in a verified bundle. Opened HUR-008 in [#24](https://github.com/iarjunganesh/hur/pull/24). The 40-query report was reproduced offline byte for byte. Four Python tests, 82 repository tests with full domain and task-machine coverage, the 5/5 smoke check, Markdown lint and `git diff --check` passed. Browser and database integrations were NOT RUN for this research change. |
-| 2026-12-14 | `codex`: Addressed SonarCloud `pythonsecurity:S8707` on [#24](https://github.com/iarjunganesh/hur/pull/24) by removing the evaluator CLI output path and keeping JSON on stdout. Five Python tests, 82 repository tests, retrieval 5/5, Markdown lint and the diff check passed. The offline stdout report matched the recorded result. Browser and database suites were NOT RUN. The maintainer approved committing and pushing the fix. |
+| 2026-12-14 | `codex`: Verified #24 merged as `4dfe7de`, fast-forwarded main and removed the merged local branch and stale tracking ref after saving the verified tip in a bundle. With maintainer approval, created the HuR Vercel project and deployed a protected prebuilt preview. The CLI classified the first upload as production despite its preview target. Removal of that first deployment and revocation of the CLI-generated project verification credential await approval. The separate preview matched the artifact and security headers for six requests, with unauthenticated access returning 302. Node.js 26.14.0 passed 82 repository tests, Chromium passed 22 browser tests, retrieval passed 5/5, and Markdown lint and diff checks passed. Custom-domain verification and database integrations were NOT RUN. |
+| 2026-12-14 | `codex`: With explicit approval, removed the first Vercel production deployment and revoked the generated preview verification credential. The first deployment, both previous aliases and the custom hostname returned HTTP 404. The protected preview still returned HTTP 302 without sign-in, and verification of the saved six preview responses against the prebuilt artifact passed. Documentation, Markdown lint and `git diff --check` passed. Full repository, browser and database suites were NOT RUN again for this cleanup. Public production and custom-domain configuration await approval. |
+| 2026-12-14 | `copilot`: With maintainer confirmation that Codex was no longer editing, abandoned its interrupted HUR-005 lock and reconciled the existing production deployment. Six live custom-domain bodies matched saved production and verified-preview captures; expected security headers, including recomputed HTML CSP, matched. Chromium 160.0.8195.19 checked workspace hydration and keyword search without observed CSP violations. Node.js 26.14.0 passed 82 repository tests with full domain and machine coverage, retrieval 5/5 and Markdown lint. The Node 27 alpha baseline failed one launcher test because the launcher rejects prereleases. Full browser and database suites were NOT RUN again. No deployment, DNS change or GitHub write was made in this session. |

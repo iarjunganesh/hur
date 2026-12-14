@@ -11,6 +11,12 @@ check results and the session log for historical results.
 
 ### Added
 
+- **HUR-005 public static demo.** The custom domain serves the static demo. Six production
+  responses matched saved verified-preview bodies and their expected security headers; Chromium
+  checked workspace hydration and keyword search.
+- **HUR-005 deployment preview.** The protected Vercel preview serves the static export. Its
+  homepage, direct HTML routes, 404 fallback and WASM runtime matched the locally built artifact
+  and security headers.
 - **HUR-008 retrieval evaluation.** A uv-locked comparison uses the app's keyword search and a
   pinned CPU E5 checkpoint across 40 held-out synthetic English and Swedish queries. The expected
   passage ranked in the top three for 23/32 keyword and 30/32 embedding queries. No-result counts
