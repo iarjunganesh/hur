@@ -13,6 +13,7 @@
   },
   "ignores": [
     "**/node_modules/**",
+    "research/.venv/**",
     ".tmp/**",
     ".local/**",
     ".next/**",

@@ -21,5 +21,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["next.config.ts", "playwright.config.ts", "scripts/**/*.ts", "tests/**/*.ts", "src/**/*.ts", "src/**/*.tsx"]
+  "include": ["next.config.ts", "playwright.config.ts", "research/**/*.ts", "scripts/**/*.ts", "tests/**/*.ts", "src/**/*.ts", "src/**/*.tsx"]
 }

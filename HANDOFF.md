@@ -3,7 +3,8 @@
 Public shared state. Follow [AGENTS.md](AGENTS.md). Keep private material in the ignored
 `.local/` directory.
 
-Last update: 2026-12-14. HUR-007 is open for review in [#23](https://github.com/iarjunganesh/hur/pull/23).
+Last update: 2026-12-14. HUR-007 merged as `69834d5`. HUR-008 is in review in
+[#24](https://github.com/iarjunganesh/hur/pull/24).
 
 ## Session prompt
 
@@ -28,10 +29,10 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
 
 ## Current state — 2026-12-14
 
-- **Git.** Local and GitHub `main` point to `4fa760d`, the merge of the resume skill in
-  [#22](https://github.com/iarjunganesh/hur/pull/22). The #21 documentation cleanup is `a2e7240`,
-  and the HUR-006 PostgreSQL mode merged in #20 as `bffed7a`. HUR-007 is open in
-  [#23](https://github.com/iarjunganesh/hur/pull/23) from `hur-007-department-agents`.
+- **Git.** Local and GitHub `main` point to `69834d5`, the merge of HUR-007 in
+  [#23](https://github.com/iarjunganesh/hur/pull/23). The local #22 and #23 branches were removed
+  after verifying both squash trees and saving their exact tips in a recovery bundle. The remote
+  feature branches were already gone.
 - **#14 review.** SonarQube's gate failed once, on one `typescript:S2871` finding, fixed in
   `bb72825`. Copilot's two comments, on restoring verified references and on tests for saved
   cases, were fixed in `6ea95e0`, then answered and resolved. The Codex review bot reported no
@@ -88,6 +89,10 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
   The README walks through each runtime and shows a current Chromium capture of an agent report
   awaiting review.
   See [ADR-008](docs/engineering/decisions/008-department-agents-a2a.md).
+- **HUR-008.** The [Python retrieval evaluation](research/README.md) compares HuR's keyword
+  search and CPU E5 across 40 held-out synthetic queries. The expected passage appeared in the
+  top three on 23/32 and 30/32 answerable queries respectively. Keyword returned no result on
+  6/8 unanswerable queries and E5 on 0/8. An offline rerun reproduced the report.
 - **Hosting.** There is no public demo or published release. The static preview server reads the
   artifact and its generated CSP from `.vercel/output/`. [Claims](docs/product/claims.md)
   describes the tested boundaries.
@@ -95,7 +100,7 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
 Latest check results: [sessions](docs/engineering/sessions.md#latest-check-results).
 
 **Remote checks:** All seven checks, including SonarCloud and Codecov, passed on `e245477` in #17,
-final head `900bc47` in #18, `31b2b62` in #19 and `46ab816` in #20.
+final head `900bc47` in #18, `31b2b62` in #19, `46ab816` in #20 and `886aeb9` in #23.
 
 **NOT RUN:** Live hosting headers, release and dependency
 refresh workflows on a release tag, screen-reader testing,
@@ -108,8 +113,8 @@ the current CI status.
 
 ## Next step
 
-Review [#23](https://github.com/iarjunganesh/hur/pull/23) and address any failing checks or review
-findings before seeking merge approval.
+Verify the SonarCloud reanalysis and other checks on [#24](https://github.com/iarjunganesh/hur/pull/24)
+before seeking merge approval. HUR-005 follows with the Vercel deployment step.
 
 ## Decisions already made
 
@@ -117,8 +122,9 @@ See the [decision records](docs/engineering/decisions/README.md).
 
 ## Open items
 
-- **HUR-007 review.** [#23](https://github.com/iarjunganesh/hur/pull/23) awaits review.
-  The agents are available in the opt-in local database mode.
+- **HUR-008 review.** [#24](https://github.com/iarjunganesh/hur/pull/24) awaits maintainer review. The CPU run uses the
+  upstream PyTorch checkpoint. The browser continues to use the q8 ONNX conversion.
+  The evaluator writes JSON to stdout after removing the file argument flagged by SonarCloud.
 - **Release and hosts.** Vercel and `hur.arjunganesh.dev` are planned for PR 10 (HUR-005).
   v0.2.0, citation metadata, Zenodo, hosting and hosted PostgreSQL await approval. See
   [releasing](docs/engineering/releasing.md) and the [plan](docs/product/plan.md).
@@ -140,8 +146,7 @@ See the [decision records](docs/engineering/decisions/README.md).
 - **Validation gate.** Commercial steps wait for the gate in ADR-007 (2027-06-10). Then the
   maintainer decides who owns the code and the brand, and the privacy and security design for a
   pilot.
-- **Retrieval.** The worker is merged. Held-out evaluation is planned for PR 9;
-  the model conversion's licensing needs resolution before model publication.
+- **Retrieval.** The browser model conversion's licensing needs resolution before model publication.
 
 ## Session log
 
@@ -150,6 +155,6 @@ when you add an entry, move the oldest there.
 
 | Date | Session and outcome |
 | --- | --- |
-| 2026-12-14 | `codex`: Rewrote the README for [#23](https://github.com/iarjunganesh/hur/pull/23), leading with offboarding evidence review and runnable static and A2A walkthroughs. Captured a current synthetic IT report awaiting HR review in Chromium 160 with the agents-enabled local server and a temporary PostgreSQL database. The executable feature code was unchanged. Repository checks, retrieval, Markdown lint and the diff check passed. The previous PR head was preserved in a verified bundle before squashing. |
-| 2026-12-14 | `codex`: Moved the existing CI, SonarQube Cloud, Codecov and Pinned toolchain badges below the README banner. The version badges match the lockfile and Node.js line. Node.js 26.14.0 passed 82 repository tests, retrieval 5/5, Markdown lint and the diff check. Browser and database integrations were NOT RUN for this README layout change. |
 | 2026-12-14 | `codex`: Restored the two licence badges, the embedding-model badge and the Node test-runner badge. All 12 badges appear in two visible rows below the README banner. Node.js 26.14.0 passed 82 repository tests, retrieval 5/5, Markdown lint and the diff check. Browser and database integrations were NOT RUN for this README layout change. |
+| 2026-12-14 | `codex`: Verified #23 merged as `69834d5`, fast-forwarded main and cleaned the #22 and #23 local branches and stale tracking refs after saving their matching tips in a verified bundle. Opened HUR-008 in [#24](https://github.com/iarjunganesh/hur/pull/24). The 40-query report was reproduced offline byte for byte. Four Python tests, 82 repository tests with full domain and task-machine coverage, the 5/5 smoke check, Markdown lint and `git diff --check` passed. Browser and database integrations were NOT RUN for this research change. |
+| 2026-12-14 | `codex`: Addressed SonarCloud `pythonsecurity:S8707` on [#24](https://github.com/iarjunganesh/hur/pull/24) by removing the evaluator CLI output path and keeping JSON on stdout. Five Python tests, 82 repository tests, retrieval 5/5, Markdown lint and the diff check passed. The offline stdout report matched the recorded result. Browser and database suites were NOT RUN. The maintainer approved committing and pushing the fix. |

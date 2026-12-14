@@ -19,9 +19,9 @@ Zod validates seed data, saved progress, evidence and search input, with schema-
 XState models task progress and evidence-gated transitions using pure snapshots.
 The static export has no application server, accounts or database. The opt-in local
 server mode uses PostgreSQL and pgvector; it has no authentication and is for synthetic data only.
-The local server can start simulated department agents over A2A. Python research tooling is planned in
-[ADR-004](docs/engineering/decisions/004-typescript-and-target-stack.md) and arrives one pull request at a
-time ([`docs/product/plan.md`](docs/product/plan.md)). Its direction is an evidence layer between
+The local server can start simulated department agents over A2A. The
+[delivery plan](docs/product/plan.md) tracks the Python retrieval evaluation and other layers
+in [ADR-004](docs/engineering/decisions/004-typescript-and-target-stack.md). HuR's direction is an evidence layer between
 HR, IT and payroll systems, where AI gathers evidence and never decides about people
 ([ADR-007](docs/engineering/decisions/007-evidence-layer.md)); that layer is planned, not built.
 English documentation; Swedish and English fictional policies.
@@ -141,6 +141,7 @@ A change is done when:
 | `tests/` | Node test runner suites for the domain rules and scripts, and Playwright and axe suites for the browser |
 | `docs/` | Product, backlog, roadmap, claims, releasing and the dependency refresh report, the pull request plan, architecture diagrams, decisions, brand, BA templates and screenshots; indexed in `docs/README.md` |
 | `huggingface/` | The synthetic retrieval smoke set, the generated 100-person synthetic workforce, the Statistics Sweden name list it draws on, and the plans for an optional dataset and Space |
+| `research/` | The uv-locked bilingual retrieval evaluation, held-out synthetic queries and results |
 
 `scripts/check-docs.ts` fails if a top-level directory is missing from this table, or if the
 table lists one that doesn't exist. Dot-folders hold tool settings: `.github/` (CI, templates,

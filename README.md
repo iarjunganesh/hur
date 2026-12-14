@@ -109,6 +109,9 @@ task machine. Playwright and axe exercise the exported application. Database and
 tests have their own [local setup](CONTRIBUTING.md#optional-local-database-mode). See the
 [claim matrix](docs/product/claims.md) for what the checks support.
 
+The [held-out retrieval evaluation](research/README.md) compares the app's keyword search with
+a CPU PyTorch E5 checkpoint on 40 synthetic English and Swedish queries.
+
 ## Project links
 
 - [Docs index](docs/README.md), [delivery plan](docs/product/plan.md), and [changelog](CHANGELOG.md)

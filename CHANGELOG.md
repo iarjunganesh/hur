@@ -11,6 +11,13 @@ check results and the session log for historical results.
 
 ### Added
 
+- **HUR-008 retrieval evaluation.** A uv-locked comparison uses the app's keyword search and a
+  pinned CPU E5 checkpoint across 40 held-out synthetic English and Swedish queries. The expected
+  passage ranked in the top three for 23/32 keyword and 30/32 embedding queries. No-result counts
+  on eight unanswerable queries were 6/8 and 0/8. A cached offline rerun reproduced the report.
+  The evaluator emits JSON on stdout and rejects CLI output paths. The offline report still
+  matches the recorded results.
+  [Evaluation](research/README.md)
 - **HUR-007 local department agents.** The optional database mode can request synthetic evidence
   from IT, Payroll and Operations over A2A 1.0. HR review remains a separate action. PostgreSQL
   records outcomes and rejects duplicate receipts. Protocol fault tests and an isolated PostgreSQL

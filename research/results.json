@@ -1,0 +1,649 @@
+{
+  "protocol": 1,
+  "held_out_sha256": "cb517fb13ab702d0bed8efc56406adce2ff081b210e86eccaeba5ab8283baf0c",
+  "policies_sha256": "77e2ee14c4cab0ccf09c55a859b6ea8edefaee56c20a371931e17d3f88134b82",
+  "python": "3.13.15",
+  "embedding": {
+    "model": "intfloat/multilingual-e5-small",
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "device": "cpu",
+    "dtype": "float32",
+    "torch": "2.15.0+cpu",
+    "transformers": "5.27.1"
+  },
+  "metrics": {
+    "keyword": {
+      "all": {
+        "expected_top_1": {
+          "numerator": 21,
+          "denominator": 32,
+          "rate": 0.65625
+        },
+        "expected_in_top_3": {
+          "numerator": 23,
+          "denominator": 32,
+          "rate": 0.71875
+        },
+        "no_result_on_unanswerable": {
+          "numerator": 6,
+          "denominator": 8,
+          "rate": 0.75
+        }
+      },
+      "en": {
+        "expected_top_1": {
+          "numerator": 13,
+          "denominator": 16,
+          "rate": 0.8125
+        },
+        "expected_in_top_3": {
+          "numerator": 13,
+          "denominator": 16,
+          "rate": 0.8125
+        },
+        "no_result_on_unanswerable": {
+          "numerator": 2,
+          "denominator": 4,
+          "rate": 0.5
+        }
+      },
+      "sv": {
+        "expected_top_1": {
+          "numerator": 8,
+          "denominator": 16,
+          "rate": 0.5
+        },
+        "expected_in_top_3": {
+          "numerator": 10,
+          "denominator": 16,
+          "rate": 0.625
+        },
+        "no_result_on_unanswerable": {
+          "numerator": 4,
+          "denominator": 4,
+          "rate": 1.0
+        }
+      }
+    },
+    "embedding": {
+      "all": {
+        "expected_top_1": {
+          "numerator": 23,
+          "denominator": 32,
+          "rate": 0.71875
+        },
+        "expected_in_top_3": {
+          "numerator": 30,
+          "denominator": 32,
+          "rate": 0.9375
+        },
+        "no_result_on_unanswerable": {
+          "numerator": 0,
+          "denominator": 8,
+          "rate": 0.0
+        }
+      },
+      "en": {
+        "expected_top_1": {
+          "numerator": 13,
+          "denominator": 16,
+          "rate": 0.8125
+        },
+        "expected_in_top_3": {
+          "numerator": 16,
+          "denominator": 16,
+          "rate": 1.0
+        },
+        "no_result_on_unanswerable": {
+          "numerator": 0,
+          "denominator": 4,
+          "rate": 0.0
+        }
+      },
+      "sv": {
+        "expected_top_1": {
+          "numerator": 10,
+          "denominator": 16,
+          "rate": 0.625
+        },
+        "expected_in_top_3": {
+          "numerator": 14,
+          "denominator": 16,
+          "rate": 0.875
+        },
+        "no_result_on_unanswerable": {
+          "numerator": 0,
+          "denominator": 4,
+          "rate": 0.0
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "R01",
+      "language": "en",
+      "expected": "P01-EN",
+      "keyword": [
+        "P03-EN"
+      ],
+      "embedding": [
+        "P01-EN",
+        "P02-EN",
+        "P01-SV"
+      ]
+    },
+    {
+      "id": "R02",
+      "language": "en",
+      "expected": "P01-EN",
+      "keyword": [
+        "P03-EN"
+      ],
+      "embedding": [
+        "P01-EN",
+        "P02-EN",
+        "P03-EN"
+      ]
+    },
+    {
+      "id": "R03",
+      "language": "en",
+      "expected": "P01-EN",
+      "keyword": [
+        "P01-EN",
+        "P02-EN",
+        "P03-EN"
+      ],
+      "embedding": [
+        "P02-EN",
+        "P03-EN",
+        "P01-EN"
+      ]
+    },
+    {
+      "id": "R04",
+      "language": "en",
+      "expected": "P01-EN",
+      "keyword": [
+        "P01-EN",
+        "P02-EN",
+        "P03-EN"
+      ],
+      "embedding": [
+        "P01-EN",
+        "P02-EN",
+        "P03-EN"
+      ]
+    },
+    {
+      "id": "R05",
+      "language": "en",
+      "expected": "P02-EN",
+      "keyword": [
+        "P02-EN",
+        "P03-EN"
+      ],
+      "embedding": [
+        "P02-EN",
+        "P02-SV",
+        "P03-EN"
+      ]
+    },
+    {
+      "id": "R06",
+      "language": "en",
+      "expected": "P02-EN",
+      "keyword": [
+        "P02-EN",
+        "P04-EN"
+      ],
+      "embedding": [
+        "P02-SV",
+        "P02-EN",
+        "P01-EN"
+      ]
+    },
+    {
+      "id": "R07",
+      "language": "en",
+      "expected": "P02-EN",
+      "keyword": [
+        "P02-EN"
+      ],
+      "embedding": [
+        "P02-EN",
+        "P01-EN",
+        "P03-EN"
+      ]
+    },
+    {
+      "id": "R08",
+      "language": "en",
+      "expected": "P02-EN",
+      "keyword": [
+        "P02-EN"
+      ],
+      "embedding": [
+        "P03-EN",
+        "P02-EN",
+        "P03-SV"
+      ]
+    },
+    {
+      "id": "R09",
+      "language": "en",
+      "expected": "P03-EN",
+      "keyword": [
+        "P03-EN",
+        "P02-EN",
+        "P02-SV"
+      ],
+      "embedding": [
+        "P03-EN",
+        "P04-EN",
+        "P02-EN"
+      ]
+    },
+    {
+      "id": "R10",
+      "language": "en",
+      "expected": "P03-EN",
+      "keyword": [
+        "P03-EN",
+        "P01-EN",
+        "P02-EN"
+      ],
+      "embedding": [
+        "P03-EN",
+        "P03-SV",
+        "P02-EN"
+      ]
+    },
+    {
+      "id": "R11",
+      "language": "en",
+      "expected": "P03-EN",
+      "keyword": [
+        "P03-EN",
+        "P04-EN"
+      ],
+      "embedding": [
+        "P03-EN",
+        "P03-SV",
+        "P02-EN"
+      ]
+    },
+    {
+      "id": "R12",
+      "language": "en",
+      "expected": "P03-EN",
+      "keyword": [
+        "P03-EN"
+      ],
+      "embedding": [
+        "P03-EN",
+        "P01-EN",
+        "P04-EN"
+      ]
+    },
+    {
+      "id": "R13",
+      "language": "en",
+      "expected": "P04-EN",
+      "keyword": [
+        "P04-EN"
+      ],
+      "embedding": [
+        "P04-EN",
+        "P02-EN",
+        "P03-EN"
+      ]
+    },
+    {
+      "id": "R14",
+      "language": "en",
+      "expected": "P04-EN",
+      "keyword": [
+        "P04-EN"
+      ],
+      "embedding": [
+        "P04-EN",
+        "P03-EN",
+        "P02-SV"
+      ]
+    },
+    {
+      "id": "R15",
+      "language": "en",
+      "expected": "P04-EN",
+      "keyword": [
+        "P04-EN",
+        "P02-EN",
+        "P03-EN"
+      ],
+      "embedding": [
+        "P04-EN",
+        "P02-EN",
+        "P03-EN"
+      ]
+    },
+    {
+      "id": "R16",
+      "language": "en",
+      "expected": "P04-EN",
+      "keyword": [
+        "P02-EN"
+      ],
+      "embedding": [
+        "P04-EN",
+        "P02-EN",
+        "P03-EN"
+      ]
+    },
+    {
+      "id": "R17",
+      "language": "en",
+      "expected": null,
+      "keyword": [
+        "P01-EN"
+      ],
+      "embedding": [
+        "P01-EN",
+        "P01-SV",
+        "P02-SV"
+      ]
+    },
+    {
+      "id": "R18",
+      "language": "en",
+      "expected": null,
+      "keyword": [
+        "P02-EN",
+        "P03-EN",
+        "P04-EN"
+      ],
+      "embedding": [
+        "P03-EN",
+        "P02-EN",
+        "P02-SV"
+      ]
+    },
+    {
+      "id": "R19",
+      "language": "en",
+      "expected": null,
+      "keyword": [],
+      "embedding": [
+        "P03-EN",
+        "P02-EN",
+        "P01-EN"
+      ]
+    },
+    {
+      "id": "R20",
+      "language": "en",
+      "expected": null,
+      "keyword": [],
+      "embedding": [
+        "P02-SV",
+        "P03-EN",
+        "P02-EN"
+      ]
+    },
+    {
+      "id": "R21",
+      "language": "sv",
+      "expected": "P01-SV",
+      "keyword": [
+        "P01-SV"
+      ],
+      "embedding": [
+        "P01-SV",
+        "P02-SV",
+        "P03-SV"
+      ]
+    },
+    {
+      "id": "R22",
+      "language": "sv",
+      "expected": "P01-SV",
+      "keyword": [
+        "P01-SV",
+        "P02-SV"
+      ],
+      "embedding": [
+        "P01-SV",
+        "P02-SV",
+        "P01-EN"
+      ]
+    },
+    {
+      "id": "R23",
+      "language": "sv",
+      "expected": "P01-SV",
+      "keyword": [
+        "P03-SV"
+      ],
+      "embedding": [
+        "P02-SV",
+        "P01-SV",
+        "P03-SV"
+      ]
+    },
+    {
+      "id": "R24",
+      "language": "sv",
+      "expected": "P01-SV",
+      "keyword": [
+        "P01-SV",
+        "P04-SV"
+      ],
+      "embedding": [
+        "P01-SV",
+        "P02-SV",
+        "P03-SV"
+      ]
+    },
+    {
+      "id": "R25",
+      "language": "sv",
+      "expected": "P02-SV",
+      "keyword": [
+        "P02-SV",
+        "P03-SV"
+      ],
+      "embedding": [
+        "P02-SV",
+        "P02-EN",
+        "P01-SV"
+      ]
+    },
+    {
+      "id": "R26",
+      "language": "sv",
+      "expected": "P02-SV",
+      "keyword": [
+        "P02-SV",
+        "P03-SV"
+      ],
+      "embedding": [
+        "P02-SV",
+        "P01-SV",
+        "P03-SV"
+      ]
+    },
+    {
+      "id": "R27",
+      "language": "sv",
+      "expected": "P02-SV",
+      "keyword": [],
+      "embedding": [
+        "P01-SV",
+        "P02-SV",
+        "P03-SV"
+      ]
+    },
+    {
+      "id": "R28",
+      "language": "sv",
+      "expected": "P02-SV",
+      "keyword": [],
+      "embedding": [
+        "P02-SV",
+        "P03-SV",
+        "P01-SV"
+      ]
+    },
+    {
+      "id": "R29",
+      "language": "sv",
+      "expected": "P03-SV",
+      "keyword": [
+        "P03-SV",
+        "P04-SV"
+      ],
+      "embedding": [
+        "P03-SV",
+        "P01-SV",
+        "P02-SV"
+      ]
+    },
+    {
+      "id": "R30",
+      "language": "sv",
+      "expected": "P03-SV",
+      "keyword": [
+        "P03-SV",
+        "P02-SV"
+      ],
+      "embedding": [
+        "P03-SV",
+        "P02-SV",
+        "P01-SV"
+      ]
+    },
+    {
+      "id": "R31",
+      "language": "sv",
+      "expected": "P03-SV",
+      "keyword": [
+        "P03-SV"
+      ],
+      "embedding": [
+        "P03-SV",
+        "P02-SV",
+        "P01-SV"
+      ]
+    },
+    {
+      "id": "R32",
+      "language": "sv",
+      "expected": "P03-SV",
+      "keyword": [],
+      "embedding": [
+        "P03-SV",
+        "P02-SV",
+        "P01-SV"
+      ]
+    },
+    {
+      "id": "R33",
+      "language": "sv",
+      "expected": "P04-SV",
+      "keyword": [],
+      "embedding": [
+        "P03-SV",
+        "P02-SV",
+        "P04-SV"
+      ]
+    },
+    {
+      "id": "R34",
+      "language": "sv",
+      "expected": "P04-SV",
+      "keyword": [
+        "P03-SV",
+        "P04-SV"
+      ],
+      "embedding": [
+        "P01-SV",
+        "P03-SV",
+        "P02-SV"
+      ]
+    },
+    {
+      "id": "R35",
+      "language": "sv",
+      "expected": "P04-SV",
+      "keyword": [
+        "P02-SV",
+        "P03-SV"
+      ],
+      "embedding": [
+        "P02-SV",
+        "P03-SV",
+        "P01-SV"
+      ]
+    },
+    {
+      "id": "R36",
+      "language": "sv",
+      "expected": "P04-SV",
+      "keyword": [
+        "P02-SV",
+        "P04-EN",
+        "P04-SV"
+      ],
+      "embedding": [
+        "P02-SV",
+        "P04-SV",
+        "P04-EN"
+      ]
+    },
+    {
+      "id": "R37",
+      "language": "sv",
+      "expected": null,
+      "keyword": [],
+      "embedding": [
+        "P01-SV",
+        "P02-SV",
+        "P03-SV"
+      ]
+    },
+    {
+      "id": "R38",
+      "language": "sv",
+      "expected": null,
+      "keyword": [],
+      "embedding": [
+        "P03-SV",
+        "P01-SV",
+        "P02-SV"
+      ]
+    },
+    {
+      "id": "R39",
+      "language": "sv",
+      "expected": null,
+      "keyword": [],
+      "embedding": [
+        "P01-SV",
+        "P02-SV",
+        "P03-SV"
+      ]
+    },
+    {
+      "id": "R40",
+      "language": "sv",
+      "expected": null,
+      "keyword": [],
+      "embedding": [
+        "P01-SV",
+        "P02-SV",
+        "P03-SV"
+      ]
+    }
+  ]
+}
