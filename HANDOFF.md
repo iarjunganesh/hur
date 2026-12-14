@@ -4,7 +4,7 @@ Public shared state. Follow [AGENTS.md](AGENTS.md). Keep private material in the
 `.local/` directory.
 
 Last update: 2026-12-14. HUR-008 merged as `4dfe7de`. The HUR-005 static demo is live on
-the custom domain; its publication record is uncommitted.
+the custom domain; its publication record and documentation rescan are on a pushed branch.
 
 ## Session prompt
 
@@ -30,9 +30,9 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
 ## Current state — 2026-12-14
 
 - **Git.** Local and GitHub `main` point to `4dfe7de`, the merge of HUR-008 in
-  [#24](https://github.com/iarjunganesh/hur/pull/24). The merged local branch and stale tracking
-  ref were removed after matching the squash tree and verifying a recovery bundle. GitHub had
-  already removed the remote feature branch.
+  [#24](https://github.com/iarjunganesh/hur/pull/24). Branch `hur-005-live-deployment-docs`
+  contains the HUR-005 publication record, first pushed as `9dc6096`, and the documentation
+  rescan. No pull request has been opened for it.
 - **#14 review.** SonarQube's gate failed once, on one `typescript:S2871` finding, fixed in
   `bb72825`. Copilot's two comments, on restoring verified references and on tests for saved
   cases, were fixed in `6ea95e0`, then answered and resolved. The Codex review bot reported no
@@ -118,7 +118,7 @@ the current CI status.
 
 ## Next step
 
-Review the uncommitted HUR-005 deployment record and decide whether to commit and open a PR.
+Review the pushed HUR-005 branch and decide whether to open a pull request.
 
 ## Decisions already made
 
@@ -130,8 +130,8 @@ See the [decision records](docs/engineering/decisions/README.md).
   not accept the repository's Node.js 26 engine range. The verified preview was built locally
   with Node.js 26.14.0; Git-based deployment remains undecided. A fresh rebuild differs in HTML
   bytes from the saved deployment responses; it was not used for byte identity.
-- **Release and hosts.** The production domain is planned for PR 10 (HUR-005).
-  v0.2.0, citation metadata, Zenodo and hosted PostgreSQL await approval. See
+- **Release and hosts.** The public static domain is live. v0.2.0, citation metadata, Zenodo and
+  hosted PostgreSQL await approval. See
   [releasing](docs/engineering/releasing.md) and the [plan](docs/product/plan.md).
 - **Repository settings.** Decide whether SonarQube Cloud should be required, whether to add
   `CODECOV_TOKEN` and `DEPS_BOT_TOKEN`, and whether to extend the Claude command allowlist.
@@ -160,6 +160,6 @@ when you add an entry, move the oldest there.
 
 | Date | Session and outcome |
 | --- | --- |
-| 2026-12-14 | `codex`: Verified #24 merged as `4dfe7de`, fast-forwarded main and removed the merged local branch and stale tracking ref after saving the verified tip in a bundle. With maintainer approval, created the HuR Vercel project and deployed a protected prebuilt preview. The CLI classified the first upload as production despite its preview target. Removal of that first deployment and revocation of the CLI-generated project verification credential await approval. The separate preview matched the artifact and security headers for six requests, with unauthenticated access returning 302. Node.js 26.14.0 passed 82 repository tests, Chromium passed 22 browser tests, retrieval passed 5/5, and Markdown lint and diff checks passed. Custom-domain verification and database integrations were NOT RUN. |
 | 2026-12-14 | `codex`: With explicit approval, removed the first Vercel production deployment and revoked the generated preview verification credential. The first deployment, both previous aliases and the custom hostname returned HTTP 404. The protected preview still returned HTTP 302 without sign-in, and verification of the saved six preview responses against the prebuilt artifact passed. Documentation, Markdown lint and `git diff --check` passed. Full repository, browser and database suites were NOT RUN again for this cleanup. Public production and custom-domain configuration await approval. |
 | 2026-12-14 | `copilot`: With maintainer confirmation that Codex was no longer editing, abandoned its interrupted HUR-005 lock and reconciled the existing production deployment. Six live custom-domain bodies matched saved production and verified-preview captures; expected security headers, including recomputed HTML CSP, matched. Chromium 160.0.8195.19 checked workspace hydration and keyword search without observed CSP violations. Node.js 26.14.0 passed 82 repository tests with full domain and machine coverage, retrieval 5/5 and Markdown lint. The Node 27 alpha baseline failed one launcher test because the launcher rejects prereleases. Full browser and database suites were NOT RUN again. No deployment, DNS change or GitHub write was made in this session. |
+| 2026-12-14 | `copilot`: With maintainer approval, pushed the existing HUR-005 deployment record on `hur-005-live-deployment-docs`, then rescanned the Markdown documentation and corrected stale hosting and held-out evaluation descriptions. Node.js 26.14.0 passed the 82-test baseline with full domain and machine coverage, retrieval 5/5, documentation checks, Markdown lint and `git diff --check`. Browser and database suites were NOT RUN again for the documentation rescan. No pull request was opened. |

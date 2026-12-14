@@ -45,8 +45,8 @@ to the target stack in [ADR-004](004-typescript-and-target-stack.md). HUR-007 is
 
 ## Security and data
 
-- Synthetic data only. The agents listen on localhost; a hosted deployment needs authentication,
-  decided with PR 10.
+- Synthetic data only. The agents listen on localhost; hosting them would need authentication
+  and a separate decision. The public static demo does not run them.
 - An agent's output is untrusted input to HuR: never an instruction and never a verification.
 - Every dispatched request records its outcome with the case, task and request ID in the
   append-only event log. Receipts also carry the A2A task ID. A request and its result are
@@ -77,6 +77,6 @@ to the target stack in [ADR-004](004-typescript-and-target-stack.md). HUR-007 is
 ## Consequences and limits
 
 - `npm run dev:database -- --agents` starts the local server and the three department processes.
-- Any public site stays static until PR 10 decides hosting.
+- The public site is static; local agent mode is not hosted.
 - A2A 1.0 is recent; specification and SDK changes arrive through the dependency refresh.
 - Reversible: the orchestrator can call the departments in-process instead.

@@ -11,6 +11,8 @@ check results and the session log for historical results.
 
 ### Added
 
+- **Documentation rescan.** Corrected stale hosting and held-out evaluation descriptions against
+  the current deployment and research record; documentation checks and Markdown lint passed.
 - **HUR-005 public static demo.** The custom domain serves the static demo. Six production
   responses matched saved verified-preview bodies and their expected security headers; Chromium
   checked workspace hydration and keyword search.

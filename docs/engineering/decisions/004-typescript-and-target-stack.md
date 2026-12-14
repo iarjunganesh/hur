@@ -59,9 +59,10 @@ state-machine rewrite and a database into one unreviewable change.
 ## Consequences
 
 - Node.js 26, the current LTS line, is the floor (`engines`, CI, `@types/node` 26). Type
-  stripping itself needs only 22.18; the maintainer chose the latest LTS so local runs, CI and
-  Vercel (whose default for new projects is 26) agree.
-- `npm ci` is now a setup step locally, in CI and on Vercel.
+  stripping itself needs only 22.18; the maintainer chose the latest LTS for local runs and CI.
+  Vercel's hosted build image warned that it did not accept the Node.js 26 engine range; the
+  deployed static artifact was built locally.
+- `npm ci` is a setup step locally and in CI. Git-based deployment remains undecided.
 - The domain rules keep 100% line, branch and function coverage through the change: the same
   tests, now in TypeScript.
 - PostgreSQL can run locally in a container; any hosted database is a
