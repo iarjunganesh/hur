@@ -2,11 +2,13 @@ import {AUDIT_LIMIT, restoreWorkflows, transitionTask} from './domain.ts';
 import type {AuditEntry, Seed, Workflow} from './domain.ts';
 import {CaseDetailsSchema, DemoReferenceSchema, NotesSchema, ReturnReasonSchema, ReviewNoteSchema, SavedEventSchema, SavedWorkspaceSchema, WorkspaceCommandSchema} from './schemas.ts';
 import type {CaseDetails, ReturnReason} from './schemas.ts';
+import {AgentOutcomeSchema, DepartmentSchema} from './department-agents.ts';
+import type {AgentOutcome, Department} from './department-agents.ts';
 
 export {RETURN_REASONS} from './schemas.ts';
 export type {CaseDetails, ReturnReason} from './schemas.ts';
-export interface ReviewNote { submitted?: string; reason?: ReturnReason }
-interface WorkspaceEvent extends AuditEntry { actor?: string; reason?: ReturnReason }
+export interface ReviewNote { submitted?: string; reason?: ReturnReason; agent?: Department }
+interface WorkspaceEvent extends AuditEntry { actor?: string; reason?: ReturnReason; agentOutcome?: AgentOutcome }
 export interface Workspace {
   workflows: Workflow[];
   audit: WorkspaceEvent[];
@@ -14,7 +16,7 @@ export interface Workspace {
   notes: Record<string, ReviewNote>;
 }
 export interface WorkspaceSnapshot {version: number; workspace: Workspace; notice?: string}
-export interface WorkspaceResult extends WorkspaceSnapshot {saved?: boolean; caseId?: string}
+export interface WorkspaceResult extends WorkspaceSnapshot {saved?: boolean; caseId?: string; agentOutcome?: AgentOutcome}
 export interface WorkspaceRepository {
   load(): Promise<WorkspaceSnapshot>;
   execute(input: unknown, expectedVersion: number): Promise<WorkspaceResult>;
@@ -75,15 +77,18 @@ export function restoreWorkspace(raw: unknown, seed: Seed): Workspace | null {
     return null;
   }
   workspace.workflows = workflows;
-  const actors = new Set(['HR reviewer', ...seed.workflows.flatMap(workflow => workflow.tasks.map(task => task.owner))]);
+  const actors = new Set(['HR reviewer', ...DepartmentSchema.options.map(department => `Simulated ${department} agent`),
+    ...seed.workflows.flatMap(workflow => workflow.tasks.map(task => task.owner))]);
   if (Array.isArray(saved.audit)) workspace.audit = saved.audit.flatMap((entry: unknown) => {
     const parsedEvent = SavedEventSchema.safeParse(entry);
     if (!parsedEvent.success) return [];
-    const event = parsedEvent.data;
+    const {agentOutcome, ...event} = parsedEvent.data;
+    const outcome = AgentOutcomeSchema.safeParse(agentOutcome);
     return [{
       ...event,
       actor: typeof event.actor === 'string' && actors.has(event.actor) ? event.actor : undefined,
       reason: isReturnReason(event.reason) ? event.reason : undefined,
+      ...(outcome.success ? {agentOutcome: outcome.data} : {}),
     }];
   }).slice(-AUDIT_LIMIT);
   const parsedNotes = NotesSchema.safeParse(saved.notes);
@@ -96,6 +101,8 @@ export function restoreWorkspace(raw: unknown, seed: Seed): Workspace | null {
       const note = parsedNote.data;
       if (task.status === 'reported' && typeof note.submitted === 'string' && isDemoReference(note.submitted)) {
         workspace.notes[key] = {submitted: note.submitted};
+        const department = DepartmentSchema.safeParse(note.agent);
+        if (department.success && department.data === task.owner) workspace.notes[key].agent = department.data;
       }
       if (task.status === 'pending' && isReturnReason(note.reason)) workspace.notes[key] = {reason: note.reason};
     }

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-labelledby="title desc">
   <title id="title">How a HuR workflow completes: reported is not verified</title>
-  <desc id="desc">A task moves from pending to reported when someone reports it done, and from reported to verified only with an evidence reference of at most 120 characters. Reopening returns a reported or verified task to pending and clears its reference. A workflow is complete only when every required task is verified with a reference; it is in review while any required task is reported or verified, pending when nothing is reported, and blocked when it has no required task. The reference is typed by a person, so it is simulated rather than independent evidence, and saved browser state that does not match the seed is discarded. An animation follows one task: it is reported, held at the gate until a reference is given, verified, then reopened.</desc>
+  <desc id="desc">A task moves from pending to reported when a simulated owner or agent reports it done. HR verifies a reported task with a synthetic evidence reference of at most 120 characters. Returning or reopening a task sends it back to pending and clears its reference. A workflow completes only when HR has verified every required task. Saved browser state that does not match the seed is discarded. An animation follows a report, verification and reopening.</desc>
   <!-- Hand-placed master; scripts/render-assets.ts writes the -light and -dark variants.
        The rules are copied from src/web/lib/domain.ts (workflowStatus, transitionTask,
        restoreWorkflows, EVIDENCE_MAX_LENGTH). If a rule changes there, change it here. -->
@@ -120,8 +120,8 @@ text { font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Aria
   <!-- The boundaries. -->
   <rect class="box" x="800" y="344" width="340" height="186" rx="14"/>
   <text class="h3" x="824" y="378">Boundaries</text>
-  <text class="small" x="824" y="412">The reference is typed by a person:</text>
-  <text class="small" x="824" y="434">simulated, not independent evidence.</text>
+  <text class="small" x="824" y="412">Owners and agents submit simulated</text>
+  <text class="small" x="824" y="434">references. HR reviews them.</text>
   <text class="small" x="824" y="468">Saved state that does not match the</text>
   <text class="small" x="824" y="490">seed is discarded: it fails closed.</text>
 

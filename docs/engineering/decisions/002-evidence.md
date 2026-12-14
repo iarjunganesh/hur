@@ -19,7 +19,8 @@ every line, branch and function of both the domain rules and the task machine.
 
 ## Consequences
 
-- The evidence reference is simulated: a person types it in a demo. It is a human check, not
-  independent evidence, and browser storage can be edited by anyone using the browser.
-- A future server must validate authenticated receipts bound to the task, the subject and the
-  attempt, and prevent replay. Independent observation of the effect is a separate, later task.
+- A simulated task owner or department agent can submit a reference for human review.
+  Browser storage can be edited by anyone using the browser.
+- The [local agent mode](008-department-agents-a2a.md) binds simulated receipts to a case, task
+  and attempt and rejects replay. A live integration would require authenticated receipts
+  bound to the subject and independent observation of the result.

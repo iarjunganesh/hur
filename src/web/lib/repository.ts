@@ -1,4 +1,5 @@
 import type {Seed} from './domain.ts';
+import {AgentOutcomeSchema} from './department-agents.ts';
 import {applyWorkspaceCommand, newWorkspace, restoreWorkspace} from './workspace.ts';
 import type {Workspace, WorkspaceRepository, WorkspaceResult, WorkspaceSnapshot} from './workspace.ts';
 
@@ -67,7 +68,9 @@ export class DatabaseWorkspaceRepository implements WorkspaceRepository {
     }
     const workspace = restoreWorkspace(raw.workspace, this.seed);
     if (!workspace) throw new Error('Invalid workspace from the local database.');
-    return {workspace, version: raw.version, caseId: 'caseId' in raw && typeof raw.caseId === 'string' ? raw.caseId : undefined, saved: true};
+    const agentOutcome = AgentOutcomeSchema.optional().parse('agentOutcome' in raw ? raw.agentOutcome : undefined);
+    return {workspace, version: raw.version, caseId: 'caseId' in raw && typeof raw.caseId === 'string' ? raw.caseId : undefined,
+      saved: true, agentOutcome};
   }
 
   async load(): Promise<WorkspaceResult> { return this.request({type: 'load'}); }

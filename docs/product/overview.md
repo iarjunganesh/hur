@@ -5,8 +5,9 @@ H∪R: technology as a resource for humans. Engineering codename 0x4852.
 HuR is designed as an **evidence layer for the employee lifecycle**, intended to sit between the
 systems that run HR, IT and payroll and close onboarding and offboarding on evidence, not reports
 ([ADR-007](../engineering/decisions/007-evidence-layer.md)). It does not replace an HR platform.
-Today it is a collaborative HR domain and applied AI portfolio on synthetic data; the evidence
-layer, connectors and agents are planned. Target roles: HR operations, HRIS, BA and SDE. Business
+Today it is a collaborative HR domain and applied AI portfolio on synthetic data. The local demo
+can request reports from simulated IT, Payroll and Operations agents. Live connectors are planned.
+Target roles include HR operations, HRIS, BA and SDE. Business
 use waits for the validation gate in ADR-007.
 
 The static Next.js/React prototype and Zod boundaries are merged; XState lifecycle machines merged
@@ -28,8 +29,8 @@ embeddings in pgvector; the static export still uses browser storage.
 
 ## Direction (planned)
 
-- **Connectors and agents** collect evidence from the systems that own each task and report it;
-  a person verifies it (HUR-007 in the [backlog](backlog.md)).
+- **Live connectors** would gather evidence from systems that own each task for human review.
+  The local simulation uses [fixed-rule agents](../engineering/decisions/008-department-agents-a2a.md).
 - **AI where it is safe:** gathering evidence, chasing task owners, summarising what holds a case
   up, cited policy answers and finding where processes stall. Opt-in, labelled, local models
   first.

@@ -1,7 +1,7 @@
 # ADR-007: An evidence layer between HR, IT and payroll
 
-**Accepted 2026-12-10.** The maintainer chose this position for HuR. The evidence layer, its
-connectors and its agents are **planned, not built**. Today's synthetic prototype includes a
+**Accepted 2026-12-10.** The maintainer chose this position for HuR. The evidence layer and live
+connectors are planned. Today's synthetic prototype includes simulated department agents, a
 static demo and an opt-in local database mode merged in [#20](https://github.com/iarjunganesh/hur/pull/20), as
 [ADR-004](004-typescript-and-target-stack.md) describes. [Claim boundary](../../product/claims.md).
 
@@ -57,8 +57,8 @@ until then.
 - The [product overview](../../product/overview.md) describes HuR as an evidence layer. Agents are
   allowed for evidence work only, and commercial use waits for the gate.
 - The [HR process lead](../../lifecycle/hr-lead.md) owns the HR rules and runs the interviews.
-- Connectors and agents are planned work: [ADR-008](008-department-agents-a2a.md) defines them
-  (HUR-007 in the [backlog](../../product/backlog.md)).
+- [ADR-008](008-department-agents-a2a.md) defines the implemented local agent simulation.
+  Live connectors would require an independent source of evidence.
 - Interview notes are about real people. Raw notes stay outside the repository; only anonymised
   findings that the maintainer approves enter it.
 

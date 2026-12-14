@@ -27,6 +27,9 @@ export const WorkspaceCommandSchema = z.discriminatedUnion('type', [
   }),
   z.strictObject({type: z.literal('reset')}),
 ]);
+export const AgentCommandSchema = z.strictObject({
+  type: z.literal('agent'), workflow: z.string().max(32), task: z.string().max(32),
+});
 const text = z.string().trim().min(1);
 
 export const TaskSchema = z.strictObject({
@@ -101,8 +104,12 @@ export const SavedWorkspaceSchema = z.object({
 export const AuditEntrySchema = z.object({
   at: z.string(), workflow: z.string(), task: z.string(), from: z.string(), to: z.string(),
 });
-export const SavedEventSchema = AuditEntrySchema.extend({actor: z.unknown().optional(), reason: z.unknown().optional()});
-export const ReviewNoteSchema = z.object({submitted: z.unknown().optional(), reason: z.unknown().optional()});
+export const SavedEventSchema = AuditEntrySchema.extend({
+  actor: z.unknown().optional(), reason: z.unknown().optional(), agentOutcome: z.unknown().optional(),
+});
+export const ReviewNoteSchema = z.object({
+  submitted: z.unknown().optional(), reason: z.unknown().optional(), agent: z.unknown().optional(),
+});
 export const NotesSchema = z.record(z.string(), z.unknown());
 
 export type TaskState = z.infer<typeof TaskStateSchema>;
@@ -114,4 +121,4 @@ export type Seed = z.infer<typeof SeedSchema>;
 export type AuditEntry = z.infer<typeof AuditEntrySchema>;
 export type CaseDetails = z.infer<typeof CaseDetailsSchema>;
 export type ReturnReason = z.infer<typeof ReturnReasonSchema>;
-export type WorkspaceCommand = z.infer<typeof WorkspaceCommandSchema>;
+export type WorkspaceCommand = z.infer<typeof WorkspaceCommandSchema> | z.infer<typeof AgentCommandSchema>;

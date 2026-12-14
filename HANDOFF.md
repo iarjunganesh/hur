@@ -3,8 +3,7 @@
 Public shared state. Follow [AGENTS.md](AGENTS.md). Keep private material in the ignored
 `.local/` directory.
 
-Last update: 2026-12-13. HUR-006 local PostgreSQL and pgvector merged in
-[#20](https://github.com/iarjunganesh/hur/pull/20) as `bffed7a`.
+Last update: 2026-12-14. HUR-007 is open for review in [#23](https://github.com/iarjunganesh/hur/pull/23).
 
 ## Session prompt
 
@@ -27,11 +26,12 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
 6. Run `npm ci --ignore-scripts` if `node_modules/` is missing or `package-lock.json` changed, then
    `npm run check`.
 
-## Current state — 2026-12-13
+## Current state — 2026-12-14
 
-- **Git.** Local and GitHub `main` are at `a2e7240`, the squash merge of #21's documentation
-  cleanup. The HUR-006 local PostgreSQL mode merged in #20 as `bffed7a`. The local feature branches
-  were removed after their histories were saved in verified Git bundles.
+- **Git.** Local and GitHub `main` point to `4fa760d`, the merge of the resume skill in
+  [#22](https://github.com/iarjunganesh/hur/pull/22). The #21 documentation cleanup is `a2e7240`,
+  and the HUR-006 PostgreSQL mode merged in #20 as `bffed7a`. HUR-007 is open in
+  [#23](https://github.com/iarjunganesh/hur/pull/23) from `hur-007-department-agents`.
 - **#14 review.** SonarQube's gate failed once, on one `typescript:S2871` finding, fixed in
   `bb72825`. Copilot's two comments, on restoring verified references and on tests for saved
   cases, were fixed in `6ea95e0`, then answered and resolved. The Codex review bot reported no
@@ -49,8 +49,7 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
   The separate local server now uses PostgreSQL, transactional commands,
   append-only events and pgvector; the static export retains browser storage. Dedicated database
   integration, browser and real-model smoke tests passed, including database restart recovery.
-  Roles are simulated and evidence is not independently verified. The README now leads with the
-  problem and review walkthrough; the screenshot remains pre-migration.
+  Roles are simulated and evidence is not independently verified.
 - **HUR-011.** Merged in #17. Zod 4.6.7 schemas validate the seed, saved progress, evidence and search input.
   Domain types are inferred. Seed-owned metadata, valid legacy state and optional-history
   sanitization are preserved. Malformed seed data blocks rendering; search errors are shown
@@ -67,9 +66,9 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
   licence limitations are in the [plan](docs/product/plan.md#pr-7-transformersjs-bundled-and-measured-hur-002).
   The worker fixes Transformers.js's tokenizer metadata probe to the same pinned revision;
   a browser regression test and real inference checked it.
-- **Documentation and repository metadata.** Audited all 43 existing Markdown documents against
-  the current checkout and preserved historical records. The changelog has one unreleased section;
-  package version `0.1.1` is not a release. Updated merge-status references after #19.
+- **Documentation and repository metadata.** Rescanned all 43 Markdown documents for HUR-007,
+  updated agent, evidence and static-preview claims, and preserved historical records in the
+  session log. Package version `0.1.1` remains unreleased.
   With approval, filled the repository About description and ten domain/current-stack topics;
   the homepage stays blank because there is no public demo.
 - **HUR-001.** The maintainer and analyst ran all seven [UAT cases](docs/lifecycle/UAT.md) on
@@ -82,9 +81,13 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
   2027-06-10. The [HR process lead guide](docs/lifecycle/hr-lead.md) and the
   [interview guide](docs/lifecycle/interview-guide.md) are ready; the interviews need the HR
   process lead.
-- **HUR-007.** [ADR-008](docs/engineering/decisions/008-department-agents-a2a.md) plans IT,
-  Payroll and Operations as local A2A agents whose replies only report a task, with no
-  big-cloud service. It is PR 11 in the plan and runs after PR 8.
+- **HUR-007.** `npm run dev:database -- --agents` runs IT, Payroll and Operations as local
+  A2A 1.0 agents. Reports carry synthetic receipts and wait for HR verification. PostgreSQL
+  records outcomes and rejects duplicate receipts. The [system diagram](docs/engineering/architecture/overview.md)
+  shows both runtime modes and the local agent path. The evidence-gate diagram explains closure.
+  The README walks through each runtime and shows a current Chromium capture of an agent report
+  awaiting review.
+  See [ADR-008](docs/engineering/decisions/008-department-agents-a2a.md).
 - **Hosting.** There is no public demo or published release. The static preview server reads the
   artifact and its generated CSP from `.vercel/output/`. [Claims](docs/product/claims.md)
   describes the tested boundaries.
@@ -99,12 +102,14 @@ refresh workflows on a release tag, screen-reader testing,
 mobile on a real device, and reduced
 motion for README images under a real system preference. The real SCB archive was unavailable
 for rerunning the derivation after its folder restriction. PR 1 was checked as a final tree.
+Third-party A2A interoperability, real-model database smoke and database restart recovery were
+NOT RUN for HUR-007. The [PR checks](https://github.com/iarjunganesh/hur/pull/23/checks) show
+the current CI status.
 
 ## Next step
 
-Review the resume-skill change, then start HUR-007 after reviewing ADR-008.
-The static export remains on browser storage; hosted services need approval.
-The HR process lead owns the discovery interviews (HUR-009).
+Review [#23](https://github.com/iarjunganesh/hur/pull/23) and address any failing checks or review
+findings before seeking merge approval.
 
 ## Decisions already made
 
@@ -112,6 +117,8 @@ See the [decision records](docs/engineering/decisions/README.md).
 
 ## Open items
 
+- **HUR-007 review.** [#23](https://github.com/iarjunganesh/hur/pull/23) awaits review.
+  The agents are available in the opt-in local database mode.
 - **Release and hosts.** Vercel and `hur.arjunganesh.dev` are planned for PR 10 (HUR-005).
   v0.2.0, citation metadata, Zenodo, hosting and hosted PostgreSQL await approval. See
   [releasing](docs/engineering/releasing.md) and the [plan](docs/product/plan.md).
@@ -143,6 +150,6 @@ when you add an entry, move the oldest there.
 
 | Date | Session and outcome |
 | --- | --- |
-| 2026-12-13 | `copilot`: Verified #20 merged as `bffed7a` with the same tree as `46ab816`; all seven remote checks passed on that head. Fast-forwarded main, saved the feature branch history in a verified Git bundle, removed the local feature branch and pruned stale remote-tracking refs. Separate resume customizations remain local. On Node.js 26.14.0, `npm run check` passed 81 tests with full domain and machine coverage, `npm run eval` passed 5/5, and `npm run lint:md` and `git diff --check` passed. Database integration, browser testing and hosting were NOT RUN in this documentation session. The next planned task is HUR-007. |
-| 2026-12-13 | `copilot`: Prepared the #20 merge-status documentation cleanup for review, excluding separate resume customizations. On Node.js 26.14.0, `npm run check` passed 81 tests with full domain and machine coverage, `npm run eval` passed 5/5, and `npm run lint:md` and `git diff --check` passed. Browser and database integration tests were NOT RUN in this documentation session; PR checks were NOT RUN at this record. |
-| 2026-12-13 | `copilot`: Verified #21 merged as `a2e7240` with seven remote checks passing. The maintainer approved publishing the existing resume skill and removing its predecessor prompt. On Node.js 26.14.0, `npm run check` passed 81 tests with full domain and machine coverage, `npm run eval` passed 5/5, and `npm run lint:md` passed. Browser and database integration tests, skill invocation and new PR checks were NOT RUN in this session. |
+| 2026-12-14 | `codex`: Rewrote the README for [#23](https://github.com/iarjunganesh/hur/pull/23), leading with offboarding evidence review and runnable static and A2A walkthroughs. Captured a current synthetic IT report awaiting HR review in Chromium 160 with the agents-enabled local server and a temporary PostgreSQL database. The executable feature code was unchanged. Repository checks, retrieval, Markdown lint and the diff check passed. The previous PR head was preserved in a verified bundle before squashing. |
+| 2026-12-14 | `codex`: Moved the existing CI, SonarQube Cloud, Codecov and Pinned toolchain badges below the README banner. The version badges match the lockfile and Node.js line. Node.js 26.14.0 passed 82 repository tests, retrieval 5/5, Markdown lint and the diff check. Browser and database integrations were NOT RUN for this README layout change. |
+| 2026-12-14 | `codex`: Restored the two licence badges, the embedding-model badge and the Node test-runner badge. All 12 badges appear in two visible rows below the README banner. Node.js 26.14.0 passed 82 repository tests, retrieval 5/5, Markdown lint and the diff check. Browser and database integrations were NOT RUN for this README layout change. |

@@ -35,7 +35,9 @@ async function loadSession(signal: AbortSignal, databaseMode: boolean): Promise<
   return {seed, repository, ...stored, notice: stored.notice ?? ''};
 }
 
-export function Application({version, databaseMode}: Readonly<{version: string; databaseMode: boolean}>) {
+export function Application({version, databaseMode, agentsEnabled}: Readonly<{
+  version: string; databaseMode: boolean; agentsEnabled: boolean;
+}>) {
   const [session, setSession] = useState<Session>();
   const [unavailable, setUnavailable] = useState(false);
   const [route, setRoute] = useState<Route>({view: 'lifecycle'});
@@ -69,14 +71,14 @@ export function Application({version, databaseMode}: Readonly<{version: string; 
     (target ?? main.current)?.focus();
   }, [route, session]);
 
-  async function execute(command: WorkspaceCommand): Promise<{saved: boolean; caseId?: string}> {
+  async function execute(command: WorkspaceCommand) {
     if (!session) throw new Error('The workspace is unavailable.');
     if (saving.current) throw new Error('Wait for the current change to finish.');
     saving.current = true;
     try {
       const result = await session.repository.execute(command, session.version);
       setSession({...session, workspace: result.workspace, version: result.version, notice: command.type === 'reset' ? '' : session.notice});
-      return {saved: result.saved !== false, caseId: result.caseId};
+      return {saved: result.saved !== false, caseId: result.caseId, agentOutcome: result.agentOutcome};
     } finally {
       saving.current = false;
     }
@@ -118,7 +120,7 @@ export function Application({version, databaseMode}: Readonly<{version: string; 
         {session?.notice && <div className="notice warn" role="status">{session.notice}</div>}
         {session && <>
           <Lifecycle hidden={route.view !== 'lifecycle'} caseId={route.caseId} seed={session.seed}
-            workspace={session.workspace} execute={execute} databaseMode={databaseMode} selectCase={selectCase} />
+            workspace={session.workspace} execute={execute} databaseMode={databaseMode} agentsEnabled={agentsEnabled} selectCase={selectCase} />
           {route.view === 'overview' && <Workforce seed={session.seed} workspace={session.workspace} />}
           {route.view === 'knowledge' && <PolicyLibrary policies={session.seed.policies} databaseMode={databaseMode} />}
           {route.view === 'business-analysis' && <BusinessAnalysis />}

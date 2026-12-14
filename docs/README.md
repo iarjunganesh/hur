@@ -1,8 +1,7 @@
 # HuR documentation
 
-The Next.js export, Zod boundaries and XState lifecycle machines are merged in #16, #17 and
-[#18](https://github.com/iarjunganesh/hur/pull/18). The HUR-002 embedding worker merged in
-[#19](https://github.com/iarjunganesh/hur/pull/19); see the [delivery plan](product/plan.md) for each layer.
+HuR includes a static portfolio demo and an opt-in local PostgreSQL mode. The [delivery plan](product/plan.md)
+records which layers have shipped and the status of the simulated department agents.
 
 | Area | Open first | Reference |
 | --- | --- | --- |

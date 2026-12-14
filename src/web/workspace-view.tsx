@@ -3,6 +3,7 @@ import {workflowStatus} from './lib/domain.ts';
 import type {Seed, Task, Workflow} from './lib/domain.ts';
 import {taskKey} from './lib/workspace.ts';
 import type {ReviewNote, Workspace, WorkspaceAction} from './lib/workspace.ts';
+import {agentMessages, DepartmentSchema} from './lib/department-agents.ts';
 
 export const caseFilters = ['All cases', 'Open', 'Ready for review', 'Closed'] as const;
 type CaseFilter = (typeof caseFilters)[number];
@@ -39,11 +40,13 @@ const actionLabels: Record<WorkspaceAction, string> = {
 };
 type OnAction = (action: WorkspaceAction, task: Task) => void;
 
-function TaskRow({task, note, reviewer, onAction}: Readonly<{
+function TaskRow({task, note, reviewer, onAction, onAgent, requestingAgent}: Readonly<{
   task: Task;
   note?: ReviewNote;
   reviewer: boolean;
   onAction: OnAction;
+  onAgent?: (task: Task) => void;
+  requestingAgent: boolean;
 }>) {
   function button(action: WorkspaceAction, primary = false) {
     return <button type="button" className={primary ? 'primary' : 'secondary'} onClick={() => onAction(action, task)}>
@@ -57,6 +60,7 @@ function TaskRow({task, note, reviewer, onAction}: Readonly<{
       {task.guidance && <p className="task-guidance">{task.guidance}</p>}
       {task.evidence ? <p className="task-reference">Verified reference <strong>{task.evidence}</strong></p>
         : note?.submitted && <p className="task-reference">Submitted reference <strong>{note.submitted}</strong></p>}
+      {note?.agent && <p className="muted">Reported by a simulated agent ({note.agent}).</p>}
       {note?.reason && <p className="return-note">Review reason: {note.reason}</p>}
     </div>
     <div className="work-task-actions">
@@ -65,6 +69,10 @@ function TaskRow({task, note, reviewer, onAction}: Readonly<{
         {reviewer && task.status === 'reported' && <>{button('verify', true)}{button('return')}</>}
         {reviewer && task.status === 'verified' && button('reopen')}
         {!reviewer && task.status !== 'verified' && !note?.submitted && button('submit', true)}
+        {reviewer && task.status !== 'verified' && !note?.submitted && onAgent && DepartmentSchema.safeParse(task.owner).success
+          && <button type="button" className="secondary" disabled={requestingAgent} onClick={() => onAgent(task)}>
+            Request agent report<span className="sr-only"> for {task.label}</span>
+          </button>}
       </div>
     </div>
   </li>;
@@ -76,10 +84,10 @@ function counts(workflow: Workflow) {
   return {verified: required.length - open.length, total: required.length, open};
 }
 
-function CaseActivity({workspace, workflow}: Readonly<{workspace: Workspace; workflow: Workflow}>) {
+function CaseActivity({workspace, workflow, databaseMode}: Readonly<{workspace: Workspace; workflow: Workflow; databaseMode: boolean}>) {
   const events = workspace.audit.filter(event => event.workflow === workflow.id).slice(-20).reverse();
   return <details className="case-history">
-    <summary>Case activity</summary><p className="muted">Latest 20 events for this case in this browser.</p>
+    <summary>Case activity</summary><p className="muted">Latest 20 events for this case {databaseMode ? 'in the local database' : 'in this browser'}.</p>
     <div className="table-wrap">
       <table>
         <thead><tr><th>Time</th><th>Task</th><th>Transition</th><th>Simulated actor and reason</th></tr></thead>
@@ -90,7 +98,8 @@ function CaseActivity({workspace, workflow}: Readonly<{workspace: Workspace; wor
               <td><time dateTime={event.at}>{event.at.replace('T', ' ').slice(0, 16)} UTC</time></td>
               <td>{task?.label ?? (event.task === 'case' ? 'Case' : event.task)}</td>
               <td>{event.from} → {event.to}</td>
-              <td>{event.actor ?? 'Unrecorded'}{event.reason && <><br />{event.reason}</>}</td>
+              <td>{event.actor ?? 'Unrecorded'}{event.reason && <><br />{event.reason}</>}
+                {event.agentOutcome && <><br />{agentMessages[event.agentOutcome]}</>}</td>
             </tr>;
           })}
           {events.length === 0 && <tr><td colSpan={4}>No changes yet.</td></tr>}
@@ -100,13 +109,16 @@ function CaseActivity({workspace, workflow}: Readonly<{workspace: Workspace; wor
   </details>;
 }
 
-export function CasePanel({seed, workspace, workflow, view, heading, onAction}: Readonly<{
+export function CasePanel({seed, workspace, workflow, view, heading, onAction, databaseMode, onAgent, requestingAgent}: Readonly<{
   seed: Seed;
   workspace: Workspace;
   workflow: Workflow;
   view: WorkspaceView;
   heading: Ref<HTMLHeadingElement>;
   onAction: OnAction;
+  databaseMode: boolean;
+  onAgent?: (task: Task) => void;
+  requestingAgent: boolean;
 }>) {
   const employee = seed.employees.find(person => person.id === workflow.employee);
   const date = workspace.cases.find(entry => entry.id === workflow.id)?.date;
@@ -133,9 +145,9 @@ export function CasePanel({seed, workspace, workflow, view, heading, onAction}: 
     </div> : <div className="case-next"><strong>Closure evidence complete</strong><span>Every required task has a verified reference.</span></div>}
     <ul className="work-tasks" aria-label={view.reviewer ? 'Case tasks' : 'Assigned tasks'}>
       {tasks.map(task => <TaskRow key={task.id} task={task} note={workspace.notes[taskKey(workflow.id, task.id)]}
-        reviewer={view.reviewer} onAction={onAction} />)}
+        reviewer={view.reviewer} onAction={onAction} onAgent={onAgent} requestingAgent={requestingAgent} />)}
     </ul>
-    <CaseActivity key={workflow.id} workspace={workspace} workflow={workflow} />
+    <CaseActivity key={workflow.id} workspace={workspace} workflow={workflow} databaseMode={databaseMode} />
   </section>;
 }
 

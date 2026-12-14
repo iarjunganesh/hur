@@ -1,7 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {z} from 'zod';
-import {SeedSchema} from '../../../web/lib/schemas.ts';
+import {AgentCommandSchema, SeedSchema} from '../../../web/lib/schemas.ts';
 import {PostgresWorkspace, WorkspaceCommandError, WorkspaceConflictError} from '../../../server/postgres.ts';
 import {validateLocalDatabaseUrl} from '../../../server/local-database-url.ts';
 
@@ -69,7 +69,12 @@ export async function POST(request: Request): Promise<Response> {
     const input = requestSchema.parse(JSON.parse(await readBody(request)));
     const store = await getRepository();
     if (input.type === 'load') return Response.json(await store.load());
-    if (input.type === 'command') return Response.json(await store.execute(input.command, input.version));
+    if (input.type === 'command') {
+      const agent = AgentCommandSchema.safeParse(input.command);
+      if (!agent.success) return Response.json(await store.execute(input.command, input.version));
+      if (process.env.HUR_DEPARTMENT_AGENTS !== '1') return new Response('Simulated agents are disabled.', {status: 403});
+      return Response.json(await store.reportWithAgent(agent.data, input.version));
+    }
     if (input.type === 'vectors') {
       await store.putPolicyVectors(input.vectors);
       return Response.json({saved: true});
