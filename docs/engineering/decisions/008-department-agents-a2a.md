@@ -1,8 +1,9 @@
 # ADR-008: Department agents over A2A, local first, without big-cloud services
 
-**Accepted 2026-12-10.** [GitHub #23](https://github.com/iarjunganesh/hur/pull/23) implements the simulated connectors that
-[ADR-007](007-evidence-layer.md) plans (HUR-007, PR 11 in the [delivery plan](../../product/plan.md))
-and adds a layer to the target stack in [ADR-004](004-typescript-and-target-stack.md). It builds on
+**Accepted 2026-12-10.** Merged in [GitHub #23](https://github.com/iarjunganesh/hur/pull/23) as `69834d5`.
+The simulated connectors follow the direction in [ADR-007](007-evidence-layer.md) and add a layer
+to the target stack in [ADR-004](004-typescript-and-target-stack.md). HUR-007 is PR 11 in the
+[delivery plan](../../product/plan.md) and builds on
 [ADR-002](002-evidence.md).
 
 ## Decision

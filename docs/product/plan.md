@@ -28,8 +28,8 @@ changes before the subsequent schema and state-machine work.
 | PR 6 | XState for the task and workflow lifecycle | HUR-012 | [#18](https://github.com/iarjunganesh/hur/pull/18) merged as `398dba0`; all seven checks passed on `900bc47` |
 | PR 7 | Transformers.js bundled, in a worker, and measured | HUR-002 | [#19](https://github.com/iarjunganesh/hur/pull/19) merged as `4aa110d`; seven checks passed on `31b2b62` |
 | PR 8 | PostgreSQL and pgvector, local first | HUR-006 | Merged in [#20](https://github.com/iarjunganesh/hur/pull/20) as `bffed7a`; hosting needs approval |
-| PR 11 | Department agents over A2A, local first ([ADR-008](../engineering/decisions/008-department-agents-a2a.md)) | HUR-007 | [GitHub #23](https://github.com/iarjunganesh/hur/pull/23) open for review |
-| PR 9 | Python research and evaluation | HUR-008 | Planned |
+| PR 11 | Department agents over A2A, local first ([ADR-008](../engineering/decisions/008-department-agents-a2a.md)) | HUR-007 | [GitHub #23](https://github.com/iarjunganesh/hur/pull/23) merged as `69834d5` |
+| PR 9 | Python research and evaluation | HUR-008 | Implemented locally |
 | PR 10 | Deployment and the custom domain | HUR-005 | Planned; needs approval |
 | Step 0, PR 1 | Licence: AGPL-3.0-or-later for code, CC BY 4.0 for docs and data ([ADR-005](../engineering/decisions/005-licensing.md)) | HUR-005 | Decided 2026-12-06; on `main` since 2026-12-07 |
 | First release | `CITATION.cff` and Zenodo archiving | HUR-005 | Planned |
@@ -144,10 +144,10 @@ case, task and correlation identifiers in the append-only event table.
 
 ## PR 9: Python research and evaluation (HUR-008)
 
-A `research/` folder managed by uv: PyTorch and Hugging Face libraries, an expanded, held-out
-synthetic retrieval set in English and Swedish, and a reproducible comparison of the keyword
-baseline and the embedding model. Results report numerators and denominators, and a null result
-is reported as null. Publishing a dataset on Hugging Face needs approval.
+The [research evaluation](../../research/README.md) uses uv, CPU PyTorch and Hugging Face libraries.
+It compares HuR's keyword search against a pinned upstream E5 checkpoint on 40 synthetic English
+and Swedish questions held out from the smoke set. It reports answerable retrieval and
+unanswerable no-result counts separately. Publishing a dataset on Hugging Face needs approval.
 
 ## PR 10: deployment (HUR-005)
 

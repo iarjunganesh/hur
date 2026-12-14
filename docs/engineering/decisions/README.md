@@ -14,7 +14,7 @@ stays readable.
 | [005](005-licensing.md) | AGPL-3.0-or-later for code, CC BY 4.0 for documentation and synthetic data, the HuR name and logo reserved; the repository is public | Accepted 2026-12-06 |
 | [006](006-realistic-names.md) | Realistic, fictional names in place of "Demo Person": a first name and surname drawn independently, weighted by carriers, from Statistics Sweden's 2020 name statistics (CC BY 4.0), with no country of birth and nothing else depending on the name | Accepted 2026-12-06 |
 | [007](007-evidence-layer.md) | HuR is positioned as an evidence layer between HR, IT and payroll systems: AI gathers evidence and never decides about people; commercial use waits for a validation gate | Accepted 2026-12-10; the evidence layer is **planned, not built** |
-| [008](008-department-agents-a2a.md) | Local IT, Payroll and Operations agents use fixed rules and report synthetic evidence for human review over A2A | Accepted 2026-12-10. [GitHub #23](https://github.com/iarjunganesh/hur/pull/23) is in review |
+| [008](008-department-agents-a2a.md) | Local IT, Payroll and Operations agents use fixed rules and report synthetic evidence for human review over A2A | Accepted 2026-12-10. [GitHub #23](https://github.com/iarjunganesh/hur/pull/23) merged as `69834d5` |
 | [009](009-static-export-csp.md) | Hash reviewed framework bootstrap scripts at build time and package document-specific CSP headers with the Next.js static export | Merged in #16; live hosting verification pending |
 
 New decisions take the next number. Status distinguishes planned components, implementations
