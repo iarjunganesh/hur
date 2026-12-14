@@ -48,6 +48,6 @@ opened directly. Behaviour inside README images remains unverified.
 
 ## Publication
 
-The maintainer uploaded the GitHub social card. The proposed site URL remains
+The maintainer uploaded the GitHub social card. The static demo is live at
 `https://hur.arjunganesh.dev`. Trademark clearance is open. The HuR name and assets are reserved
 under [ADR-005](../engineering/decisions/005-licensing.md). A fork must rebrand.

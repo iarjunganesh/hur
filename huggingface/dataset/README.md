@@ -9,7 +9,8 @@ approval and a dataset card documenting these limits.
 Five synthetic English and Swedish queries, including a negative case, use policies in
 `public/data/seed.json`. Run the keyword smoke set with `npm run eval`. One local embedding
 comparison is recorded in the [plan](../../docs/product/plan.md#pr-7-transformersjs-bundled-and-measured-hur-002);
-a meaningful evaluation still needs a held-out set.
+the separate [held-out query evaluation](../../research/README.md) compares keyword and CPU E5
+retrieval on the same small synthetic policy corpus.
 
 ## Synthetic workforce: `workforce.csv`
 

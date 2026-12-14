@@ -34,7 +34,9 @@ What the site does to limit harm:
 - **Response headers.** The [base policy](scripts/static-headers.json) includes a CSP, HSTS,
   frame denial, `nosniff`, `no-referrer`, Permissions-Policy and COOP. The build hashes reviewed
   framework bootstrap scripts from each HTML document and packages the headers with the static
-  files. Playwright checks local enforcement. Live hosting headers await deployment.
+  files. Playwright checks local enforcement. The protected Vercel preview matched the
+  packaged headers for the homepage, HTML error pages, the 404 fallback and the WASM runtime.
+  The public custom domain returned the same bodies and expected security headers for those paths.
   [ADR-009](docs/engineering/decisions/009-static-export-csp.md)
 - **Pattern checks.** `npm run check` scans public assets and application source for personal-data
   and secret shapes and hosts outside the allowlist. The export validates generated HTML

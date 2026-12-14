@@ -29,8 +29,8 @@ publishes a release (AGENTS.md).
 3. **The dependency refresh.** Once the release is published, a job on `main` moves every pinned
    version to its latest stable release, majors included, and opens a pull request for review.
 
-Nothing is deployed by the tag. Once the Vercel project exists (PR 10 in
-[the delivery plan](../product/plan.md)), the site deploys from `main`.
+Nothing is deployed by the tag. The current Vercel production site uses a locally built static
+artifact; Git-based deployment has not been established. See the [delivery plan](../product/plan.md).
 
 ## The dependency refresh after each release
 
