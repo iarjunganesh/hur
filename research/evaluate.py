@@ -160,13 +160,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--keyword-only", action="store_true", help="Skip the embedding model.")
     parser.add_argument("--offline", action="store_true", help="Load model files from the local cache only.")
-    parser.add_argument("--output", type=Path, help="Write the JSON report to this file.")
     args = parser.parse_args()
-    report = json.dumps(evaluate(args.keyword_only, args.offline), indent=2) + "\n"
-    if args.output:
-        args.output.write_text(report, encoding="utf-8", newline="\n")
-    else:
-        print(report, end="")
+    print(json.dumps(evaluate(args.keyword_only, args.offline), indent=2))
 
 
 if __name__ == "__main__":

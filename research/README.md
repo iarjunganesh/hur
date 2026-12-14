@@ -22,8 +22,8 @@ uv run --locked --project research python -m unittest discover -s research
 uv run --locked --project research python research/evaluate.py
 ```
 
-The command prints JSON. To save it, create `.tmp/` and pass
-`--output .tmp/retrieval-results.json`. The lockfile targets x64 Windows and Linux.
+The command prints JSON to stdout. To save a copy, redirect stdout using your shell.
+The lockfile targets x64 Windows and Linux.
 The recorded run used Windows. The first
 embedding run downloads the public model files. Use `--offline` once they are cached or
 `--keyword-only` to evaluate just the keyword baseline.

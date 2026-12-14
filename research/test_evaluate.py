@@ -1,10 +1,27 @@
 import hashlib
+import subprocess
+import sys
+import tempfile
 import unittest
+from pathlib import Path
 
 from evaluate import read_json, summarize, validate_cases, HELD_OUT, HERE, SEED, SMOKE
 
 
 class EvaluationTests(unittest.TestCase):
+    def test_cli_writes_reports_only_to_stdout(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "report.json"
+            result = subprocess.run(
+                [sys.executable, str(HERE / "evaluate.py"), "--keyword-only", "--output", str(output)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("unrecognized arguments: --output", result.stderr)
+            self.assertFalse(output.exists())
+
     def test_held_out_set_uses_known_policies_and_distinct_queries(self):
         cases = read_json(HELD_OUT)
         validate_cases(cases, read_json(SEED)["policies"], read_json(SMOKE))

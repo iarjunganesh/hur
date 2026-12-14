@@ -113,7 +113,7 @@ the current CI status.
 
 ## Next step
 
-Review the HUR-008 evaluation and checks on [#24](https://github.com/iarjunganesh/hur/pull/24)
+Verify the SonarCloud reanalysis and other checks on [#24](https://github.com/iarjunganesh/hur/pull/24)
 before seeking merge approval. HUR-005 follows with the Vercel deployment step.
 
 ## Decisions already made
@@ -124,6 +124,7 @@ See the [decision records](docs/engineering/decisions/README.md).
 
 - **HUR-008 review.** [#24](https://github.com/iarjunganesh/hur/pull/24) awaits maintainer review. The CPU run uses the
   upstream PyTorch checkpoint. The browser continues to use the q8 ONNX conversion.
+  The evaluator writes JSON to stdout after removing the file argument flagged by SonarCloud.
 - **Release and hosts.** Vercel and `hur.arjunganesh.dev` are planned for PR 10 (HUR-005).
   v0.2.0, citation metadata, Zenodo, hosting and hosted PostgreSQL await approval. See
   [releasing](docs/engineering/releasing.md) and the [plan](docs/product/plan.md).
@@ -154,6 +155,6 @@ when you add an entry, move the oldest there.
 
 | Date | Session and outcome |
 | --- | --- |
-| 2026-12-14 | `codex`: Moved the existing CI, SonarQube Cloud, Codecov and Pinned toolchain badges below the README banner. The version badges match the lockfile and Node.js line. Node.js 26.14.0 passed 82 repository tests, retrieval 5/5, Markdown lint and the diff check. Browser and database integrations were NOT RUN for this README layout change. |
 | 2026-12-14 | `codex`: Restored the two licence badges, the embedding-model badge and the Node test-runner badge. All 12 badges appear in two visible rows below the README banner. Node.js 26.14.0 passed 82 repository tests, retrieval 5/5, Markdown lint and the diff check. Browser and database integrations were NOT RUN for this README layout change. |
 | 2026-12-14 | `codex`: Verified #23 merged as `69834d5`, fast-forwarded main and cleaned the #22 and #23 local branches and stale tracking refs after saving their matching tips in a verified bundle. Opened HUR-008 in [#24](https://github.com/iarjunganesh/hur/pull/24). The 40-query report was reproduced offline byte for byte. Four Python tests, 82 repository tests with full domain and task-machine coverage, the 5/5 smoke check, Markdown lint and `git diff --check` passed. Browser and database integrations were NOT RUN for this research change. |
+| 2026-12-14 | `codex`: Addressed SonarCloud `pythonsecurity:S8707` on [#24](https://github.com/iarjunganesh/hur/pull/24) by removing the evaluator CLI output path and keeping JSON on stdout. Five Python tests, 82 repository tests, retrieval 5/5, Markdown lint and the diff check passed. The offline stdout report matched the recorded result. Browser and database suites were NOT RUN. The maintainer approved committing and pushing the fix. |
