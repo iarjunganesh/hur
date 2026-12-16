@@ -8,6 +8,10 @@ how it was checked. Releases are tagged on `main` after preparation ([docs/engin
 
 ### Added
 
+- **Automatic production deployment workflow (HUR-005).** Added `.github/workflows/deploy.yml` to
+  build the Node.js 26 static export and deploy the prebuilt artifact to Vercel on every push to
+  `main` (and via manual dispatch) once `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`
+  repository secrets are configured. Checked with `npm run check` and `npm run lint:md`.
 - **Light/dark themes, seasonal palettes, UI/UX refresh and root brand reset (HUR-017).** The site
   follows the operating system's colour scheme, and a sun and moon toggle in the header, modelled
   on arjunganesh.dev, pins light or dark in browser storage. **Winter charcoal** (snowless Swedish

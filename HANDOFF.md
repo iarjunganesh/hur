@@ -30,10 +30,10 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
 
 ## Current state — 2026-12-16
 
-- **Git.** `main` is at `83c4ead` (`#28`). Local branch `hur-017-theme-toggle` holds uncommitted
-  work for HUR-017 (light/dark theme toggle, UI/UX refresh and brand-link root reset). Both earlier
-  merged feature branches (`hur-005-prepare-first-release` and `deps/after-v0.1.0`) were removed;
-  `hur-005-prepare-first-release` is preserved in a verified local recovery bundle.
+- **Git.** `main` is at `c90b113` (`#29`). Local branch `hur-005-auto-deploy` holds uncommitted
+  `.github/workflows/deploy.yml` for automatic prebuilt Vercel deploys on `main` pushes. Both
+  earlier merged feature branches (`hur-005-prepare-first-release` and `deps/after-v0.1.0`) were
+  removed; `hur-005-prepare-first-release` is preserved in a verified local recovery bundle.
 - **#14 review.** SonarQube's gate failed once, on one `typescript:S2871` finding, fixed in
   `bb72825`. Copilot's two comments, on restoring verified references and on tests for saved
   cases, were fixed in `6ea95e0`, then answered and resolved. The Codex review bot reported no
@@ -135,7 +135,8 @@ the current CI status.
 
 ## Next step
 
-After merging the HUR-017 pull request, optionally redeploy the updated static export to
+Configure `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` in GitHub Actions secrets, then
+open and merge the `hur-005-auto-deploy` PR so pushes to `main` deploy automatically to
 `hur.arjunganesh.dev`. Remaining open backlog items (HUR-004 analyst deliverables and HUR-009
 discovery interviews) wait on human review and interviews.
 
