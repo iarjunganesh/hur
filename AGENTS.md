@@ -146,8 +146,8 @@ A change is done when:
 `scripts/check-docs.ts` fails if a top-level directory is missing from this table, or if the
 table lists one that doesn't exist. Dot-folders hold tool settings: `.github/` (CI, templates,
 Copilot), `.vscode/` (shared tasks and extensions) and `.claude/` (shared Claude Code settings).
-The root holds `LICENSE` (AGPL-3.0-or-later, the code) and `LICENSE-DOCS` (CC BY 4.0, the docs
-and data; [ADR-005](docs/engineering/decisions/005-licensing.md)), `tsconfig.json` (type checking),
+The root holds `LICENSE` (AGPL-3.0-or-later, the code), `LICENSE-DOCS` (CC BY 4.0, the docs
+and data; [ADR-005](docs/engineering/decisions/005-licensing.md)), `CITATION.cff` (citation metadata), `tsconfig.json` (type checking),
 `tsconfig.next.json` and `next.config.ts` (the static export), `vercel.json` (deployment build settings), `codecov.yml` and
 `.sonarcloud.properties` (the coverage service and the code-quality service).
 

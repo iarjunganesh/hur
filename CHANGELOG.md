@@ -2,15 +2,21 @@
 
 Notable changes to HuR, in the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
 Versions follow [Semantic Versioning](https://semver.org/). Each entry says what became true and
-how it was checked. No version has been tagged or released yet ([docs/engineering/releasing.md](docs/engineering/releasing.md)).
+how it was checked. Releases are tagged on `main` after preparation ([docs/engineering/releasing.md](docs/engineering/releasing.md)).
 
 ## [Unreleased]
+
+## [0.1.0] - 2026-12-16
 
 See the [verification record](docs/engineering/sessions.md#latest-check-results) for current
 check results and the session log for historical results.
 
 ### Added
 
+- **First release preparation (`v0.1.0`, HUR-005).** Added [CITATION.cff](CITATION.cff) with
+  author and ORCID metadata for Zenodo archiving, set the package version to `0.1.0`, and dated
+  the `0.1.0` changelog section. Verified with `npm run check`, `npm run eval`, `npm run lint:md`,
+  `npm run test:browser` and `npm run release:notes -- v0.1.0`.
 - **Documentation rescan.** Corrected stale hosting and held-out evaluation descriptions against
   the current deployment and research record; documentation checks and Markdown lint passed.
 - **HUR-005 public static demo.** The custom domain serves the static demo. Six production
@@ -169,4 +175,5 @@ check results and the session log for historical results.
   checks and a repository-local name-derivation path. Seven findings have maintainer-approved
   suppressions with reasons in code. The cloud quality gate passed after app access was restored.
 
-[Unreleased]: https://github.com/iarjunganesh/hur/commits/main
+[Unreleased]: https://github.com/iarjunganesh/hur/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/iarjunganesh/hur/releases/tag/v0.1.0
