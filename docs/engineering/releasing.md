@@ -1,9 +1,8 @@
 # Releases
 
-No release has been published yet, and no tag exists. The `0.1.1` package version is an internal
-development version, not a release. All changes remain in the
-[`CHANGELOG.md`](../../CHANGELOG.md) unreleased section. Only an explicitly approved tag push
-publishes a release (AGENTS.md).
+No release tag has been pushed yet. `v0.1.0` is prepared as the first release in
+[`CHANGELOG.md`](../../CHANGELOG.md) and [`CITATION.cff`](../../CITATION.cff). Only an explicitly
+approved tag push publishes a release (AGENTS.md).
 
 ## Before a tag
 
