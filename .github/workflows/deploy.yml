@@ -29,6 +29,8 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Build static export
         run: npm run build
+      - name: Install Vercel CLI without lifecycle scripts
+        run: npm install --prefix /tmp/vercel-cli --ignore-scripts vercel@57.0.0
       - name: Deploy prebuilt export to Vercel
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -39,4 +41,4 @@ jobs:
             echo "::error::Missing VERCEL_TOKEN, VERCEL_ORG_ID, or VERCEL_PROJECT_ID repository secret."
             exit 1
           fi
-          npx --yes vercel@57.0.0 deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN"
+          /tmp/vercel-cli/node_modules/.bin/vercel deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN"
