@@ -1,0 +1,86 @@
+<!-- Generated from docs/engineering/architecture/system.svg by scripts/render-assets.ts (dark theme). Edit the master, then run npm run render. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 682" width="1200" height="682" role="img" aria-labelledby="title desc">
+  <title id="title">HuR system architecture</title>
+  <desc id="desc">The default static export runs in the browser with local storage and an optional embedding worker. In local database mode, the simulated HR reviewer uses the Next.js workspace. With agents enabled, HuR requests a report from one of three separate loopback agents over A2A 1.0 JSON-RPC. A valid synthetic receipt reports a task. A rejected reply leaves the task unchanged. The Next.js server records outcomes and workspace updates in PostgreSQL. HR reviews and verifies evidence through a separate workspace action.</desc>
+  <style>
+/* PALETTE (dark) */
+svg { --bg:#111214; --card:#1A1C1F; --inner:#15171A; --edge:#727880; --ink:#EAECED; --muted:#989EA6; --accent:#D4D9DF; }
+/* CONTRAST:
+   text: --ink on --bg
+   text: --ink on --card
+   text: --ink on --inner
+   text: --muted on --card
+   text: --muted on --inner
+   ui: --edge on --card
+   ui: --accent on --card
+*/
+.bg { fill: var(--bg); }
+.panel { fill: var(--card); stroke: var(--edge); stroke-width: 2; }
+.box { fill: var(--inner); stroke: var(--edge); stroke-width: 2; }
+.flow { fill: none; stroke: var(--accent); stroke-width: 3; }
+.head { fill: var(--accent); }
+text { font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; fill: var(--ink); }
+.title { font-size: 32px; font-weight: 700; }
+.heading { font-size: 25px; font-weight: 700; }
+.label { font-size: 20px; font-weight: 700; }
+.note { font-size: 18px; fill: var(--muted); }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path class="head" d="M0 0L10 5L0 10z"/></marker>
+  </defs>
+
+  <rect class="bg" width="1200" height="682" rx="16"/>
+  <text class="title" x="48" y="58">HuR system architecture</text>
+
+  <rect class="panel" x="48" y="84" width="1104" height="195" rx="16"/>
+  <text class="heading" x="72" y="125">Static export · default</text>
+  <rect class="box" x="72" y="149" width="228" height="103" rx="12"/>
+  <text class="label" x="90" y="180">Next.js build</text>
+  <text class="note" x="90" y="208">Static files and CSP</text>
+  <path class="flow" d="M300 201H340" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="348" y="149" width="290" height="103" rx="12"/>
+  <text class="label" x="366" y="180">React workspace</text>
+  <text class="note" x="366" y="208">Browser storage and search</text>
+  <path class="flow" d="M638 201H680" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="688" y="149" width="202" height="103" rx="12"/>
+  <text class="label" x="706" y="180">Embeddings</text>
+  <text class="note" x="706" y="208">Opt-in retrieval</text>
+  <path class="flow" d="M890 201H926" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="934" y="149" width="194" height="103" rx="12"/>
+  <text class="label" x="952" y="180">Hugging Face</text>
+  <text class="note" x="952" y="208">Pinned model files</text>
+
+  <rect class="panel" x="48" y="302" width="1104" height="332" rx="16"/>
+  <text class="heading" x="72" y="344">Local database mode · optional department agents</text>
+
+  <rect class="box" x="72" y="382" width="246" height="124" rx="12"/>
+  <text class="label" x="90" y="414">Simulated HR reviewer</text>
+  <text class="note" x="90" y="446">Request an agent report</text>
+  <text class="note" x="90" y="474">Verify in a separate step</text>
+  <path class="flow" d="M318 444H364" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="372" y="382" width="282" height="124" rx="12"/>
+  <text class="label" x="390" y="414">Next.js workspace</text>
+  <text class="note" x="390" y="446">Route task and check receipt</text>
+  <text class="note" x="390" y="474">Apply workflow rules</text>
+
+  <text class="label" x="764" y="413" text-anchor="middle">A2A 1.0</text>
+  <path class="flow" d="M654 444H866" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="note" x="764" y="476" text-anchor="middle">Request and receipt</text>
+
+  <rect class="box" x="874" y="382" width="254" height="124" rx="12"/>
+  <text class="label" x="892" y="414">Department agents</text>
+  <text class="note" x="892" y="446">IT · Payroll · Operations</text>
+  <text class="note" x="892" y="474">Three loopback processes</text>
+
+  <path class="flow" d="M513 506V543" marker-end="url(#arrow)"/>
+  <rect class="box" x="372" y="551" width="282" height="58" rx="12"/>
+  <text class="label" x="390" y="587">PostgreSQL and event log</text>
+  <text class="note" x="688" y="572">Valid receipt → reported for HR review</text>
+  <text class="note" x="688" y="599">Rejected reply → task keeps its state</text>
+
+  <text class="note" x="48" y="665">Both modes use synthetic data.</text>
+</svg>

@@ -4,6 +4,7 @@ import {join} from 'node:path';
 import {parse} from 'parse5';
 import type {DefaultTreeAdapterTypes} from 'parse5';
 import {ROOT} from './repo.ts';
+import {THEME_INIT_SCRIPT} from '../../src/web/lib/theme.ts';
 
 export const OUTPUT = join(ROOT, '.vercel', 'output');
 export const STATIC_ROOT = join(OUTPUT, 'static');
@@ -58,7 +59,8 @@ export function scriptHashes(html: string): string[] {
             throw new Error('Unexpected script source in the static export');
           }
         } else {
-          if (!isNextScript(text) || node.attrs.some(attribute => attribute.name !== 'id')) {
+          // The theme script is allowed only byte for byte, so any other inline script still fails.
+          if (!(text === THEME_INIT_SCRIPT || isNextScript(text)) || node.attrs.some(attribute => attribute.name !== 'id')) {
             throw new Error('Unexpected inline script in the static export');
           }
           hashes.add("'sha256-" + createHash('sha256').update(text).digest('base64') + "'");

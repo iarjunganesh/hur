@@ -14,6 +14,7 @@ type Editor = {action: 'create'} | {action: WorkspaceAction; workflow: Workflow;
 interface LifecycleProps {
   hidden: boolean;
   caseId?: string;
+  resetCount?: number;
   seed: Seed;
   workspace: Workspace;
   execute: (command: WorkspaceCommand) => Promise<{saved: boolean; caseId?: string; agentOutcome?: AgentOutcome}>;
@@ -105,7 +106,7 @@ function CaseEditor({editor, seed, workspace, close, submit}: Readonly<{
   </dialog>;
 }
 
-export function Lifecycle({hidden, caseId, seed, workspace, execute, databaseMode, agentsEnabled, selectCase}: Readonly<LifecycleProps>) {
+export function Lifecycle({hidden, caseId, resetCount = 0, seed, workspace, execute, databaseMode, agentsEnabled, selectCase}: Readonly<LifecycleProps>) {
   const [view, setView] = useState(initialView);
   const [message, setMessage] = useState('');
   const [editor, setEditor] = useState<Editor>();
@@ -116,6 +117,14 @@ export function Lifecycle({hidden, caseId, seed, workspace, execute, databaseMod
   const count = workspace.workflows.length;
   const closed = workspace.workflows.filter(workflow => workflowStatus(workflow) === 'complete').length;
   const review = workspace.workflows.filter(reviewReady).length;
+
+  useEffect(() => {
+    if (resetCount > 0) {
+      setEditor(undefined);
+      setMessage('');
+      setView(initialView);
+    }
+  }, [resetCount]);
 
   useEffect(() => {
     setEditor(undefined);

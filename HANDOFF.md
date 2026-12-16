@@ -30,11 +30,10 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
 
 ## Current state — 2026-12-16
 
-- **Git.** Local and GitHub `main` point to `eeff394`, the squash merge of
-  [#27](https://github.com/iarjunganesh/hur/pull/27) (`deps: refresh after v0.1.0`) following
-  [#26](https://github.com/iarjunganesh/hur/pull/26) (`6b91d7d`). Both merged feature branches
-  (`hur-005-prepare-first-release` and `deps/after-v0.1.0`) were removed; `hur-005-prepare-first-release`
-  is preserved in a verified local recovery bundle.
+- **Git.** `main` is at `83c4ead` (`#28`). Local branch `hur-017-theme-toggle` holds uncommitted
+  work for HUR-017 (light/dark theme toggle, UI/UX refresh and brand-link root reset). Both earlier
+  merged feature branches (`hur-005-prepare-first-release` and `deps/after-v0.1.0`) were removed;
+  `hur-005-prepare-first-release` is preserved in a verified local recovery bundle.
 - **#14 review.** SonarQube's gate failed once, on one `typescript:S2871` finding, fixed in
   `bb72825`. Copilot's two comments, on restoring verified references and on tests for saved
   cases, were fixed in `6ea95e0`, then answered and resolved. The Codex review bot reported no
@@ -91,13 +90,25 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
   A2A 1.0 agents. Reports carry synthetic receipts and wait for HR verification. PostgreSQL
   records outcomes and rejects duplicate receipts. The [system diagram](docs/engineering/architecture/overview.md)
   shows both runtime modes and the local agent path. The evidence-gate diagram explains closure.
-  The README walks through each runtime and shows a current Chromium capture of an agent report
-  awaiting review.
+  The README walks through each runtime and shows theme-aware static-export Lifecycle captures
+  (`lifecycle.png` and `lifecycle-dark.png`).
   See [ADR-008](docs/engineering/decisions/008-department-agents-a2a.md).
 - **HUR-008.** The [Python retrieval evaluation](research/README.md) compares HuR's keyword
   search and CPU E5 across 40 held-out synthetic queries. The expected passage appeared in the
   top three on 23/32 and 30/32 answerable queries respectively. Keyword returned no result on
   6/8 unanswerable queries and E5 on 0/8. An offline rerun reproduced the report.
+- **HUR-017.** Added light/dark themes following the OS preference with a sun/moon header toggle
+  (`hur-theme`) and five seasonal colour palettes (`hur-palette`: **Winter charcoal** default,
+  `Nordic frost`, `Fjord teal`, `Forest pine`, `Deep cobalt`), dark SVG diagram copies via
+  `npm run render`, contrast checks across all 10 theme/palette combinations (25 pairs × 10), and a
+  reviewed pre-paint inline script hashed into the static export CSP
+  ([ADR-009](docs/engineering/decisions/009-static-export-csp.md)). Fixed the HuR brand link so
+  clicking it resets the URL to `/` and restores the default Lifecycle view. Elevated UI/UX across
+  all themes, aligned all brand SVGs, PNGs, `favicon.ico`, `tokens.css`/`.json`,
+  `manifest.webmanifest` and all four SVG masters (`banner.svg`, `evidence-gate.svg`, `system.svg`,
+  `offboarding-process.svg`) to Snowless Winter Charcoal, retook `docs/design/screenshots/` captures (including `lifecycle-dark.png`) in
+  Chromium 160.0.8195.19, and switched `README.md` to `<picture>` with `prefers-color-scheme`. All
+  24 Playwright + axe tests passed.
 - **Hosting.** The Vercel CLI deployed the prebuilt static artifact from `4dfe7de` to a protected
   preview. The homepage, direct HTML routes, fallback and WASM asset matched the local bodies and
   security headers. Vercel promoted the first deployment despite the explicit preview target and
@@ -124,9 +135,9 @@ the current CI status.
 
 ## Next step
 
-Merge the README `release` / `latest` badge and `v0.1.0` publication-record PR once CI passes;
-optionally record the Zenodo DOI. Remaining open backlog items (HUR-004 analyst deliverables and
-HUR-009 discovery interviews) wait on human review and interviews.
+After merging the HUR-017 pull request, optionally redeploy the updated static export to
+`hur.arjunganesh.dev`. Remaining open backlog items (HUR-004 analyst deliverables and HUR-009
+discovery interviews) wait on human review and interviews.
 
 ## Decisions already made
 
@@ -171,6 +182,6 @@ when you add an entry, move the oldest there.
 
 | Date | Session and outcome |
 | --- | --- |
-| 2026-12-16 | `claude`: With maintainer approval, created annotated tag `v0.1.0` on `6b91d7d` (`main`) and pushed it to `origin`, triggering `Release v0.1.0` (run `49820013370`, queued at record time). `npm run check:docs`, `npm run lint:md` and `git diff --check` passed; full repository, browser and database suites were NOT RUN again. The README release badge and post-tag documentation updates remain local and uncommitted. |
 | 2026-12-16 | `claude`: Verified GitHub Release [v0.1.0](https://github.com/iarjunganesh/hur/releases/tag/v0.1.0) published at `2026-12-16T14:30:11Z` by run `49820013370` (validation, all 4 CI jobs and release publication passed; `refresh-deps` stopped on missing `DEPS_BOT_TOKEN`). Updated the `README.md` release badge to keep the text as `release` / `latest` while linking to `releases/latest`, and updated release status docs. On Node.js 26.15.0, `npm run check` passed 82 tests with 100% domain and task-machine coverage, `npm run eval` passed 5/5, `npm run lint:md` passed (0 issues in 44 files) and `git diff --check` passed. Browser and database suites were NOT RUN for this documentation update. Changes remain local and uncommitted awaiting approval. |
 | 2026-12-16 | `claude`: Confirmed `DEPS_BOT_TOKEN` enabled `Release v0.1.0` (`49820013370`) to finish green and open [#27](https://github.com/iarjunganesh/hur/pull/27) (`deps: refresh after v0.1.0`). With maintainer approval, squash-merged #27 as `eeff394` after all seven checks passed on `428505e`, synced `main`, ran `npm ci --ignore-scripts` and prepared `hur-005-release-badge-and-record` with the README `release` / `latest` badge and `v0.1.0` / #27 status updates. On Node.js 26.15.0, `npm run check` passed 82 tests with 100% domain and task-machine coverage, `npm run eval` passed 5/5, `npm run lint:md` passed (0 issues in 44 files) and `git diff --check` passed. Browser and database suites were NOT RUN again. |
+| 2026-12-16 | `antigravity`: HUR-017 added light/dark themes (sun/moon header toggle), **Winter charcoal** as default palette plus a 5-palette seasonal selector (`Winter charcoal`, `Nordic frost`, `Fjord teal`, `Forest pine`, `Deep cobalt`), pre-paint `THEME_INIT_SCRIPT` hashed into the static CSP, dark SVG diagram copies in `public/`, 10-combination contrast checks (25 pairs × 10), root-URL reset on clicking the HuR brand link, an across-the-board UI/UX refresh, and theme-aware `README.md` screenshots (`<picture>`). `npm run check` (84 tests, 100% domain and task-machine coverage), `npm run eval` (5/5), `npm run lint:md` (0 issues in 44 files) and `npm run test:browser` (24 Chromium/axe tests) passed. Local database suites and remote CI were NOT RUN. Changes remain local and uncommitted on `hur-017-theme-toggle`. |

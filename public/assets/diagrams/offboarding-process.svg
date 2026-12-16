@@ -6,7 +6,7 @@
        A draft for the analyst's review (docs/lifecycle/process.md); not analyst work until reviewed. -->
   <style>
 /* PALETTE (light) */
-svg { --bg:#FFFFFF; --card:#F4F8F7; --edge:#6F8584; --ink:#10292E; --muted:#52666E; --accent:#087E76; --amber:#8F5B00; --risk:#8A1C1C; }
+svg { --bg:#FAFAFA; --card:#EFEFEF; --edge:#6D7278; --ink:#18191B; --muted:#565B61; --accent:#2F353B; --amber:#8F5B00; --risk:#8A1C1C; }
 /* CONTRAST:
    text: --ink on --bg
    text: --muted on --bg

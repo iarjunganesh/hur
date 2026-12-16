@@ -7,7 +7,7 @@ the ASCII bytes H and R. **Tagline:** Technology as a resource for humans.
 
 Write `HuR` in text and `hur` in URLs. Keep the SVG wordmark's proportions and at least one
 stroke width of clear space. Use the full logo from 95 px in standalone placements and the
-square icon below that. The workspace header uses a compact wordmark on a light surface.
+square icon below that. The workspace header uses a compact wordmark that switches between `logo-light.svg` and `logo-dark.svg` with the active theme.
 Avoid distortion, gradients over the logo, shadows and extra lettering. Provide a text equivalent
 for images and label states in text. Typography uses the system font stack.
 
@@ -15,7 +15,7 @@ for images and label states in text. Typography uses the system font stack.
 
 | Assets in `public/assets/brand/` | Use |
 | --- | --- |
-| `logo-light.svg`, `logo-dark.svg` and PNGs | Primary wordmarks named for their background. The union stroke is teal on light and mint on dark. |
+| `logo-light.svg`, `logo-dark.svg` and PNGs | Primary wordmarks named for their background. The union stroke is charcoal-slate `#525860` on light and silver-frost `#A8B0B8` on dark. |
 | `logo-mono-*.svg`, `lockup-mono-*.svg` | One-colour marks named for their ink. Dark ink goes on light backgrounds. |
 | `lockup-light.svg`, `lockup-dark.svg` | Horizontal lockups with descriptor and codename. |
 | `banner.svg` | 1280 × 320 master. Keep its logo paths identical to `logo-light.svg`. Render both theme variants with `npm run render`. |
@@ -26,9 +26,24 @@ for images and label states in text. Typography uses the system font stack.
 The banner and site descriptions use “HR workflows that close on evidence, not reports” and
 “Workforce analytics on synthetic data.” The README shows the banner through `<picture>`.
 
-Palette: navy #10292E, teal #087E76, mint #69D9C8, ink #172B32, muted #52666E, line #DCE7E6,
-background #F4F8F7, white #FFFFFF and focus amber #BA7D12. Use mint on dark backgrounds.
-The light banner uses #076B64 for the small codename.
+Default palette (Snowless Winter Charcoal): charcoal `#18191B`, ink `#1C1E21`, slate `#2F353B`,
+silver-frost `#D4D9DF`, muted `#565B61`, line `#D4D6D8`, surface `#FAFAFA`, background `#EFEFEF`
+and focus amber `#A16207` (dark: background `#111214`, surface `#1A1C1F`, line `#2D3035`, ink
+`#EAECED`, muted `#989EA6`, silver-frost `#D4D9DF` and focus `#D99B38`). All brand SVGs, PNGs,
+favicons, the social card and the four rendered SVG masters (`banner.svg`, `evidence-gate.svg`,
+`system.svg`, `offboarding-process.svg`) share this default palette.
+
+## Themes
+
+The site has light and dark themes plus five seasonal colour palettes. It follows the operating
+system's colour scheme until a visitor picks light or dark with the sun and moon toggle in the
+header, modelled on arjunganesh.dev, and defaults to **Winter charcoal** (snowless Swedish winter:
+overcast granite `#EFEFEF` / `#FAFAFA` in light and charcoal `#111214` / `#1A1C1F` with silver
+frost `#D4D9DF` in dark). A palette selector beside the toggle switches between `Winter charcoal`,
+`Nordic frost`, `Fjord teal`, `Forest pine` and `Deep cobalt`; both choices are kept in browser
+storage. The header switches to `logo-dark.svg` in dark mode, and the three site diagrams switch
+to their dark variants. `npm run check` verifies every declared colour pair across all ten
+theme/palette combinations.
 
 ## Lifecycle workspace
 
@@ -37,8 +52,8 @@ Statuses and actions are labelled throughout.
 
 ## Motion
 
-- Moving dots show work or data. Teal marks verified or normal flow, amber marks reported or
-  “no”, and grey marks a return. A glow marks the state just entered.
+- Moving dots show work or data. The primary accent marks verified or normal flow, amber marks
+  reported or “no”, and grey marks a return. A glow marks the state just entered.
 - Dashes mark conditional or planned paths. A route such as reopening is solid grey.
 - The banner draws the union stroke once over 1.4 seconds. Loops stay slow without flashes.
 

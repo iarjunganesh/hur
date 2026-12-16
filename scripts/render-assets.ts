@@ -57,13 +57,18 @@ export const variantPath = (master: string, theme: Theme): string => master.repl
 
 /**
  * The site shows three diagrams with clickable regions (src/web/lib/diagrams.ts). It deploys only
- * public/ and its pages are light-only, so each of those masters also gets a copy of its light
- * variant there.
+ * public/, so each of those masters also gets a copy of its light variant there, and a copy of its
+ * dark variant beside it with a -dark suffix, for the site's dark theme.
  */
 export const SITE_COPIES: Readonly<Record<string, string>> = {
   'docs/engineering/architecture/evidence-gate.svg': 'public/assets/diagrams/evidence-gate.svg',
   'docs/engineering/architecture/system.svg': 'public/assets/diagrams/system.svg',
   'docs/lifecycle/diagrams/offboarding-process.svg': 'public/assets/diagrams/offboarding-process.svg',
+};
+
+export const siteCopy = (master: string, theme: Theme): string | undefined => {
+  const copy = SITE_COPIES[master];
+  return copy && theme === 'dark' ? variantPath(copy, 'dark') : copy;
 };
 
 // Motion: SMIL animation elements or CSS keyframes. A master that moves must stop for readers who
@@ -110,7 +115,7 @@ export function checkMaster(path: string, master: string, read: (path: string) =
     }
     const out = variantPath(path, theme);
     if (read(out) !== expected) problems.push(`${out} is missing or out of date: run npm run render`);
-    const copy = theme === 'light' ? SITE_COPIES[path] : undefined;
+    const copy = siteCopy(path, theme);
     if (copy && read(copy) !== expected) problems.push(`${copy} is missing or out of date: run npm run render`);
   }
   return problems;
@@ -126,11 +131,13 @@ if (isMain(import.meta.url)) {
     const master = read(path);
     if (master === null) { problems.push(`${path}: master missing`); continue; }
     if (!check) {
-      for (const theme of ['light', 'dark'] as const) writeFileSync(join(ROOT, variantPath(path, theme)), variant(master, theme, path));
-      const copy = SITE_COPIES[path];
-      if (copy) {
-        mkdirSync(dirname(join(ROOT, copy)), {recursive: true});
-        writeFileSync(join(ROOT, copy), variant(master, 'light', path));
+      for (const theme of ['light', 'dark'] as const) {
+        writeFileSync(join(ROOT, variantPath(path, theme)), variant(master, theme, path));
+        const copy = siteCopy(path, theme);
+        if (copy) {
+          mkdirSync(dirname(join(ROOT, copy)), {recursive: true});
+          writeFileSync(join(ROOT, copy), variant(master, theme, path));
+        }
       }
     }
     problems.push(...checkMaster(path, master, read));

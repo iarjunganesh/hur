@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {EVIDENCE_GATE, OFFBOARDING, SYSTEM, regionProblems, type Diagram} from '../src/web/lib/diagrams.ts';
-import {MASTERS, SITE_COPIES, checkMaster, variant} from '../scripts/render-assets.ts';
+import {EVIDENCE_GATE, OFFBOARDING, SYSTEM, darkSource, regionProblems, type Diagram} from '../src/web/lib/diagrams.ts';
+import {MASTERS, SITE_COPIES, checkMaster, siteCopy, variant} from '../scripts/render-assets.ts';
 
 const DIAGRAMS = [EVIDENCE_GATE, SYSTEM, OFFBOARDING];
 const read = (rel: string): string => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
@@ -24,7 +24,7 @@ test('a region outside the image, or without a name or meaning, is reported', ()
   ]);
 });
 
-test('each site diagram is the light variant of a master, at the master\'s own size', () => {
+test('each site diagram is the light variant of a master, with its dark variant beside it, at the master\'s own size', () => {
   const copies = Object.entries(SITE_COPIES);
   assert.equal(copies.length, DIAGRAMS.length);
   for (const [master] of copies) assert.ok(MASTERS.includes(master), `${master} is not a master`);
@@ -34,6 +34,9 @@ test('each site diagram is the light variant of a master, at the master\'s own s
     const svg = read(entry[0]);
     assert.ok(svg.includes(`viewBox="0 0 ${d.width} ${d.height}"`), `${d.id}: size differs from ${entry[0]}`);
     assert.equal(read(copyOf(d)), variant(svg, 'light', entry[0]), `${copyOf(d)} is stale: run npm run render`);
+    const dark = `public/${darkSource(d).replace(/^\.\//, '')}`;
+    assert.equal(siteCopy(entry[0], 'dark'), dark);
+    assert.equal(read(dark), variant(svg, 'dark', entry[0]), `${dark} is stale: run npm run render`);
   }
 });
 

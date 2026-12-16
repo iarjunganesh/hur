@@ -40,7 +40,11 @@ or run it locally with no account or API key.
 [See the architecture](docs/engineering/architecture/overview.md) · [Read the UAT record](docs/lifecycle/UAT.md)
 
 <p align="center">
-  <img src="docs/design/screenshots/lifecycle.png" width="100%" alt="In an open offboarding case, the IT agent has reported account revocation and the task is awaiting HR review. Two of five required tasks are verified.">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/design/screenshots/lifecycle-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/design/screenshots/lifecycle.png">
+    <img src="docs/design/screenshots/lifecycle.png" width="100%" alt="In an open offboarding case, two of five required tasks are verified and reported tasks await HR review.">
+  </picture>
 </p>
 
 *Local A2A demo. The simulated IT agent has submitted an access-revocation reference. HR still

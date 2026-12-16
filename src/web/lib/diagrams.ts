@@ -1,7 +1,8 @@
 /**
- * The three diagrams the site shows with clickable regions. Each image is the light variant that
- * `npm run render` copies into public/assets/diagrams/ from its master in docs/. A region is a
- * rectangle in the master's own coordinates (its viewBox), so it scales with the image.
+ * The three diagrams the site shows with clickable regions. Each `src` is the light variant that
+ * `npm run render` copies into public/assets/diagrams/ from its master in docs/; the dark variant
+ * sits beside it with a `-dark` suffix (darkSource). A region is a rectangle in the master's own
+ * coordinates (its viewBox), so it scales with the image.
  */
 
 /** x, y, width and height in viewBox units, the region's name, and what it means. */
@@ -72,6 +73,9 @@ export const OFFBOARDING: Diagram = {
 };
 
 /** Problems with a diagram's regions: each must lie inside the image and have a name and a meaning. */
+/** The dark variant of a diagram's site copy. */
+export const darkSource = (diagram: Diagram): string => diagram.src.replace(/\.svg$/, '-dark.svg');
+
 export function regionProblems(diagram: Diagram): string[] {
   return diagram.regions.flatMap(([x, y, w, h, label, detail]) => {
     const inside = x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= diagram.width && y + h <= diagram.height;

@@ -10,6 +10,7 @@ and acceptance criteria.
 | HUR-004 | Open | Finish analyst deliverables and link reviewed materials from the portfolio. |
 | HUR-005 | Published (`v0.1.0`) | `hur.arjunganesh.dev` serves the verified static demo and [v0.1.0](https://github.com/iarjunganesh/hur/releases/tag/v0.1.0) is published with `CITATION.cff` from `6b91d7d` ([#26](https://github.com/iarjunganesh/hur/pull/26)). Zenodo DOI record and optional hosted PostgreSQL follow separately. |
 | HUR-009 | Ready for interviews | Positioning decided in [ADR-007](../engineering/decisions/007-evidence-layer.md). The [HR process lead](../lifecycle/hr-lead.md) runs about 15 discovery interviews with the [guide](../lifecycle/interview-guide.md) by 2027-06-10. Privacy and security design and a legal assessment follow before any pilot. |
+| HUR-017 | In review | Light/dark themes, Snowless Winter Charcoal default palette with 5 seasonal palettes, brand asset alignment, UI/UX refresh, root brand-link reset and theme-aware README screenshots on `hur-017-theme-toggle`. |
 
 ## Complete
 

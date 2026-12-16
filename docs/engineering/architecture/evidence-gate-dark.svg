@@ -7,7 +7,7 @@
        restoreWorkflows, EVIDENCE_MAX_LENGTH). If a rule changes there, change it here. -->
   <style>
 /* PALETTE (dark) */
-svg { --bg:#0D1117; --card:#13262A; --edge:#8FA8A6; --ink:#EAF4F2; --muted:#A9C2BF; --accent:#69D9C8; --amber:#F0B44C; --pill:#22383B; --ok-bg:#173D31; --ok-ink:#9BE7C4; --warn-bg:#3D2E12; --warn-ink:#F6CE7E; --bad-bg:#43191B; --bad-ink:#F5A8A8; }
+svg { --bg:#111214; --card:#1A1C1F; --edge:#727880; --ink:#EAECED; --muted:#989EA6; --accent:#D4D9DF; --amber:#F0B44C; --pill:#26292E; --ok-bg:#173D31; --ok-ink:#9BE7C4; --warn-bg:#3D2E12; --warn-ink:#F6CE7E; --bad-bg:#43191B; --bad-ink:#F5A8A8; }
 /* CONTRAST:
    text: --ink on --bg
    text: --muted on --bg

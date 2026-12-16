@@ -6,6 +6,28 @@ how it was checked. Releases are tagged on `main` after preparation ([docs/engin
 
 ## [Unreleased]
 
+### Added
+
+- **Light/dark themes, seasonal palettes, UI/UX refresh and root brand reset (HUR-017).** The site
+  follows the operating system's colour scheme, and a sun and moon toggle in the header, modelled
+  on arjunganesh.dev, pins light or dark in browser storage. **Winter charcoal** (snowless Swedish
+  winter granite and charcoal) is now the default palette, with a header palette selector offering
+  five seasonal palettes (`Winter charcoal`, `Nordic frost`, `Fjord teal`, `Forest pine` and
+  `Deep cobalt`), each with light and dark variants and an isolated synthetic-workspace badge. A
+  reviewed inline script applies both theme and palette before first paint; the build allows only
+  its exact bytes and adds its hash to each page's policy. The header logo, brand SVGs, PNGs,
+  favicon, social card, tokens and all four SVG masters (`banner.svg`, `evidence-gate.svg`,
+  `system.svg`, `offboarding-process.svg`) now share the Snowless Winter Charcoal default palette,
+  and the three site diagrams switch to their dark variants (`npm run render` copies both variants
+  into `public/`). Clicking
+  the HuR brand link now resets the URL back to `/` and returns to the default Lifecycle view.
+  Elevated the chrome and workspace UI across all themes and switched `README.md` to `<picture>`
+  with `prefers-color-scheme` for the updated Lifecycle screenshots. Checked with `npm run check`
+  (25 colour pairs verified across all 10 theme/palette combinations, 100% domain and task-machine
+  coverage), `npm run eval` (5/5), `npm run lint:md` (0 issues across 44 files) and
+  `npm run test:browser` (24 Chromium tests passed, including dark/light + palette persistence
+  with `axe` checks and brand-link root reset).
+
 ## [0.1.0] - 2026-12-16
 
 See the [verification record](docs/engineering/sessions.md#latest-check-results) for current
