@@ -10,6 +10,7 @@
   <a href="https://github.com/iarjunganesh/hur/actions/workflows/ci.yml"><img src="https://github.com/iarjunganesh/hur/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://sonarcloud.io/summary/new_code?id=iarjunganesh_hur"><img src="https://sonarcloud.io/api/project_badges/measure?project=iarjunganesh_hur&amp;metric=alert_status" alt="SonarQube Cloud quality gate"></a>
   <a href="https://codecov.io/gh/iarjunganesh/hur"><img src="https://codecov.io/gh/iarjunganesh/hur/graph/badge.svg" alt="Codecov coverage"></a>
+  <a href="https://github.com/iarjunganesh/hur/releases/latest"><img src="https://img.shields.io/badge/release-latest-2ea44f?logo=github&amp;logoColor=white" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/code-AGPL--3.0--or--later-3D7E9A" alt="Code licence: AGPL-3.0-or-later"></a>
   <a href="LICENSE-DOCS"><img src="https://img.shields.io/badge/docs%20%26%20data-CC%20BY%204.0-EF9421" alt="Documentation and data licence: CC BY 4.0"></a>
 </p>

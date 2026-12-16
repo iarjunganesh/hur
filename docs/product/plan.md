@@ -32,7 +32,7 @@ changes before the subsequent schema and state-machine work.
 | PR 9 | Python research and evaluation | HUR-008 | [GitHub #24](https://github.com/iarjunganesh/hur/pull/24) merged as `4dfe7de` |
 | PR 10 | Deployment and the custom domain | HUR-005 | Static demo live and custom-domain responses verified; deployment record merged in [#25](https://github.com/iarjunganesh/hur/pull/25) as `0fe9e4a` |
 | Step 0, PR 1 | Licence: AGPL-3.0-or-later for code, CC BY 4.0 for docs and data ([ADR-005](../engineering/decisions/005-licensing.md)) | HUR-005 | Decided 2026-12-06; on `main` since 2026-12-07 |
-| First release | `CITATION.cff` and Zenodo archiving | HUR-005 | Prepared locally for `v0.1.0`; PR and tag push await approval |
+| First release | `CITATION.cff` and Zenodo archiving | HUR-005 | [v0.1.0](https://github.com/iarjunganesh/hur/releases/tag/v0.1.0) published 2026-12-16 from `6b91d7d` ([#26](https://github.com/iarjunganesh/hur/pull/26)) |
 
 ## Step 0: the repository
 
