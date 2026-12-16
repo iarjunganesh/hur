@@ -16,7 +16,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/TypeScript-7.0.2-3178C6?logo=typescript&amp;logoColor=white" alt="TypeScript">
-  <img src="https://img.shields.io/badge/Next.js-16.5.1-222222?logo=nextdotjs&amp;logoColor=white" alt="Next.js">
+  <img src="https://img.shields.io/badge/Next.js-16.5.2-222222?logo=nextdotjs&amp;logoColor=white" alt="Next.js">
   <img src="https://img.shields.io/badge/React-19.3.1-146A83?logo=react&amp;logoColor=white" alt="React">
   <img src="https://img.shields.io/badge/Node.js-26_LTS-5FA04E?logo=nodedotjs&amp;logoColor=white" alt="Node.js LTS">
   <img src="https://img.shields.io/badge/Transformers.js-4.3.2-FFD21E?logo=huggingface&amp;logoColor=black" alt="Transformers.js">
