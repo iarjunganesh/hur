@@ -3,9 +3,9 @@
 Public shared state. Follow [AGENTS.md](AGENTS.md). Keep private material in the ignored
 `.local/` directory.
 
-Last update: 2026-12-16. The HUR-005 static demo is live on the custom domain; `v0.1.0` and
-`CITATION.cff` are prepared locally and await maintainer approval to open the release-prep PR
-and push tag `v0.1.0`.
+Last update: 2026-12-16. The HUR-005 static demo is live on the custom domain, and the first
+GitHub Release [v0.1.0](https://github.com/iarjunganesh/hur/releases/tag/v0.1.0) is published
+from `6b91d7d` ([#26](https://github.com/iarjunganesh/hur/pull/26)).
 
 ## Session prompt
 
@@ -30,10 +30,11 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
 
 ## Current state — 2026-12-16
 
-- **Git.** Local and GitHub `main` point to `0fe9e4a`, the squash merge of
-  [#25](https://github.com/iarjunganesh/hur/pull/25). The merged feature branch and stale
-  tracking ref were removed after its tree matched the merge and its history was saved in a
-  verified local recovery bundle. GitHub had already removed the remote branch.
+- **Git.** Local and GitHub `main` point to `eeff394`, the squash merge of
+  [#27](https://github.com/iarjunganesh/hur/pull/27) (`deps: refresh after v0.1.0`) following
+  [#26](https://github.com/iarjunganesh/hur/pull/26) (`6b91d7d`). Both merged feature branches
+  (`hur-005-prepare-first-release` and `deps/after-v0.1.0`) were removed; `hur-005-prepare-first-release`
+  is preserved in a verified local recovery bundle.
 - **#14 review.** SonarQube's gate failed once, on one `typescript:S2871` finding, fixed in
   `bb72825`. Copilot's two comments, on restoring verified references and on tests for saved
   cases, were fixed in `6ea95e0`, then answered and resolved. The Codex review bot reported no
@@ -71,8 +72,9 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
 - **Documentation and repository metadata.** Rescanned all 43 Markdown documents for HUR-007,
   updated agent, evidence and static-preview claims, and preserved historical records in the
   session log. Package version `0.1.0`, `CITATION.cff` (with author and ORCID metadata) and the
-  dated `0.1.0` changelog section are prepared locally for the first release; no tag has been
-  pushed yet.
+  dated `0.1.0` changelog section merged in [#26](https://github.com/iarjunganesh/hur/pull/26) as
+  `6b91d7d`; [v0.1.0](https://github.com/iarjunganesh/hur/releases/tag/v0.1.0) was published by
+  Release run `49820013370`.
   With approval, filled the repository About description and ten domain/current-stack topics;
   the homepage was left blank at that time.
 - **HUR-001.** The maintainer and analyst ran all seven [UAT cases](docs/lifecycle/UAT.md) on
@@ -108,8 +110,9 @@ The prompt to paste into any coding agent is in [sessions](docs/engineering/sess
 Latest check results: [sessions](docs/engineering/sessions.md#latest-check-results).
 
 **Remote checks:** All seven checks, including SonarCloud and Codecov, passed on `e245477` in #17,
-final head `900bc47` in #18, `31b2b62` in #19, `46ab816` in #20, `886aeb9` in #23
-`07f42a0` in #24 and `cb37928` in #25.
+final head `900bc47` in #18, `31b2b62` in #19, `46ab816` in #20, `886aeb9` in #23,
+`07f42a0` in #24, `cb37928` in #25, `7a27bfa` in #26 and `428505e` in #27. Release run
+`49820013370` (`v0.1.0`) completed green across all jobs after `DEPS_BOT_TOKEN` was configured.
 
 **NOT RUN:** Release and dependency refresh workflows on a release tag, screen-reader testing,
 mobile on a real device, and reduced
@@ -121,8 +124,9 @@ the current CI status.
 
 ## Next step
 
-Review the local `v0.1.0` release-preparation diff and approve committing, pushing and opening
-the release-preparation pull request, then tagging `v0.1.0` on `main` after merge.
+Merge the README `release` / `latest` badge and `v0.1.0` publication-record PR once CI passes;
+optionally record the Zenodo DOI. Remaining open backlog items (HUR-004 analyst deliverables and
+HUR-009 discovery interviews) wait on human review and interviews.
 
 ## Decisions already made
 
@@ -134,19 +138,20 @@ See the [decision records](docs/engineering/decisions/README.md).
   not accept the repository's Node.js 26 engine range. The verified preview was built locally
   with Node.js 26.14.0; Git-based deployment remains undecided. A fresh rebuild differs in HTML
   bytes from the saved deployment responses; it was not used for byte identity.
-- **Release and hosts.** The public static domain is live. `v0.1.0` and `CITATION.cff` are
-  prepared locally; Zenodo is authorized on GitHub. Opening the release-preparation PR, pushing
-  tag `v0.1.0` and hosted PostgreSQL await approval. See
-  [releasing](docs/engineering/releasing.md) and the [plan](docs/product/plan.md).
-- **Repository settings.** Codecov is connected. Decide whether SonarQube Cloud should be
-  required, whether to add `DEPS_BOT_TOKEN` (required for the post-release dependency refresh
-  job in `release.yml`), and whether to extend the Claude command allowlist.
+- **Release and hosts.** The public static domain is live and
+  [v0.1.0](https://github.com/iarjunganesh/hur/releases/tag/v0.1.0) is published (Release run
+  `49820013370` passed all jobs including the post-release dependency refresh merged in
+  [#27](https://github.com/iarjunganesh/hur/pull/27) as `eeff394`). Zenodo DOI record and
+  optional hosted PostgreSQL follow separately. See [releasing](docs/engineering/releasing.md)
+  and the [plan](docs/product/plan.md).
+- **Repository settings.** Codecov is connected and `DEPS_BOT_TOKEN` is configured. Decide
+  whether SonarQube Cloud should be required, and whether to extend the Claude command allowlist.
   When the CI Node line changes, rename its required check in the ruleset.
 - **Local Node.** The default shell runs Node.js 26.15.0 LTS. A checksum-verified portable Node.js
   26.14.0 was used for earlier export checks.
-- **Dependency refresh.** On 2026-12-13, Playwright and `@types/node` were updated locally to
-  1.66.0 and 26.6.12. All direct npm dependencies checked were current, including
-  Transformers.js 4.3.2. Transformers.js pins a prerelease
+- **Dependency refresh.** Post-release refresh [#27](https://github.com/iarjunganesh/hur/pull/27)
+  (`eeff394`) updated `next` to `16.5.2`, `@types/react` to `19.3.4` and
+  `peter-evans/create-pull-request` to `v8.1.4`. Transformers.js 4.3.2 pins a prerelease
   ONNX Runtime Web 1.31.0 development build, although 1.31.1 is stable; it is transitive, not
   independently selected. Assess the runtime when the library changes.
 - **Names.** Review the eight site and 100 workforce draws for recognisable people. Add any
@@ -166,6 +171,6 @@ when you add an entry, move the oldest there.
 
 | Date | Session and outcome |
 | --- | --- |
-| 2026-12-14 | `copilot`: Verified #25 squash-merged as `0fe9e4a` with all seven checks passing on `cb37928`. Matched the merged and branch trees, saved a verified bundle of the branch history, fast-forwarded main and removed the merged local branch and stale tracking ref at the maintainer's request. The remote branch was already gone. Node.js 26.14.0 passed 82 repository tests with full domain and task-machine coverage, retrieval 5/5, documentation checks and Markdown lint. Browser and database suites were NOT RUN again. Merge-status documentation remains local and uncommitted. |
-| 2026-12-16 | `claude`: Reconciled Git (`main` and `origin/main` at `0fe9e4a`), GitHub (no open PRs), `backlog.md` and `plan.md`; preserved the uncommitted #25 merge-status doc edits. Selected the only remaining planned step, HUR-005 (First release: `CITATION.cff`, release prep and Zenodo archiving), and stopped to report the maintainer approval blocker (other open items HUR-004 and HUR-009 wait on the analyst and HR process lead). On Node.js 26.15.0, `npm run check` passed 82 tests with 100% domain and task-machine coverage, `npm run check:docs`, `npm run lint:md` and `git diff --check` passed. `npm run eval`, browser and database suites were NOT RUN. No GitHub writes, commits or releases were made. |
-| 2026-12-16 | `claude`: Prepared HUR-005 first release `v0.1.0` locally with maintainer parameters: added `CITATION.cff` (Arjun Ganesh, ORCID `0009-0004-4720-7057`), set `package.json` and `package-lock.json` to `0.1.0`, dated `CHANGELOG.md` for `0.1.0` with an empty `[Unreleased]` section, and updated release docs and open items (recording Zenodo authorization and Codecov connection). On Node.js 26.15.0, `npm run check` passed 82 tests with 100% domain and task-machine coverage, `npm run eval` passed 5/5, `npm run lint:md` passed (0 issues in 44 files), `npm run release:notes -- v0.1.0` wrote `.tmp/release-notes.md`, `npm run test:browser -- --workers=1` passed all 22 Chromium tests, and `git diff --check` passed. Database suites and remote CI were NOT RUN. Changes remain local and uncommitted awaiting GitHub write approval. |
+| 2026-12-16 | `claude`: With maintainer approval, created annotated tag `v0.1.0` on `6b91d7d` (`main`) and pushed it to `origin`, triggering `Release v0.1.0` (run `49820013370`, queued at record time). `npm run check:docs`, `npm run lint:md` and `git diff --check` passed; full repository, browser and database suites were NOT RUN again. The README release badge and post-tag documentation updates remain local and uncommitted. |
+| 2026-12-16 | `claude`: Verified GitHub Release [v0.1.0](https://github.com/iarjunganesh/hur/releases/tag/v0.1.0) published at `2026-12-16T14:30:11Z` by run `49820013370` (validation, all 4 CI jobs and release publication passed; `refresh-deps` stopped on missing `DEPS_BOT_TOKEN`). Updated the `README.md` release badge to keep the text as `release` / `latest` while linking to `releases/latest`, and updated release status docs. On Node.js 26.15.0, `npm run check` passed 82 tests with 100% domain and task-machine coverage, `npm run eval` passed 5/5, `npm run lint:md` passed (0 issues in 44 files) and `git diff --check` passed. Browser and database suites were NOT RUN for this documentation update. Changes remain local and uncommitted awaiting approval. |
+| 2026-12-16 | `claude`: Confirmed `DEPS_BOT_TOKEN` enabled `Release v0.1.0` (`49820013370`) to finish green and open [#27](https://github.com/iarjunganesh/hur/pull/27) (`deps: refresh after v0.1.0`). With maintainer approval, squash-merged #27 as `eeff394` after all seven checks passed on `428505e`, synced `main`, ran `npm ci --ignore-scripts` and prepared `hur-005-release-badge-and-record` with the README `release` / `latest` badge and `v0.1.0` / #27 status updates. On Node.js 26.15.0, `npm run check` passed 82 tests with 100% domain and task-machine coverage, `npm run eval` passed 5/5, `npm run lint:md` passed (0 issues in 44 files) and `git diff --check` passed. Browser and database suites were NOT RUN again. |
