@@ -1,5 +1,6 @@
 import type {Metadata, Viewport} from 'next';
 import type {ReactNode} from 'react';
+import {THEME_INIT_SCRIPT} from '../web/lib/theme.ts';
 
 const title = 'HuR | Workforce Intelligence Lab';
 const description = 'HuR: HR workflows that close on evidence, not reports. Workforce analytics on synthetic data.';
@@ -24,11 +25,13 @@ export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
 };
 
-export const viewport: Viewport = {themeColor: '#10292e', colorScheme: 'light'};
+export const viewport: Viewport = {themeColor: '#111214', colorScheme: 'light dark'};
 
 export default function RootLayout({children}: Readonly<{children: ReactNode}>) {
-  return <html lang="en">
+  // The inline script sets data-theme on <html> before hydration, so React must not report it.
+  return <html lang="en" suppressHydrationWarning>
     <head>
+      <script dangerouslySetInnerHTML={{__html: THEME_INIT_SCRIPT}} />
       <link rel="stylesheet" href="/assets/brand/tokens.css" />
       <link rel="stylesheet" href="/styles.css" />
     </head>

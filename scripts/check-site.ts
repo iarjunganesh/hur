@@ -15,7 +15,7 @@
  *    MINIMUM_SHARED_ON_SITE people in Sweden share, and the seed says `"synthetic": true`. A real
  *    name made of listed parts would pass: this narrows, not proves.
  * 4. Markup is compatible with the Content-Security-Policy: no inline scripts, event-handler
- *    attributes or style attributes.
+ *    attributes or style attributes. The theme script in the root layout is the one exception.
  * 5. The base policy carries the required headers and allows only allowlisted hosts and no
  *    'unsafe-inline' or 'unsafe-eval'.
  *
@@ -58,6 +58,14 @@ export interface SeedShape {
   synthetic?: unknown;
   employees?: Array<Record<string, unknown>>;
 }
+/**
+ * The one inline script the site has: the theme script in the root layout, which runs before first
+ * paint. Only this exact line in that file is exempt from the two script checks; the build then
+ * allows the script's bytes and hashes them into the policy (scripts/lib/static-export.ts).
+ */
+const THEME_SCRIPT_FILE = 'src/app/layout.tsx';
+const THEME_SCRIPT_LINE = '<script dangerouslySetInnerHTML={{__html: THEME_INIT_SCRIPT}} />';
+
 export function scanText(path: string, text: string): string[] {
   const problems: string[] = [];
   text.split('\n').forEach((line, i) => {
@@ -72,6 +80,7 @@ export function scanText(path: string, text: string): string[] {
       if (/\bstyle\s*=\s*["']/.test(line)) problems.push(`${path}:${i + 1}: inline style attribute (blocked by the CSP)`);
       const eventHandler = path.endsWith('.tsx') ? /<[a-z][^>]*\son[a-z]+\s*=\s*["']/i : /<[a-z][^>]*\son[a-z]+\s*=/i;
       if (eventHandler.test(line)) problems.push(`${path}:${i + 1}: inline event handler (blocked by the CSP)`);
+      if (path === THEME_SCRIPT_FILE && line.trim() === THEME_SCRIPT_LINE) return;
       if (/<script(?![^>]*\ssrc=)[^>]*>/i.test(line)) problems.push(`${path}:${i + 1}: inline script (blocked by the CSP)`);
       if (path.endsWith('.tsx') && /\bdangerouslySetInnerHTML\s*=/.test(line)) problems.push(`${path}:${i + 1}: raw HTML in a React view`);
     }

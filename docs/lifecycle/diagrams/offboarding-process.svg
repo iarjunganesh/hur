@@ -5,11 +5,11 @@
        A draft for the analyst's review (docs/lifecycle/process.md); not analyst work until reviewed. -->
   <style>
 /* PALETTE:LIGHT */
-svg { --bg:#FFFFFF; --card:#F4F8F7; --edge:#6F8584; --ink:#10292E; --muted:#52666E; --accent:#087E76; --amber:#8F5B00; --risk:#8A1C1C; }
+svg { --bg:#FAFAFA; --card:#EFEFEF; --edge:#6D7278; --ink:#18191B; --muted:#565B61; --accent:#2F353B; --amber:#8F5B00; --risk:#8A1C1C; }
 /* /PALETTE:LIGHT */
 /* PALETTE:DARK */
 @media (prefers-color-scheme: dark) {
-svg { --bg:#0D1117; --card:#13262A; --edge:#8FA8A6; --ink:#EAF4F2; --muted:#A9C2BF; --accent:#69D9C8; --amber:#F0B44C; --risk:#F5A8A8; }
+svg { --bg:#111214; --card:#1A1C1F; --edge:#727880; --ink:#EAECED; --muted:#989EA6; --accent:#D4D9DF; --amber:#F0B44C; --risk:#F5A8A8; }
 }
 /* /PALETTE:DARK */
 /* CONTRAST:

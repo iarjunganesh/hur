@@ -54,6 +54,53 @@ test('the Engineering diagram distinguishes the embedding worker and local depar
   await expect(page.getByText('The reviewer can request a simulated agent report. Verification is a separate HR action.')).toBeVisible();
 });
 
+test('the theme follows the system, can be pinned, survives a reload and passes axe in dark', async ({page}) => {
+  await page.emulateMedia({colorScheme: 'dark'});
+  await page.goto('/');
+  const root = page.locator('html');
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  const theme = page.getByRole('group', {name: 'Colour theme'});
+  await expect(theme.getByRole('radio', {name: 'Dark'})).toBeChecked();
+  await expect(page.locator('header img.theme-dark-only')).toBeVisible();
+  await expect(page.locator('header img.theme-light-only')).toBeHidden();
+  await page.getByRole('link', {name: 'Engineering', exact: true}).click();
+  await expect(page.locator('.diagram img.theme-dark-only').first()).toBeVisible();
+  await checkAccessibility(page);
+
+  await theme.getByRole('radio', {name: 'Light'}).check();
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  await page.reload();
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  await expect(page.getByRole('group', {name: 'Colour theme'}).getByRole('radio', {name: 'Light'})).toBeChecked();
+  await expect(page.locator('header img.theme-light-only')).toBeVisible();
+  await checkAccessibility(page);
+
+  const palette = page.getByRole('combobox', {name: 'Colour palette'});
+  await expect(palette).toHaveValue('charcoal');
+  await palette.selectOption('frost');
+  await expect(root).toHaveAttribute('data-palette', 'frost');
+  await page.reload();
+  await expect(root).toHaveAttribute('data-palette', 'frost');
+  await expect(page.getByRole('combobox', {name: 'Colour palette'})).toHaveValue('frost');
+  await checkAccessibility(page);
+  await page.getByRole('combobox', {name: 'Colour palette'}).selectOption('charcoal');
+  await expect(root).not.toHaveAttribute('data-palette');
+});
+
+test('clicking the HuR brand link resets to the root URL and main Lifecycle view', async ({page, baseURL}) => {
+  await page.goto('/#engineering');
+  await expect(page.getByRole('heading', {level: 1, name: 'Project 0x4852'})).toBeVisible();
+  await page.locator('header a.brand').click();
+  await expect(page).toHaveURL(baseURL + '/');
+  await expect(page.getByRole('heading', {level: 1, name: 'Lifecycle workspace'})).toBeVisible();
+
+  await page.getByRole('link', {name: /Gun Andersson/}).click();
+  await expect(page).toHaveURL(/#lifecycle\/W01$/);
+  await page.locator('header a.brand').click();
+  await expect(page).toHaveURL(baseURL + '/');
+  await expect(page.getByRole('heading', {level: 2, name: 'Simon Nilsson'})).toBeVisible();
+});
+
 async function submit(page: Page, owner: string, label: string, reference: string): Promise<void> {
   await button(page, 'Task owner').click();
   await page.getByLabel('Team', {exact: true}).selectOption(owner);

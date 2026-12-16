@@ -3,7 +3,7 @@ import type {FormEvent} from 'react';
 import {lexicalSearch, metrics} from './lib/domain.ts';
 import type {Policy, Scored, Seed} from './lib/domain.ts';
 import {MODEL, REVISION, semanticSearch} from './lib/ai.ts';
-import {EVIDENCE_GATE, OFFBOARDING, SYSTEM} from './lib/diagrams.ts';
+import {EVIDENCE_GATE, OFFBOARDING, SYSTEM, darkSource} from './lib/diagrams.ts';
 import type {Diagram} from './lib/diagrams.ts';
 import type {Workspace} from './lib/workspace.ts';
 import {SearchInputSchema} from './lib/schemas.ts';
@@ -36,7 +36,9 @@ export function Workforce({seed, workspace}: Readonly<{seed: Seed; workspace: Wo
       <table>
         <thead><tr><th>ID</th><th>Name</th><th>Team</th><th>Status</th><th>Employment</th></tr></thead>
         <tbody>{seed.employees.map(employee => <tr key={employee.id}>
-          <td>{employee.id}</td><td>{employee.name}</td><td>{employee.team}</td><td>{employee.status}</td><td>{employee.type}</td>
+          <td><code>{employee.id}</code></td><td><strong>{employee.name}</strong></td><td>{employee.team}</td>
+          <td><span className={'pill ' + (employee.status === 'Active' ? 'complete' : employee.status === 'Joining' ? 'review' : 'blocked')}>{employee.status}</span></td>
+          <td>{employee.type}</td>
         </tr>)}</tbody>
       </table>
     </div></div>
@@ -48,7 +50,8 @@ function DiagramFigure({diagram}: Readonly<{diagram: Diagram}>) {
   const detail = selected === undefined ? undefined : diagram.regions[selected]?.[5];
   return <figure className="diagram">
     <div className="diagram-stage">
-      <img src={diagram.src} width={diagram.width} height={diagram.height} alt={diagram.alt} />
+      <img className="theme-light-only" src={diagram.src} width={diagram.width} height={diagram.height} alt={diagram.alt} />
+      <img className="theme-dark-only" src={darkSource(diagram)} width={diagram.width} height={diagram.height} alt={diagram.alt} />
       {diagram.regions.map(([x, y, width, height, label], index) => <span key={label}
         className={index === selected ? 'region selected' : 'region'} aria-hidden="true" onClick={() => setSelected(index)}
         ref={element => {
@@ -105,24 +108,30 @@ export function PolicyLibrary({policies, databaseMode = false}: Readonly<{polici
   return <>
     <Heading title="Policy library" description="Search fictional workplace policies in English or Swedish." />
     <div className="card">
-      <form id="search" onSubmit={search}>
-        <label htmlFor="query">Example policy question</label>
-        <input id="query" name="query" type="search" maxLength={250} required placeholder="Annual leave or semester" defaultValue="annual leave" />
-        <label htmlFor="mode">Search method</label>
-        <select id="mode" name="mode">
-          <option value="lexical">Keyword baseline — offline</option>
-          <option value="semantic">Hugging Face embeddings — opt in</option>
-        </select>
+      <form id="search" className="search-form" onSubmit={search}>
+        <div className="search-fields">
+          <div>
+            <label htmlFor="query">Example policy question</label>
+            <input id="query" name="query" type="search" maxLength={250} required placeholder="Annual leave or semester" defaultValue="annual leave" />
+          </div>
+          <div>
+            <label htmlFor="mode">Search method</label>
+            <select id="mode" name="mode">
+              <option value="lexical">Keyword baseline — offline</option>
+              <option value="semantic">Hugging Face embeddings — opt in</option>
+            </select>
+          </div>
+        </div>
         <p className="muted">Semantic mode downloads about 135 MB of model files from external hosts and runs them in a browser worker.
           {databaseMode && ' Passage vectors are stored and searched in the local database.'}
           It always returns its three nearest passages, even for an unrelated question. Use fictional queries only.
           Model: {MODEL}, revision {REVISION.slice(0, 7)}.</p>
         <button type="submit" disabled={busy}>Search policies</button>
       </form>
-      <div id="results" role="status" aria-live="polite">{message}{result && <>
+      <div id="results" className="search-results" role="status" aria-live="polite">{message}{result && <>
         <p className="muted">{result.semantic ? 'Nearest passages by embedding similarity (not confidence; always three)' : 'Passages sharing your keywords'}
           {' · '}{result.matches.length} result(s)</p>
-        {result.matches.map(policy => <article key={policy.id}>
+        {result.matches.map(policy => <article key={policy.id} className="result-card">
           <h3>{policy.title} <span className="pill">{policy.id}</span></h3><p>{policy.text}</p>
           <p className="muted">{result.semantic ? 'Cosine similarity' : 'Keyword overlap'}: {policy.score.toFixed(3)}</p>
         </article>)}

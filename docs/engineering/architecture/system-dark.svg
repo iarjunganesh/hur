@@ -4,7 +4,7 @@
   <desc id="desc">The default static export runs in the browser with local storage and an optional embedding worker. In local database mode, the simulated HR reviewer uses the Next.js workspace. With agents enabled, HuR requests a report from one of three separate loopback agents over A2A 1.0 JSON-RPC. A valid synthetic receipt reports a task. A rejected reply leaves the task unchanged. The Next.js server records outcomes and workspace updates in PostgreSQL. HR reviews and verifies evidence through a separate workspace action.</desc>
   <style>
 /* PALETTE (dark) */
-svg { --bg:#0D1117; --card:#13262A; --inner:#0F1D20; --edge:#8FA8A6; --ink:#EAF4F2; --muted:#A9C2BF; --accent:#69D9C8; }
+svg { --bg:#111214; --card:#1A1C1F; --inner:#15171A; --edge:#727880; --ink:#EAECED; --muted:#989EA6; --accent:#D4D9DF; }
 /* CONTRAST:
    text: --ink on --bg
    text: --ink on --card

@@ -24,6 +24,11 @@ from authorizing a document's inline bootstrap.
   Retain the current directives and approved origins. Fail the build on
   unexpected inline scripts, HTML event handlers or inline styles. Keep the final HTML and its
   header metadata together so a rebuild cannot pair new HTML with old hashes.
+- Allow one application inline script: the theme script (`THEME_INIT_SCRIPT` in
+  [theme.ts](../../../src/web/lib/theme.ts)), which sets the light or dark theme and any stored
+  seasonal palette before first paint. The build accepts it only when its body matches that
+  constant byte for byte and hashes it like the framework scripts; the source scan exempts only
+  its one line in the root layout (HUR-017).
 - Serve the same policy locally and in the static deployment artifact. For Vercel, use the
   Build Output API route headers generated alongside the static files. Match headers to the
   document that is served, including the fallback page. Live hosting verification belongs to

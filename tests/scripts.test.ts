@@ -1,8 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {contrastRatio, declaredPairs, checkPairs, colourVariables} from '../scripts/check-contrast.ts';
+import {contrastRatio, declaredPairs, checkPairs, colourVariables, themePalettes} from '../scripts/check-contrast.ts';
 import {FORBIDDEN, scanText, checkSeed, checkHeaders} from '../scripts/check-site.ts';
 import {MINIMUM_SHARED_ON_SITE} from '../scripts/lib/names.ts';
 import {checkLinks, checkUnfinished, checkClaims, checkRepoMap, checkDocsIndex, checkVersions, checkBadges, checkHandoff, checkNeverTracked} from '../scripts/check-docs.ts';
@@ -15,6 +16,7 @@ import {resolvePath} from '../scripts/server.ts';
 import {baseHeaders, CSP, documentPolicy, headersFor, outputConfig, scriptHashes} from '../scripts/lib/static-export.ts';
 import {validateLocalDatabaseUrl} from '../src/server/local-database-url.ts';
 import {POST} from '../src/app/api/workspace/route.ts';
+import {THEME_INIT_SCRIPT} from '../src/web/lib/theme.ts';
 
 test('database launcher rejects malformed and non-loopback URLs without exposing credentials', () => {
   for (const [url, message] of [
@@ -74,6 +76,15 @@ test('declared contrast pairs are parsed and checked', () => {
   assert.deepEqual(checkPairs([], {}), ['public/styles.css declares no CONTRAST pairs']);
 });
 
+test('the dark palette is the light one with the dark rule laid over it', () => {
+  const tokens = ':root { --ink: #111111; --bg: #ffffff; }';
+  const styles = ':root { --line: #dddddd; }\n:root[data-theme="dark"] {\n  --ink: #eeeeee;\n  --bg: #101010;\n}\n.x { color: var(--ink); }';
+  const {light, dark} = themePalettes(tokens, styles);
+  assert.deepEqual(light, {'--ink': '#111111', '--bg': '#ffffff', '--line': '#dddddd'});
+  assert.deepEqual(dark, {'--ink': '#eeeeee', '--bg': '#101010', '--line': '#dddddd'});
+  assert.deepEqual(themePalettes(tokens, '').dark, themePalettes(tokens, '').light);
+});
+
 test('the e-mail, custom-property and contrast-pair patterns read a long run once', () => {
   // Each input once took seconds: the pattern re-read the run from every position in it.
   const long = 100_000;
@@ -100,6 +111,10 @@ test('site scan finds personal data, secrets, outside hosts and CSP-breaking mar
   assert.deepEqual(found('<script>alert(1)</script>'), ['inline script (blocked by the CSP)']);
   assert.deepEqual(found('<script type="module" src="./app.js"></script> https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2 http://www.w3.org/2000/svg'), []);
   assert.deepEqual(scanText('src/web/example.ts', "main.innerHTML = '<p style=\"x\">';").map(p => p.split(': ').slice(1).join(': ')), ['inline style attribute (blocked by the CSP)']);
+  const theme = '      <script dangerouslySetInnerHTML={{__html: THEME_INIT_SCRIPT}} />';
+  assert.deepEqual(scanText('src/app/layout.tsx', theme), []);
+  assert.equal(scanText('src/web/views.tsx', theme).length, 2);
+  assert.equal(scanText('src/app/layout.tsx', '<script dangerouslySetInnerHTML={{__html: other}} />').length, 2);
 });
 test('generated browser JavaScript is recognised and nothing else', () => {
   assert.ok(GENERATED.test('public/app.js') && GENERATED.test('public/lib') && GENERATED.test('public/lib/domain.js'));
@@ -210,6 +225,14 @@ test('export hashes only the reviewed framework bootstrap scripts', () => {
   assert.throws(() => scriptHashes('<script src="/other.js"></script>'), /unexpected script source/i);
   assert.throws(() => scriptHashes('<div style="width: 50%"></div>'), /inline style/i);
   assert.throws(() => scriptHashes('<template><button onclick="void 0">Check</button></template>'), /event handler/i);
+});
+
+test('export allows the theme script byte for byte and hashes it', () => {
+  const theme = `<script>${THEME_INIT_SCRIPT}</script>`;
+  const [hash] = scriptHashes(theme);
+  assert.equal(hash, "'sha256-" + createHash('sha256').update(THEME_INIT_SCRIPT).digest('base64') + "'");
+  assert.throws(() => scriptHashes(`<script>${THEME_INIT_SCRIPT};alert(1)</script>`), /unexpected inline script/i);
+  assert.throws(() => scriptHashes(`<script type="module">${THEME_INIT_SCRIPT}</script>`), /unexpected inline script/i);
 });
 
 test('dependency refresh: versions, Node.js LTS, action pins and the report', () => {

@@ -6,7 +6,7 @@
        The wordmark paths are copied from logo-light.svg; keep them identical. -->
   <style>
 /* PALETTE (dark) */
-svg { --bg:#10292E; --line:#2B4A4F; --ink:#FFFFFF; --muted:#B1D6D2; --accent:#69D9C8; --mark:#FFFFFF; --union:#69D9C8; }
+svg { --bg:#1A1C1F; --line:#2D3035; --ink:#F0F1F3; --muted:#989EA6; --accent:#D4D9DF; --mark:#FFFFFF; --union:#A8B0B8; }
 /* CONTRAST:
    text: --ink on --bg
    text: --muted on --bg

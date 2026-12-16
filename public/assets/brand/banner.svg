@@ -5,11 +5,11 @@
        The wordmark paths are copied from logo-light.svg; keep them identical. -->
   <style>
 /* PALETTE:LIGHT */
-svg { --bg:#F4F8F7; --line:#DCE7E6; --ink:#10292E; --muted:#52666E; --accent:#076B64; --mark:#10292E; --union:#087E76; }
+svg { --bg:#EFEFEF; --line:#D4D6D8; --ink:#18191B; --muted:#565B61; --accent:#2F353B; --mark:#18191B; --union:#525860; }
 /* /PALETTE:LIGHT */
 /* PALETTE:DARK */
 @media (prefers-color-scheme: dark) {
-svg { --bg:#10292E; --line:#2B4A4F; --ink:#FFFFFF; --muted:#B1D6D2; --accent:#69D9C8; --mark:#FFFFFF; --union:#69D9C8; }
+svg { --bg:#1A1C1F; --line:#2D3035; --ink:#F0F1F3; --muted:#989EA6; --accent:#D4D9DF; --mark:#FFFFFF; --union:#A8B0B8; }
 }
 /* /PALETTE:DARK */
 /* CONTRAST:
