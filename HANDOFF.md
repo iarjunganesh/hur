@@ -27,7 +27,8 @@ Paste from [sessions](docs/engineering/sessions.md#session-prompt).
 - **Git & releases.** `main` is at `a2e3b70` (`#30`, automatic Vercel deploy on `main`, after `#29`
   `HUR-017` `c90b113`). [v0.1.0](https://github.com/iarjunganesh/hur/releases/tag/v0.1.0) published
   from `6b91d7d` (`#26`, Release run `49820013370`) with dependency refresh `#27` (`eeff394`).
-  Pre-existing uncommitted edits in `research/` and `.local/` are preserved locally.
+  Pre-existing `.local/` files remain preserved outside Git, while `research/` Python 3.15
+  updates are included in PR `#31`.
 - **Delivered baseline (`v0.1.0`, `#29`, `#30`).** Next.js 16.5.2 / React 19.3.1 static export
   live on `https://hur.arjunganesh.dev` ([ADR-009](docs/engineering/decisions/009-static-export-csp.md)),
   light/dark theme toggle + five seasonal palettes (Snowless Winter Charcoal default) + hashed
@@ -52,8 +53,11 @@ Paste from [sessions](docs/engineering/sessions.md#session-prompt).
   Workforce `escalationAlerts`, `caseExecutiveSummary`, `HR operational case`,
   `Employee`/`External provider` tasks, `Load dispute scenario`, `vision.md` /
   `competitive-landscape.md`, refreshed `system.svg`/`evidence-gate.svg` and 2026-12-18 Chromium
-  screenshots, archived eight HR/analyst guides to `.local/hr-analyst-docs/`, and completed a full
-  rescan and tightening across all 40 repository Markdown files (`HUR-022`).
+  screenshots, archived eight HR/analyst guides to `.local/hr-analyst-docs/`, included `research/`
+  Python 3.15 updates (`requires-python >=3.13`, `.python-version = 3.15`, `uv.lock`), extracted
+  shared A2A helper `sendA2ADataRequest` between `department-client.ts` and `orchestrator-client.ts`
+  to clear SonarCloud duplication, and completed a full rescan across all 40 repository Markdown
+  files (`HUR-022`).
 - **Remote checks.** All seven GitHub checks (including SonarQube Cloud and Codecov) passed on
   `#17` (`e245477`), `#18` (`900bc47`), `#19` (`31b2b62`), `#20` (`46ab816`), `#23` (`886aeb9`),
   `#24` (`07f42a0`), `#25` (`cb37928`), `#26` (`7a27bfa`), `#27` (`428505e`), and Release run
@@ -68,9 +72,9 @@ reduced motion inside README images.
 
 ## Next step
 
-Review and open/merge the PR for `HUR-018`–`HUR-022` (preserving pre-existing `research/` edits
-and `.local/`). `HUR-009` practitioner interviews across Sweden and India wait on outreach (notes
-stay in `.local/`).
+Review and merge PR `#31` for `HUR-018`–`HUR-022` (with Python 3.15 `research/` updates and `.local/`
+preserved outside Git). `HUR-009` practitioner interviews across Sweden and India wait on outreach
+(notes stay in `.local/`).
 
 ## Decisions already made
 

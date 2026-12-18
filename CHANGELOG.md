@@ -49,14 +49,17 @@ how it was checked. Releases are tagged on `main` after preparation ([docs/engin
 
 ### Changed
 
-- **Archived HR-contributor guides locally and completed full documentation rescan.** Moved eight
-  HR/analyst templates and deliverables (`hr-lead.md`, `interview-guide.md`, `contributions.md`,
-  `UAT.md`, `kpis.md`, `process.md`, `requirements.md`, `ba-case-study.md`) into
-  `.local/hr-analyst-docs/`, cleaned `src/web/views.tsx`, removed stale agent/verification
-  references across all 40 repository Markdown files, and tightened oversized root/engineering/product
-  docs without dropping required bounds or measurements. Checked with `npm run check` (101 tests,
-  100% domain and task-machine coverage), `npm run eval` (5/5), `npm run lint:md` (0 issues in 40
-  files), and `npm run test:browser` (27 Chromium/axe tests).
+- **Archived HR-contributor guides locally, updated `research/` to Python 3.15, deduplicated A2A
+  client transport, and completed full documentation rescan.** Moved eight HR/analyst templates and
+  deliverables (`hr-lead.md`, `interview-guide.md`, `contributions.md`, `UAT.md`, `kpis.md`,
+  `process.md`, `requirements.md`, `ba-case-study.md`) into `.local/hr-analyst-docs/`, cleaned
+  `src/web/views.tsx`, kept `research/` pinned on Python 3.15 (`requires-python >=3.13`, locked
+  in `research/uv.lock`), extracted shared `buildA2ACard`/`sendA2ADataRequest` helpers in
+  `src/server/department-client.ts` for `src/server/orchestrator-client.ts`, removed stale
+  agent/verification references across all 40 repository Markdown files, and tightened oversized docs.
+  Checked with `npm run check` (101 tests, 100% domain and task-machine coverage), `npm run eval`
+  (5/5), `npm run lint:md` (0 issues in 40 files), and `npm run test:browser` (27 Chromium/axe
+  tests).
 
 ## [0.1.0] - 2026-12-16
 
