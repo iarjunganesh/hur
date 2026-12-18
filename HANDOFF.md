@@ -3,9 +3,10 @@
 Public shared state. Follow [AGENTS.md](AGENTS.md). Keep private material in the ignored
 `.local/` directory.
 
-Last update: 2026-12-18. Public static demo is live on `https://hur.arjunganesh.dev`, and
+Last update: 2026-12-18. Public static demo is live on `https://hur.arjunganesh.dev`;
 [v0.1.0](https://github.com/iarjunganesh/hur/releases/tag/v0.1.0) is published from `6b91d7d`
-([#26](https://github.com/iarjunganesh/hur/pull/26)).
+([#26](https://github.com/iarjunganesh/hur/pull/26)), and `v0.2.0` release preparation is open on
+`hur-release-v0.2.0`.
 
 ## Session prompt
 
@@ -24,57 +25,38 @@ Paste from [sessions](docs/engineering/sessions.md#session-prompt).
 
 ## Current state — 2026-12-18
 
-- **Git & releases.** `main` is at `a2e3b70` (`#30`, automatic Vercel deploy on `main`, after `#29`
-  `HUR-017` `c90b113`). [v0.1.0](https://github.com/iarjunganesh/hur/releases/tag/v0.1.0) published
-  from `6b91d7d` (`#26`, Release run `49820013370`) with dependency refresh `#27` (`eeff394`).
-  Pre-existing `.local/` files remain preserved outside Git, while `research/` Python 3.15
-  updates are included in PR `#31`.
-- **Delivered baseline (`v0.1.0`, `#29`, `#30`).** Next.js 16.5.2 / React 19.3.1 static export
-  live on `https://hur.arjunganesh.dev` ([ADR-009](docs/engineering/decisions/009-static-export-csp.md)),
-  light/dark theme toggle + five seasonal palettes (Snowless Winter Charcoal default) + hashed
-  `THEME_INIT_SCRIPT` + dark SVG variants (`HUR-017`, `#29`), automatic Vercel deploy workflow
-  (`.github/workflows/deploy.yml`, `#30`), Zod 4.6.7 schemas, XState 5.33.5 task lifecycle, opt-in
-  Transformers.js 4.3.2 worker ([measurements](docs/product/plan.md#pr-7-transformersjs-bundled-and-measured-hur-002)),
-  opt-in local PostgreSQL 19 / pgvector mode, A2A agent framework ([ADR-008](docs/engineering/decisions/008-department-agents-a2a.md)),
-  40-query Python eval ([research](research/README.md)), and Playwright/axe CI. All roles and
-  evidence are synthetic.
-- **Local uncommitted (`HUR-018`–`HUR-019`).** Added declarative playbooks (`Onboarding`,
-  `Offboarding`, `Role change`), conditions (`employmentType`, `workMode`), Zod acyclic
-  `dependsOn`, computed UTC deadlines, `StakeholderInbox`, team handoff bottlenecks, client-side
-  JSON/Markdown evidence packets, HMAC server intake (`src/server/evidence-adapters.ts`), and
-  retention of synthetic data (`HUR-018`, `HUR-019`, [ADR-010](docs/engineering/decisions/010-composable-playbooks-and-handoffs.md)).
-- **Local uncommitted (`HUR-020`–`HUR-022` & doc rescan).** Expanded A2A agents to five
-  departments (`IT`, `Payroll`, `Operations`, `Security`, `Finance`) plus A2A Case `Orchestrator`
-  (`4310`), pure `canPerformRoleAction` and `planOrchestration`, read-only `Auditor` view,
-  per-case Postgres tables (`hur_cases`, `hur_case_tasks`, `hur_scoped_token_redemptions`), HMAC
-  scoped task links, and five read-only synthetic probes (`HUR-020`, `HUR-021`,
-  [ADR-011](docs/engineering/decisions/011-multi-department-agents-and-orchestrator.md)). Added
-  preserved dispute/reopen `evidenceHistory` and `disputedBy`, per-task `verifier`/`escalateTo`,
-  Workforce `escalationAlerts`, `caseExecutiveSummary`, `HR operational case`,
-  `Employee`/`External provider` tasks, `Load dispute scenario`, `vision.md` /
-  `competitive-landscape.md`, refreshed `system.svg`/`evidence-gate.svg` and 2026-12-18 Chromium
-  screenshots, archived eight HR/analyst guides to `.local/hr-analyst-docs/`, included `research/`
-  Python 3.15 updates (`requires-python >=3.13`, `.python-version = 3.15`, `uv.lock`), extracted
-  shared A2A helper `sendA2ADataRequest` between `department-client.ts` and `orchestrator-client.ts`
-  to clear SonarCloud duplication, and completed a full rescan across all 40 repository Markdown
-  files (`HUR-022`).
-- **Remote checks.** All seven GitHub checks (including SonarQube Cloud and Codecov) passed on
-  `#17` (`e245477`), `#18` (`900bc47`), `#19` (`31b2b62`), `#20` (`46ab816`), `#23` (`886aeb9`),
-  `#24` (`07f42a0`), `#25` (`cb37928`), `#26` (`7a27bfa`), `#27` (`428505e`), and Release run
-  `49820013370`.
+- **Git & releases.** `main` is at `c357b49` (`#31`, squash-merged `HUR-018`–`HUR-022`, Python
+  `3.15` research updates, and rescanned docs; `Deploy production` succeeded to
+  `https://hur.arjunganesh.dev`). Release `v0.2.0` preparation (`package.json`, `package-lock.json`,
+  `CITATION.cff`, dated `CHANGELOG.md`) is prepared on `hur-release-v0.2.0`. `.local/` files stay
+  preserved outside Git.
+- **Delivered `v0.2.0` scope on `main`.** Static Next.js 16.5.2 / React 19.3.1 export with
+  light/dark themes + five seasonal palettes (Snowless Winter Charcoal default), automatic Vercel
+  deploy (`#30`), Zod 4.6.7 + XState 5.33.5 core, opt-in Transformers.js 4.3.2 worker
+  ([measurements](docs/product/plan.md#pr-7-transformersjs-bundled-and-measured-hur-002)), opt-in
+  local PostgreSQL 19 / pgvector mode, five A2A 1.0 department agents (`IT`, `Payroll`,
+  `Operations`, `Security`, `Finance`) + Case `Orchestrator` ([ADR-008](docs/engineering/decisions/008-department-agents-a2a.md),
+  [ADR-011](docs/engineering/decisions/011-multi-department-agents-and-orchestrator.md)),
+  declarative playbooks (`Onboarding`, `Offboarding`, `Role change`, `HR operational case`), DAG
+  dependencies, UTC due dates, cross-case `StakeholderInbox`, preserved dispute/reopen
+  `evidenceHistory` + `disputedBy`, escalations, read-only `Auditor` view, client-side
+  JSON/Markdown packet exports, HMAC intake & scoped-link helpers, 40-query Python 3.15 eval
+  ([research](research/README.md)), and Playwright/axe CI. All roles and evidence are synthetic.
+- **Remote checks.** All PR checks (CI, Browser and accessibility, Documentation, Secret scan, No AI
+  attribution, SonarCloud, Codecov, Vercel) passed on `#17`–`#31` (HEAD `6981d22`), and Release run
+  `49820013370` (`v0.1.0`) passed all jobs.
 
 Latest check results: [sessions](docs/engineering/sessions.md#latest-check-results).
 
 **NOT RUN:** Local PostgreSQL and A2A integration suites (`test:postgres`, `test:department-agents`)
-and remote CI for uncommitted `HUR-018`–`HUR-022`, real-model database smoke/restart recovery for
-`HUR-007`, third-party A2A interoperability, screen-reader testing, real mobile device checks, and
-reduced motion inside README images.
+for `HUR-018`–`HUR-022`, real-model database smoke/restart recovery for `HUR-007`, third-party A2A
+interoperability, screen-reader testing, real mobile device checks, and reduced motion inside README
+images.
 
 ## Next step
 
-Review and merge PR `#31` for `HUR-018`–`HUR-022` (with Python 3.15 `research/` updates and `.local/`
-preserved outside Git). `HUR-009` practitioner interviews across Sweden and India wait on outreach
-(notes stay in `.local/`).
+Merge the `v0.2.0` release-preparation PR, push annotated tag `v0.2.0` on `main`, and run `HUR-009`
+practitioner interviews across Sweden and India (notes stay in `.local/`).
 
 ## Decisions already made
 
@@ -82,9 +64,9 @@ See the [decision records](docs/engineering/decisions/README.md).
 
 ## Open items
 
-- **Hosting & releases.** Custom domain `hur.arjunganesh.dev` is live; Vercel warns its hosted build
-  image does not accept Node.js 26 (`engines`), so deployed static builds run locally (Git-based
-  deployment undecided). Zenodo DOI archiving and optional hosted PostgreSQL wait separately.
+- **Hosting & releases.** Custom domain `hur.arjunganesh.dev` deploys automatically on pushes to
+  `main` via `.github/workflows/deploy.yml` (`#30`). Zenodo DOI archiving and optional hosted
+  PostgreSQL remain separate decisions.
 - **Repository settings & CI.** Codecov and `DEPS_BOT_TOKEN` are configured. Decide whether
   SonarQube Cloud should be required, and rename CI's `Checks and tests (Node.js 26)` check in
   branch rulesets whenever the CI Node line changes.
@@ -105,6 +87,6 @@ when you add an entry, move the oldest there.
 
 | Date | Session and outcome |
 | --- | --- |
-| 2026-12-18 | `antigravity`: Rescanned all 40 repository Markdown files for `HUR-022`, removed stale agent-count, screenshot-caption, analyst-doc, and verification-count drift across root, architecture, release, ADR, product, session, and changelog docs, condensed oversized docs (`HANDOFF.md`, `docs/product/plan.md`, `AGENTS.md`, `CHANGELOG.md`) without losing bounds or measurements, and preserved `research/` and `.local/`. On Node.js 26.15.0, `npm run check` passed 101 tests with 100% domain and task-machine coverage (`check-docs` across 40 files), `npm run eval` passed 5/5, `npm run lint:md` passed (0 issues across 40 files), `npm run test:browser` passed 27 Chromium/axe tests, and `git diff --check` passed. `test:postgres`, `test:department-agents` and remote CI were NOT RUN. |
-| 2026-12-18 | `antigravity`: Implemented HUR-022 aligning HuR across all product-vision rubrics and archived HR-contributor/analyst docs to `.local/hr-analyst-docs/`: preserved superseded evidence references and `disputedBy` across `actOnTask`, `restoreWorkspace`, Case activity, and JSON/Markdown evidence packets (`evidenceHistory`), added `verifier`/`escalateTo`/`escalationAfterDays`, `escalationAlerts` in Workforce overview, `caseExecutiveSummary` in `CasePanel`, `Employee` and `External provider` tasks, `HR operational case` playbook, 1-click `Load dispute scenario` (`demo-scenario`), aligned `vision.md`, `competitive-landscape.md`, `overview.md`, `plan.md`, and `ADR-007`, moved `hr-lead.md`, `interview-guide.md`, `contributions.md`, `UAT.md`, `kpis.md`, `process.md`, `requirements.md`, and `ba-case-study.md` to `.local/hr-analyst-docs/` while cleaning all links and `src/web/views.tsx`, refreshed `system.svg` and `evidence-gate.svg` (`npm run render`) + `src/web/lib/diagrams.ts`, and retook `lifecycle.png`, `lifecycle-dark.png`, and `overview.png` in Chromium 160.0.8195.19. On Node.js 26.15.0, `npm run check` passed 101 tests with 100% domain and task-machine coverage, `npm run eval` passed 5/5, `npm run lint:md` passed (0 issues in 41 files), `npm run test:browser` passed 27 Chromium/axe tests, and `git diff --check` passed. `test:postgres`, `test:department-agents` and remote CI were NOT RUN. Changes remain local and uncommitted; pre-existing `research/` and `.local/` edits were preserved. |
-| 2026-12-18 | `antigravity`: Implemented HUR-020 and HUR-021 under [ADR-011](docs/engineering/decisions/011-multi-department-agents-and-orchestrator.md): expanded A2A department agents to five (`IT`, `Payroll`, `Operations`, `Security`, `Finance`), added the A2A `Orchestrator` agent (`4310`), pure `canPerformRoleAction` and `planOrchestration` in `domain.ts`, read-only `Auditor` workspace role, normalized per-case PostgreSQL tables (`hur_cases`, `hur_case_tasks`, `hur_scoped_token_redemptions`), HMAC zero-seat scoped task links (`src/server/scoped-links.ts`), and five read-only synthetic department probes (`src/server/evidence-probes.ts`). On Node.js 26.15.0, `npm run check` passed 99 tests with 100% domain and task-machine coverage, `npm run eval` passed 5/5, `npm run lint:md` passed (0 issues in 46 files), `npm run test:browser` passed 26 Chromium/axe tests, and `git diff --check` passed. `test:postgres`, `test:department-agents` and remote CI were NOT RUN. Changes remain local and uncommitted; pre-existing `research/` edits were preserved. |
+| 2026-12-18 | `antigravity`: Prepared release `v0.2.0` (`package.json`, `package-lock.json`, `CITATION.cff`, dated `CHANGELOG.md`, `backlog.md`, `plan.md`, `releasing.md`, `sessions.md`, `HANDOFF.md`) after PR [#31](https://github.com/iarjunganesh/hur/pull/31) merged cleanly as `c357b49`. Extracted shared A2A helper in `department-client.ts`/`orchestrator-client.ts` to clear SonarCloud duplication and kept Python `3.15` across `research/`. Verified `npm run check` (101 tests, 100% coverage), `npm run eval` (5/5), `npm run lint:md` (40 files), `npm run release:notes -- v0.2.0`, `npm run test:browser` (27 tests on Version `0.2.0`), and `git diff --check`. `test:postgres` and `test:department-agents` were NOT RUN. |
+| 2026-12-18 | `antigravity`: Rescanned all 40 repository Markdown files for `HUR-022`, removed stale agent-count, screenshot-caption, analyst-doc, and verification-count drift across root, architecture, release, ADR, product, session, and changelog docs, condensed oversized docs (`HANDOFF.md`, `docs/product/plan.md`, `AGENTS.md`, `CHANGELOG.md`) without losing bounds or measurements, included Python `3.15` in `research/`, and merged PR [#31](https://github.com/iarjunganesh/hur/pull/31) (`c357b49`). On Node.js 26.15.0, `npm run check` passed 101 tests with 100% domain and task-machine coverage, `npm run eval` passed 5/5, `npm run lint:md` passed (0 issues across 40 files), `npm run test:browser` passed 27 Chromium/axe tests, `git diff --check` passed, and all PR #31 remote checks (including SonarCloud and Codecov) passed. `test:postgres` and `test:department-agents` were NOT RUN. |
+| 2026-12-18 | `antigravity`: Implemented HUR-022 aligning HuR across all product-vision rubrics and archived HR-contributor/analyst docs to `.local/hr-analyst-docs/`: preserved superseded evidence references and `disputedBy` across `actOnTask`, `restoreWorkspace`, Case activity, and JSON/Markdown evidence packets (`evidenceHistory`), added `verifier`/`escalateTo`/`escalationAfterDays`, `escalationAlerts` in Workforce overview, `caseExecutiveSummary` in `CasePanel`, `Employee` and `External provider` tasks, `HR operational case` playbook, 1-click `Load dispute scenario` (`demo-scenario`), aligned `vision.md`, `competitive-landscape.md`, `overview.md`, `plan.md`, and `ADR-007`, moved `hr-lead.md`, `interview-guide.md`, `contributions.md`, `UAT.md`, `kpis.md`, `process.md`, `requirements.md`, and `ba-case-study.md` to `.local/hr-analyst-docs/` while cleaning all links and `src/web/views.tsx`, refreshed `system.svg` and `evidence-gate.svg` (`npm run render`) + `src/web/lib/diagrams.ts`, and retook `lifecycle.png`, `lifecycle-dark.png`, and `overview.png` in Chromium 160.0.8195.19. On Node.js 26.15.0, `npm run check` passed 101 tests with 100% domain and task-machine coverage, `npm run eval` passed 5/5, `npm run lint:md` passed (0 issues in 41 files), `npm run test:browser` passed 27 Chromium/axe tests, and `git diff --check` passed. `test:postgres` and `test:department-agents` were NOT RUN. |

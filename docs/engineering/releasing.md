@@ -3,7 +3,8 @@
 [v0.1.0](https://github.com/iarjunganesh/hur/releases/tag/v0.1.0) shipped on 2026-12-16 from `6b91d7d`
 ([#26](https://github.com/iarjunganesh/hur/pull/26), Release run `49820013370`), followed by the
 post-release dependency refresh in [#27](https://github.com/iarjunganesh/hur/pull/27) (`eeff394`).
-Only an explicitly approved tag push publishes future releases (AGENTS.md).
+`v0.2.0` is prepared on `main`. Only an explicitly approved tag push publishes future releases
+(AGENTS.md).
 
 ## Before a tag
 
@@ -29,8 +30,8 @@ Only an explicitly approved tag push publishes future releases (AGENTS.md).
 3. **The dependency refresh.** Once the release is published, a job on `main` moves every pinned
    version to its latest stable release, majors included, and opens a pull request for review.
 
-Nothing is deployed by the tag. The current Vercel production site uses a locally built static
-artifact; Git-based deployment has not been established. See the [delivery plan](../product/plan.md).
+Nothing is deployed by the tag: `.github/workflows/deploy.yml` builds and deploys the Node.js 26
+static export to Vercel on pushes to `main`. See the [delivery plan](../product/plan.md).
 
 ## The dependency refresh after each release
 

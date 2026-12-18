@@ -6,6 +6,8 @@ how it was checked. Releases are tagged on `main` after preparation ([docs/engin
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-18
+
 ### Added
 
 - **Product-vision alignment: preserved dispute history, escalations, and operational cases
@@ -230,5 +232,6 @@ check results and the session log for historical results.
   checks and a repository-local name-derivation path. Seven findings have maintainer-approved
   suppressions with reasons in code. The cloud quality gate passed after app access was restored.
 
-[Unreleased]: https://github.com/iarjunganesh/hur/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/iarjunganesh/hur/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/iarjunganesh/hur/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/iarjunganesh/hur/releases/tag/v0.1.0

@@ -74,7 +74,7 @@ jobs:
           prerelease=()
           case "$RELEASE_TAG" in *-*) prerelease=(--prerelease) ;; esac
           gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "$RELEASE_TAG" --notes-file .tmp/release-notes.md "${prerelease[@]}"
+            --title "HuR $RELEASE_TAG" --notes-file .tmp/release-notes.md "${prerelease[@]}"
 
   refresh-deps:
     name: Refresh dependencies after the release

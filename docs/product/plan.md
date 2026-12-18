@@ -30,11 +30,12 @@ steps (`PR 2`) are complete and archived locally.
 | Step 0, PR 1 | Licence: AGPL-3.0-or-later for code, CC BY 4.0 for docs and data ([ADR-005](../engineering/decisions/005-licensing.md)) | HUR-005 | Decided 2026-12-06; on `main` since 2026-12-07 |
 | First release | `CITATION.cff` and Zenodo archiving | HUR-005 | [v0.1.0](https://github.com/iarjunganesh/hur/releases/tag/v0.1.0) published 2026-12-16 from `6b91d7d` ([#26](https://github.com/iarjunganesh/hur/pull/26)) |
 | Themes & UI | Light/dark theme toggle, seasonal palettes, CSP init script | HUR-017 | [#29](https://github.com/iarjunganesh/hur/pull/29) merged as `c90b113` |
-| Composable playbooks | Declarative playbooks, attribute conditions, DAG dependencies, UTC due dates | HUR-018 | Local implementation verified ([ADR-010](../engineering/decisions/010-composable-playbooks-and-handoffs.md)) |
-| Inbox & packets | Cross-case stakeholder inbox, bottlenecks, evidence packets, HMAC intake | HUR-019 | Local implementation verified ([ADR-010](../engineering/decisions/010-composable-playbooks-and-handoffs.md)) |
-| Multi-agent A2A | 5 department agents (`IT`, `Payroll`, `Operations`, `Security`, `Finance`) + `Orchestrator` | HUR-020 | Local implementation verified ([ADR-011](../engineering/decisions/011-multi-department-agents-and-orchestrator.md)) |
-| Phase 3 primitives | Per-case Postgres schema, HMAC scoped links, `Auditor` RBAC, synthetic probes | HUR-021 | Local implementation verified ([ADR-011](../engineering/decisions/011-multi-department-agents-and-orchestrator.md)) |
-| Vision alignment | Preserved dispute/reopen history, escalations, `HR operational case`, vision & competitor docs | HUR-022 | Local implementation verified |
+| Composable playbooks | Declarative playbooks, attribute conditions, DAG dependencies, UTC due dates | HUR-018 | [#31](https://github.com/iarjunganesh/hur/pull/31) merged as `c357b49` ([ADR-010](../engineering/decisions/010-composable-playbooks-and-handoffs.md)) |
+| Inbox & packets | Cross-case stakeholder inbox, bottlenecks, evidence packets, HMAC intake | HUR-019 | [#31](https://github.com/iarjunganesh/hur/pull/31) merged as `c357b49` ([ADR-010](../engineering/decisions/010-composable-playbooks-and-handoffs.md)) |
+| Multi-agent A2A | 5 department agents (`IT`, `Payroll`, `Operations`, `Security`, `Finance`) + `Orchestrator` | HUR-020 | [#31](https://github.com/iarjunganesh/hur/pull/31) merged as `c357b49` ([ADR-011](../engineering/decisions/011-multi-department-agents-and-orchestrator.md)) |
+| Phase 3 primitives | Per-case Postgres schema, HMAC scoped links, `Auditor` RBAC, synthetic probes | HUR-021 | [#31](https://github.com/iarjunganesh/hur/pull/31) merged as `c357b49` ([ADR-011](../engineering/decisions/011-multi-department-agents-and-orchestrator.md)) |
+| Vision alignment | Preserved dispute/reopen history, escalations, `HR operational case`, vision & competitor docs | HUR-022 | [#31](https://github.com/iarjunganesh/hur/pull/31) merged as `c357b49` |
+| Second release | Release `v0.2.0` (`package.json`, `CITATION.cff`, `CHANGELOG.md`) | HUR-005 | Release preparation on `hur-release-v0.2.0` |
 
 ## Step 0 and PR 1: baseline and repository standard
 
