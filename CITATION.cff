@@ -2,8 +2,8 @@ cff-version: 1.2.0
 title: "HuR — Workforce Intelligence & Responsible HR Automation"
 message: "If you use HuR, its synthetic data, or its documentation, please cite it using this metadata."
 type: software
-version: "0.1.0"
-date-released: "2026-12-16"
+version: "0.2.0"
+date-released: "2026-12-18"
 authors:
   - given-names: Arjun
     family-names: Ganesh
