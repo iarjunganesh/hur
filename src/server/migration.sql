@@ -6,6 +6,35 @@ CREATE TABLE IF NOT EXISTS hur_workspace (
   state jsonb NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS hur_cases (
+  id text PRIMARY KEY,
+  kind text NOT NULL,
+  employee_id text NOT NULL,
+  effective_date date,
+  work_mode text,
+  version integer NOT NULL CHECK (version >= 0)
+);
+
+CREATE TABLE IF NOT EXISTS hur_case_tasks (
+  workflow_id text NOT NULL REFERENCES hur_cases(id) ON DELETE CASCADE,
+  task_id text NOT NULL,
+  owner text NOT NULL,
+  required boolean NOT NULL,
+  status text NOT NULL CHECK (status IN ('pending', 'reported', 'verified')),
+  evidence text,
+  submitted_reference text,
+  return_reason text,
+  reported_by_agent text,
+  PRIMARY KEY (workflow_id, task_id)
+);
+
+CREATE TABLE IF NOT EXISTS hur_scoped_token_redemptions (
+  token_id uuid PRIMARY KEY,
+  workflow_id text NOT NULL,
+  task_id text NOT NULL,
+  redeemed_at timestamptz NOT NULL DEFAULT now()
+);
+
 CREATE TABLE IF NOT EXISTS hur_events (
   version integer PRIMARY KEY CHECK (version > 0),
   recorded_at timestamptz NOT NULL DEFAULT now(),

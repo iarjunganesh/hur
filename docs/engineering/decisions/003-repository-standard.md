@@ -7,7 +7,7 @@
 - [AGENTS.md](../../../AGENTS.md) governs work. [HANDOFF.md](../../../HANDOFF.md) records current state,
   decisions and sessions. Private material belongs in `.local/`. Scratch belongs in `.tmp/`.
 - The [docs index](../../README.md) groups reference material by purpose. Product planning and
-  public claims go in `docs/product/`, HR workflow materials in `docs/lifecycle/`, architecture,
+  public claims go in `docs/product/`, lifecycle diagrams in `docs/lifecycle/diagrams/` (HR-contributor guides stay locally in `.local/`), architecture,
   decisions and release operations in `docs/engineering/`, and visual references in `docs/design/`.
 - The [claim matrix](../../product/claims.md) bounds public wording. The [changelog](../../../CHANGELOG.md)
   records outcomes and the checks that support them.
@@ -30,5 +30,6 @@ and reported 14 findings. HUR-016 fixed seven and documented seven approved supp
 maintainer restored the app's repository access on 2026-12-09, and the gate passed on
 `0ea15ed` and subsequent checked pull requests.
 
-The dependency-refresh PR needs `DEPS_BOT_TOKEN`. Citation metadata and Zenodo archiving
-are planned with the first release. [Releasing](../releasing.md).
+`DEPS_BOT_TOKEN` is configured and ran in `v0.1.0` Release run `49820013370` (opening `#27`,
+merged `eeff394`). `CITATION.cff` shipped in `v0.1.0`; Zenodo archiving remains open.
+[Releasing](../releasing.md).

@@ -3,12 +3,14 @@ import {readFile} from 'node:fs/promises';
 import {Pool} from 'pg';
 import type {PoolClient} from 'pg';
 import type {Policy, Scored, Seed} from '../web/lib/domain.ts';
+import {planOrchestration} from '../web/lib/domain.ts';
 import {MODEL, REVISION} from '../web/lib/ai-model.ts';
-import {AgentCommandSchema, WorkspaceCommandSchema} from '../web/lib/schemas.ts';
-import {actOnTask, applyWorkspaceCommand, newWorkspace, recordEvent, restoreWorkspace, taskKey} from '../web/lib/workspace.ts';
+import {AgentCommandSchema, OrchestrateCommandSchema, WorkspaceCommandSchema} from '../web/lib/schemas.ts';
+import {actOnTask, applyWorkspaceCommand, newWorkspace, recordEvent, restoreWorkspace, submittedTaskKeys, taskKey} from '../web/lib/workspace.ts';
 import type {Workspace, WorkspaceRepository, WorkspaceResult} from '../web/lib/workspace.ts';
-import {DepartmentSchema} from '../web/lib/department-agents.ts';
+import {DepartmentSchema, ORCHESTRATOR_ACTOR} from '../web/lib/department-agents.ts';
 import {AssignmentSchema, requestAgentReport} from './department-client.ts';
+import {requestCaseOrchestration} from './orchestrator-client.ts';
 
 export interface VersionedWorkspace {version: number; workspace: Workspace}
 
@@ -55,13 +57,50 @@ export class PostgresWorkspace implements WorkspaceRepository {
     }
   }
 
+  private async syncNormalizedTables(client: PoolClient, workspace: Workspace, version: number): Promise<void> {
+    const activeIds = workspace.workflows.map(workflow => workflow.id);
+    await client.query('DELETE FROM hur_cases WHERE NOT (id = ANY($1::text[]))', [activeIds]);
+    for (const workflow of workspace.workflows) {
+      const details = workspace.cases.find(entry => entry.id === workflow.id);
+      await client.query(
+        `INSERT INTO hur_cases (id, kind, employee_id, effective_date, work_mode, version)
+         VALUES ($1, $2, $3, $4::date, $5, $6)
+         ON CONFLICT (id) DO UPDATE SET kind = EXCLUDED.kind, employee_id = EXCLUDED.employee_id,
+           effective_date = EXCLUDED.effective_date, work_mode = EXCLUDED.work_mode, version = EXCLUDED.version`,
+        [workflow.id, workflow.kind, workflow.employee, details?.date ?? null, details?.workMode ?? null, version]);
+      const taskIds = workflow.tasks.map(task => task.id);
+      await client.query('DELETE FROM hur_case_tasks WHERE workflow_id = $1 AND NOT (task_id = ANY($2::text[]))',
+        [workflow.id, taskIds]);
+      for (const task of workflow.tasks) {
+        const note = workspace.notes[taskKey(workflow.id, task.id)];
+        await client.query(
+          `INSERT INTO hur_case_tasks
+             (workflow_id, task_id, owner, required, status, evidence, submitted_reference, return_reason, reported_by_agent)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+           ON CONFLICT (workflow_id, task_id) DO UPDATE SET owner = EXCLUDED.owner, required = EXCLUDED.required,
+             status = EXCLUDED.status, evidence = EXCLUDED.evidence,
+             submitted_reference = EXCLUDED.submitted_reference, return_reason = EXCLUDED.return_reason,
+             reported_by_agent = EXCLUDED.reported_by_agent`,
+          [workflow.id, task.id, task.owner, task.required, task.status, task.evidence,
+            note?.submitted ?? null, note?.reason ?? null, note?.agent ?? null]);
+      }
+    }
+  }
+
   async migrate(): Promise<void> {
     const sql = await readFile(new URL('./migration.sql', import.meta.url), 'utf8');
     await this.transaction(async client => {
       await client.query("SELECT pg_advisory_xact_lock(hashtext('hur-migration'))");
       await client.query(sql);
+      const initial = newWorkspace(this.seed);
       await client.query('INSERT INTO hur_workspace (id, version, state) VALUES (true, 0, $1) ON CONFLICT DO NOTHING',
-        [JSON.stringify(newWorkspace(this.seed))]);
+        [JSON.stringify(initial)]);
+      const existing = await client.query('SELECT 1 FROM hur_cases LIMIT 1');
+      if (existing.rows.length === 0) {
+        const row = await client.query<{version: number; state: unknown}>('SELECT version, state FROM hur_workspace WHERE id = true');
+        const current = this.decode(row.rows[0]);
+        await this.syncNormalizedTables(client, current.workspace, current.version);
+      }
     });
   }
 
@@ -129,6 +168,85 @@ export class PostgresWorkspace implements WorkspaceRepository {
     });
   }
 
+  async orchestrateCase(input: unknown, expectedVersion: number): Promise<WorkspaceResult> {
+    const command = OrchestrateCommandSchema.parse(input);
+    return this.change(expectedVersion, async (workspace, client) => {
+      const workflow = workspace.workflows.find(item => item.id === command.workflow);
+      if (!workflow) throw new WorkspaceCommandError('Select a case.');
+      if (workflow.kind !== 'Onboarding' && workflow.kind !== 'Offboarding'
+          && workflow.kind !== 'Role change' && workflow.kind !== 'HR operational case') {
+        throw new WorkspaceCommandError('This case type has no simulated orchestrator.');
+      }
+      const plan = planOrchestration(workflow, new Set(DepartmentSchema.options), submittedTaskKeys(workspace.notes));
+      const summary = {
+        dispatched: plan.dispatchable.length,
+        reported: 0,
+        blocked: plan.blocked.length,
+        humanOwned: plan.humanOwned.length,
+      };
+      if (plan.dispatchable.length === 0) {
+        recordEvent(workspace, {
+          workflow: workflow.id, task: 'case', from: 'orchestrate', to: 'noop', actor: ORCHESTRATOR_ACTOR,
+        });
+        return {workspace, orchestration: summary, event: {...command, outcome: 'noop', ...summary}};
+      }
+      const requestId = randomUUID();
+      const targets = plan.dispatchable.map(item => ({
+        task: item.taskId,
+        department: DepartmentSchema.parse(item.owner),
+      }));
+      const reply = await requestCaseOrchestration({workflow: workflow.id, kind: workflow.kind, targets}, requestId);
+      if (reply.outcome !== 'completed') {
+        recordEvent(workspace, {
+          workflow: workflow.id, task: 'case', from: 'orchestrate', to: reply.outcome,
+          actor: ORCHESTRATOR_ACTOR, agentOutcome: reply.outcome,
+        });
+        return {
+          workspace,
+          agentOutcome: reply.outcome,
+          orchestration: summary,
+          event: {...command, requestId, attempt: reply.attempt, outcome: reply.outcome},
+        };
+      }
+      const recordedReceipts: unknown[] = [];
+      for (const item of reply.artifact.results) {
+        if (item.outcome !== 'reported') {
+          recordEvent(workspace, {
+            workflow: workflow.id, task: item.task, from: 'pending', to: 'pending',
+            actor: ORCHESTRATOR_ACTOR, agentOutcome: item.outcome,
+          });
+          continue;
+        }
+        const attempt = item.receipt.attempt.toLowerCase();
+        const duplicate = await client.query(
+          "SELECT 1 FROM hur_events WHERE (command->>'type' = 'agent' AND command->>'attempt' = $1 AND command->>'outcome' = 'reported') OR (command->>'type' = 'orchestrate' AND EXISTS (SELECT 1 FROM jsonb_array_elements(COALESCE(command->'receipts', '[]'::jsonb)) r WHERE lower(r->>'attempt') = $1)) LIMIT 1",
+          [attempt]);
+        if (duplicate.rows.length) {
+          recordEvent(workspace, {
+            workflow: workflow.id, task: item.task, from: 'pending', to: 'pending',
+            actor: ORCHESTRATOR_ACTOR, agentOutcome: 'replay',
+          });
+          continue;
+        }
+        actOnTask(workspace, workflow.id, item.task, 'submit', item.receipt.reference);
+        const key = taskKey(workflow.id, item.task);
+        workspace.notes[key]!.agent = item.department;
+        Object.assign(workspace.audit.at(-1)!, {actor: ORCHESTRATOR_ACTOR, agentOutcome: 'reported'});
+        summary.reported += 1;
+        recordedReceipts.push(item.receipt);
+      }
+      return {
+        workspace,
+        agentOutcome: summary.reported > 0 ? 'reported' : 'failed',
+        orchestration: summary,
+        event: {
+          ...command, requestId, attempt: reply.artifact.attempt, outcome: 'completed',
+          receipts: recordedReceipts, ...summary,
+        },
+      };
+    });
+  }
+
   private async change(expectedVersion: number, operation: (workspace: Workspace, client: PoolClient) =>
     Promise<Omit<WorkspaceResult, 'version'> & {event: unknown}>): Promise<WorkspaceResult> {
     if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 0) throw new Error('Invalid workspace version.');
@@ -141,6 +259,7 @@ export class PostgresWorkspace implements WorkspaceRepository {
       const version = current.version + 1;
       await client.query('UPDATE hur_workspace SET version = $1, state = $2 WHERE id = true',
         [version, JSON.stringify(result.workspace)]);
+      await this.syncNormalizedTables(client, result.workspace, version);
       await client.query('INSERT INTO hur_events (version, command) VALUES ($1, $2)', [version, JSON.stringify(event)]);
       return {version, ...result};
     });

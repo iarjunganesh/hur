@@ -8,29 +8,55 @@ how it was checked. Releases are tagged on `main` after preparation ([docs/engin
 
 ### Added
 
+- **Product-vision alignment: preserved dispute history, escalations, and operational cases
+  (HUR-022).** Reopening or returning a task preserves superseded evidence references and optional
+  `disputedBy` attribution across `workspace.audit`, Case activity, and JSON/Markdown evidence
+  packets (`evidenceHistory`). Added per-task `verifier`, `escalateTo` / `escalationAfterDays`,
+  `escalationAlerts` in Workforce overview, `caseExecutiveSummary` per case panel, `Employee` and
+  `External provider` stakeholder tasks, an `HR operational case` playbook, and a 1-click
+  `Load dispute scenario` demo walkthrough (`demo-scenario`). Added `docs/product/vision.md` and
+  `docs/product/competitive-landscape.md`, refreshed `system.svg` / `evidence-gate.svg`
+  (`npm run render` + `src/web/lib/diagrams.ts`), and retook `lifecycle.png`, `lifecycle-dark.png`,
+  and `overview.png` in Chromium 160.0.8195.19. Checked with `npm run check` (101 tests, 100% domain
+  and task-machine coverage), `npm run eval` (5/5), `npm run lint:md` (0 issues in 40 files), and
+  `npm run test:browser` (27 Chromium/axe tests).
+- **Five A2A department agents, Case Orchestrator, and Phase 3 synthetic building blocks
+  (HUR-020, HUR-021).** Expanded simulated A2A 1.0 department agents to five operational
+  departments (`IT` 4311, `Payroll` 4312, `Operations` 4313, `Security` 4314, `Finance` 4315)
+  plus an A2A 1.0 `Orchestrator` agent (`4310`, `scripts/orchestrator-agent.ts`,
+  `src/server/orchestrator-client.ts`), with pure `planOrchestration` and `canPerformRoleAction`
+  rules. Added read-only `Auditor` mode, normalized per-case PostgreSQL tables (`hur_cases`,
+  `hur_case_tasks`, `hur_scoped_token_redemptions`), HMAC-SHA256 expiring scoped task links
+  (`src/server/scoped-links.ts`), and five read-only synthetic department probes
+  (`src/server/evidence-probes.ts`). Checked locally (`HUR-022` verification baseline above).
+- **Composable playbooks, cross-case inbox, bottlenecks, and evidence packets
+  (HUR-018, HUR-019).** Added declarative `playbooks` (`Onboarding`, `Offboarding`, `Role change`)
+  with conditional tasks (`employmentTypes`, `workModes`), Zod acyclic `dependsOn` validation, UTC
+  relative deadlines (`dueOffsetDays`, `taskScheduleState`), prerequisite-gated verification,
+  `stakeholderQueue` cross-case inbox, `handoffBottlenecks` overview table, client-side
+  JSON/Markdown `buildEvidencePacket` downloads, and replay-checked HMAC-SHA256 server intake
+  (`src/server/evidence-adapters.ts`, transitions strictly to `reported`). Checked locally (`HUR-022`
+  verification baseline above).
+- **Light/dark themes, seasonal palettes, UI/UX refresh, and root brand reset (HUR-017).** Added
+  OS-following theme with sun/moon header toggle, Snowless Winter Charcoal default plus five
+  seasonal palettes (`Winter charcoal`, `Nordic frost`, `Fjord teal`, `Forest pine`, `Deep cobalt`),
+  reviewed pre-paint `THEME_INIT_SCRIPT` hashed into static-export CSP, matching dark SVG variants,
+  25 × 10 contrast checks, root-URL reset on clicking the HuR brand link, and theme-aware `README.md`
+  screenshots (`<picture>`). Checked with `npm run check` and `npm run test:browser`.
 - **Automatic production deployment workflow (HUR-005).** Added `.github/workflows/deploy.yml` to
-  build the Node.js 26 static export and deploy the prebuilt artifact to Vercel on every push to
-  `main` (and via manual dispatch) once `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`
-  repository secrets are configured. Checked with `npm run check` and `npm run lint:md`.
-- **Light/dark themes, seasonal palettes, UI/UX refresh and root brand reset (HUR-017).** The site
-  follows the operating system's colour scheme, and a sun and moon toggle in the header, modelled
-  on arjunganesh.dev, pins light or dark in browser storage. **Winter charcoal** (snowless Swedish
-  winter granite and charcoal) is now the default palette, with a header palette selector offering
-  five seasonal palettes (`Winter charcoal`, `Nordic frost`, `Fjord teal`, `Forest pine` and
-  `Deep cobalt`), each with light and dark variants and an isolated synthetic-workspace badge. A
-  reviewed inline script applies both theme and palette before first paint; the build allows only
-  its exact bytes and adds its hash to each page's policy. The header logo, brand SVGs, PNGs,
-  favicon, social card, tokens and all four SVG masters (`banner.svg`, `evidence-gate.svg`,
-  `system.svg`, `offboarding-process.svg`) now share the Snowless Winter Charcoal default palette,
-  and the three site diagrams switch to their dark variants (`npm run render` copies both variants
-  into `public/`). Clicking
-  the HuR brand link now resets the URL back to `/` and returns to the default Lifecycle view.
-  Elevated the chrome and workspace UI across all themes and switched `README.md` to `<picture>`
-  with `prefers-color-scheme` for the updated Lifecycle screenshots. Checked with `npm run check`
-  (25 colour pairs verified across all 10 theme/palette combinations, 100% domain and task-machine
-  coverage), `npm run eval` (5/5), `npm run lint:md` (0 issues across 44 files) and
-  `npm run test:browser` (24 Chromium tests passed, including dark/light + palette persistence
-  with `axe` checks and brand-link root reset).
+  build the Node.js 26 static export and deploy the prebuilt artifact to Vercel on pushes to `main`
+  once Vercel repository secrets are configured.
+
+### Changed
+
+- **Archived HR-contributor guides locally and completed full documentation rescan.** Moved eight
+  HR/analyst templates and deliverables (`hr-lead.md`, `interview-guide.md`, `contributions.md`,
+  `UAT.md`, `kpis.md`, `process.md`, `requirements.md`, `ba-case-study.md`) into
+  `.local/hr-analyst-docs/`, cleaned `src/web/views.tsx`, removed stale agent/verification
+  references across all 40 repository Markdown files, and tightened oversized root/engineering/product
+  docs without dropping required bounds or measurements. Checked with `npm run check` (101 tests,
+  100% domain and task-machine coverage), `npm run eval` (5/5), `npm run lint:md` (0 issues in 40
+  files), and `npm run test:browser` (27 Chromium/axe tests).
 
 ## [0.1.0] - 2026-12-16
 
@@ -117,10 +143,10 @@ check results and the session log for historical results.
   passed under the unchanged CSP with Zod's JIT disabled.
 - **Position and discovery (HUR-009).** [ADR-007](docs/engineering/decisions/007-evidence-layer.md)
   positions HuR as a planned evidence layer between HR, IT and payroll systems, where AI gathers
-  evidence and never decides about people, with a validation gate due 2027-06-10. A
-  [guide for the HR process lead](docs/lifecycle/hr-lead.md) and a
-  [discovery interview guide](docs/lifecycle/interview-guide.md) prepare the interviews. The
-  documentation checks and Markdown lint passed; no code changed.
+  evidence and never decides about people, with a validation gate due 2027-06-10. A guide for the
+  HR process lead (`docs/lifecycle/hr-lead.md`) and a discovery interview guide
+  (`docs/lifecycle/interview-guide.md`) prepared the interviews (both later archived to
+  `.local/hr-analyst-docs/`). The documentation checks and Markdown lint passed; no code changed.
 - **Lifecycle workspace (HUR-006).** Create synthetic cases, switch between simulated team and
   HR reviewer views, and submit, return, verify or reopen evidence. Playwright checked the
   handoffs, persistence, case creation and filters, and mobile layout.

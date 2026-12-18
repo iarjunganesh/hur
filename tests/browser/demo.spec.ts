@@ -49,7 +49,7 @@ test('the Engineering diagram distinguishes the embedding worker and local depar
   await expect(page.getByText('Hugging Face serves model files and tokenizer metadata at the same pinned revision.')).toBeVisible();
   await button(page, 'Department agents').focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByText('IT, Payroll and Operations run as separate loopback processes and return synthetic evidence using fixed rules.')).toBeVisible();
+  await expect(page.getByText('IT, Payroll, Operations, Security and Finance run as separate loopback A2A 1.0 processes alongside an Orchestrator agent and return synthetic evidence using fixed rules.')).toBeVisible();
   await button(page, 'Simulated HR reviewer').click();
   await expect(page.getByText('The reviewer can request a simulated agent report. Verification is a separate HR action.')).toBeVisible();
 });
@@ -407,4 +407,94 @@ test('a crashed embedding worker is restarted on retry', async ({page}) => {
   await expect(page.getByRole('status')).toContainText('Model unavailable');
   await button(page, 'Search policies').click();
   await expect(page.getByRole('status').getByRole('article')).toHaveCount(3);
+});
+
+test('conditional playbooks, prerequisite blocking, stakeholder inbox, bottlenecks and evidence packet export work end to end', async ({page}) => {
+  await page.goto('/');
+  await button(page, 'New case').click();
+  await page.getByLabel('Case type').selectOption('Onboarding');
+  await page.getByLabel('Synthetic employee').selectOption('E02');
+  await page.getByLabel('Work mode').selectOption('Remote');
+  await page.getByLabel('Effective date').fill('2026-12-20');
+  await expect(page.getByRole('dialog')).toContainText('Playbook preview: 7 required, 3 optional task(s).');
+  await button(page, 'Create case').click();
+  await expect(page.locator('#status')).toHaveText('Case W03 created.');
+  await expect(panel(page)).toContainText('Remote');
+  await expect(task(page, 'Confirm home-office kit delivery')).toBeVisible();
+  await expect(task(page, 'Record fixed-term review date')).toBeVisible();
+  await expect(task(page, 'Provision account')).toContainText('Waiting on: Confirm start date');
+
+  await submit(page, 'IT', 'Provision account', 'DEMO-IT-301');
+  await expect(button(page, 'Review evidence for Provision account')).toBeDisabled();
+
+  await submit(page, 'HR', 'Confirm start date', 'DEMO-HR-301');
+  await verify(page, 'Confirm start date');
+  await expect(button(page, 'Review evidence for Provision account')).toBeEnabled();
+  await verify(page, 'Provision account');
+
+  await button(page, 'Task owner').click();
+  await page.getByLabel('Team', {exact: true}).selectOption('Operations');
+  const inbox = page.getByRole('region', {name: 'Assigned tasks across cases (Operations)'});
+  await expect(inbox).toBeVisible();
+  await expect(inbox).toContainText('W03');
+  await expect(inbox).toContainText('Confirm home-office kit delivery');
+  await checkAccessibility(page);
+
+  await button(page, 'HR reviewer').click();
+  const downloadPromise = page.waitForEvent('download');
+  await button(page, 'Download JSON packet').click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('W03-evidence-packet.json');
+
+  await page.getByRole('link', {name: 'Workforce', exact: true}).click();
+  await expect(page.getByRole('heading', {name: 'Handoff bottlenecks by team'})).toBeVisible();
+  await checkAccessibility(page);
+});
+
+test('Auditor role is read-only across viewports and Offboarding includes Security and Finance tasks', async ({page}) => {
+  await page.goto('/');
+  await button(page, 'New case').click();
+  await page.getByLabel('Case type').selectOption('Offboarding');
+  await page.getByLabel('Synthetic employee').selectOption('E01');
+  await page.getByLabel('Effective date').fill('2026-12-22');
+  await button(page, 'Create case').click();
+  await expect(task(page, 'Verify VPN, MFA and endpoint token revocation')).toBeVisible();
+  await expect(task(page, 'Confirm corporate card and expense clearance')).toBeVisible();
+
+  await button(page, 'Auditor').click();
+  await expect(page.getByText('Read-only audit view · Synthetic evidence')).toBeVisible();
+  await expect(button(page, 'New case')).toHaveCount(0);
+  await expect(button(page, 'Reset synthetic workspace')).toHaveCount(0);
+  await expect(page.getByRole('button', {name: /Review evidence|Submit evidence|Return to owner|Reopen/})).toHaveCount(0);
+  await expect(button(page, 'Download JSON packet')).toBeVisible();
+  await checkAccessibility(page);
+
+  await page.setViewportSize({width: 390, height: 844});
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test('Load dispute scenario preloads preserved reopen history, escalations and operational summary', async ({page}) => {
+  await page.goto('/');
+  await button(page, 'Load dispute scenario').click();
+  await expect(page.locator('#status')).toHaveText('Loaded illustrative dispute and escalation scenario (W03).');
+  await expect(panel(page)).toContainText('Preserved disputes: 2');
+  await expect(task(page, 'Confirm asset return')).toContainText('Returned');
+  await page.getByText('Case activity', {exact: true}).click();
+  await expect(panel(page).locator('.case-history')).toContainText('Superseded: DEMO-IT-401');
+  await expect(panel(page).locator('.case-history')).toContainText('Disputed by: Security');
+
+  const downloadPromise = page.waitForEvent('download');
+  await button(page, 'Download JSON packet').click();
+  const download = await downloadPromise;
+  const path = await download.path();
+  expect(path).toBeTruthy();
+
+  await page.getByRole('link', {name: 'Workforce', exact: true}).click();
+  await expect(page.getByRole('heading', {name: 'Escalations and reminders'})).toBeVisible();
+  await expect(page.getByRole('cell', {name: 'Overdue past escalation threshold'}).first()).toBeVisible();
+  await checkAccessibility(page);
+
+  await page.getByRole('link', {name: 'Lifecycle', exact: true}).click();
+  await page.setViewportSize({width: 390, height: 844});
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });

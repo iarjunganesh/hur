@@ -47,5 +47,5 @@ The repository is public.
     Resolve conversion provenance and licensing before any model publication (AGENTS.md).
 - **Third-party data** enters only under terms that allow redistribution under CC BY 4.0, such as
   CC0 or CC BY. Anything else stays out of the repository.
-- `CITATION.cff` and Zenodo archiving come with the first release
+- `CITATION.cff` shipped in `v0.1.0`; Zenodo archiving remains open
   ([delivery plan](../../product/plan.md)).

@@ -1,10 +1,11 @@
 import {useState} from 'react';
 import type {FormEvent} from 'react';
-import {lexicalSearch, metrics} from './lib/domain.ts';
+import {escalationAlerts, handoffBottlenecks, lexicalSearch, metrics} from './lib/domain.ts';
 import type {Policy, Scored, Seed} from './lib/domain.ts';
 import {MODEL, REVISION, semanticSearch} from './lib/ai.ts';
 import {EVIDENCE_GATE, OFFBOARDING, SYSTEM, darkSource} from './lib/diagrams.ts';
 import type {Diagram} from './lib/diagrams.ts';
+import {returnedTaskKeys} from './lib/workspace.ts';
 import type {Workspace} from './lib/workspace.ts';
 import {SearchInputSchema} from './lib/schemas.ts';
 
@@ -14,6 +15,14 @@ function Heading({title, description}: Readonly<{title: string; description: str
 
 export function Workforce({seed, workspace}: Readonly<{seed: Seed; workspace: Workspace}>) {
   const summary = metrics(seed.employees, workspace.workflows);
+  const returned = returnedTaskKeys(workspace.notes);
+  const bottlenecks = handoffBottlenecks(workspace.workflows, returned);
+  const caseDates = new Map(workspace.cases.map(entry => [entry.id, entry.date]));
+  const alerts = escalationAlerts(workspace.workflows, {
+    caseDates,
+    referenceDate: new Date().toISOString().slice(0, 10),
+    returnedKeys: returned,
+  });
   const cards = [
     ['Headcount', summary.total], ['Active', summary.active],
     ['Joining / leaving', summary.joining + ' / ' + summary.leaving],
@@ -31,6 +40,34 @@ export function Workforce({seed, workspace}: Readonly<{seed: Seed; workspace: Wo
           if (element) element.style.width = (summary.total ? count / summary.total * 100 : 0) + '%';
         }} /></div><b>{count}</b>
       </div>)}
+    </div>
+    <div className="card"><h2>Handoff bottlenecks by team</h2><div className="table-wrap">
+      <table>
+        <thead><tr><th>Team</th><th>Open tasks</th><th>Awaiting review</th><th>Returned</th><th>Blocked</th></tr></thead>
+        <tbody>{bottlenecks.map(row => <tr key={row.owner}>
+          <td><strong>{row.owner}</strong></td><td>{row.open}</td><td>{row.awaitingReview}</td>
+          <td>{row.returned}</td><td>{row.blocked}</td>
+        </tr>)}</tbody>
+      </table>
+    </div></div>
+    <div className="card">
+      <h2>Escalations and reminders</h2>
+      {alerts.length === 0 ? <p className="muted">No overdue tasks or returned escalations.</p> : <div className="table-wrap">
+        <table>
+          <thead><tr><th>Case</th><th>Task</th><th>Owner</th><th>Due</th><th>Escalate to</th><th>Level</th><th>Reason</th></tr></thead>
+          <tbody>{alerts.map(alert => <tr key={`${alert.workflowId}/${alert.taskId}`}>
+            <td><code>{alert.workflowId}</code></td>
+            <td><strong>{alert.taskLabel}</strong></td>
+            <td>{alert.owner}</td>
+            <td>{alert.dueDate ?? 'Not set'}</td>
+            <td>{alert.escalateTo}</td>
+            <td><span className={'pill ' + (alert.severity === 'escalate' ? 'blocked' : 'reported')}>
+              {alert.severity === 'escalate' ? 'Escalate' : 'Remind'}
+            </span></td>
+            <td>{alert.reason}</td>
+          </tr>)}</tbody>
+        </table>
+      </div>}
     </div>
     <div className="card"><h2>Employee roster</h2><div className="table-wrap">
       <table>
@@ -146,17 +183,19 @@ export function PolicyLibrary({policies, databaseMode = false}: Readonly<{polici
 
 export function BusinessAnalysis() {
   return <>
-    <Heading title="Business analysis" description="Draft joiner and leaver scenarios for analyst review." />
+    <Heading title="Business analysis" description="Offboarding assurance case study and evidence-gated control design." />
     <div className="card">
       <h2>Case study: offboarding assurance</h2>
       <p>Problem: a downstream system may report success without sufficient evidence that the underlying action occurred.</p>
       <p>Proposed process: define mandatory controls, record reported completion, review evidence, then derive overall status.</p>
       <div className="notice">Acceptance criterion: a required task reported as complete without evidence must not result in overall completion.</div>
-      <h3>Analyst deliverables to complete</h3>
-      <ul><li>Stakeholder map and discovery assumptions</li><li>As-is / to-be process maps</li><li>Requirements and acceptance criteria</li>
-        <li>KPI dictionary and UAT evidence</li><li>Personal contribution statement</li></ul>
-      <p className="muted">Find the workflow requirements, UAT worksheet and analyst contribution record in the repository under docs/lifecycle.</p>
-      <a href="/portfolio/ba-case-study.md" download>Download the starter case study</a>
+      <h3>Core assurance controls</h3>
+      <ul>
+        <li>Accountable owners, verification authority and escalation targets per task</li>
+        <li>Prerequisite task dependencies and computed relative deadlines</li>
+        <li>Preserved dispute and reopening history without silently clearing prior evidence</li>
+        <li>Client-side JSON and Markdown case evidence packet exports</li>
+      </ul>
     </div>
     <section className="card"><h2>Offboarding: as-is hypothesis and to-be proposal</h2><DiagramFigure diagram={OFFBOARDING} /></section>
   </>;

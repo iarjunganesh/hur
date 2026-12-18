@@ -1,7 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {z} from 'zod';
-import {AgentCommandSchema, SeedSchema} from '../../../web/lib/schemas.ts';
+import {AgentCommandSchema, OrchestrateCommandSchema, SeedSchema} from '../../../web/lib/schemas.ts';
 import {PostgresWorkspace, WorkspaceCommandError, WorkspaceConflictError} from '../../../server/postgres.ts';
 import {validateLocalDatabaseUrl} from '../../../server/local-database-url.ts';
 
@@ -70,6 +70,11 @@ export async function POST(request: Request): Promise<Response> {
     const store = await getRepository();
     if (input.type === 'load') return Response.json(await store.load());
     if (input.type === 'command') {
+      const orchestrate = OrchestrateCommandSchema.safeParse(input.command);
+      if (orchestrate.success) {
+        if (process.env.HUR_DEPARTMENT_AGENTS !== '1') return new Response('Simulated agents are disabled.', {status: 403});
+        return Response.json(await store.orchestrateCase(orchestrate.data, input.version));
+      }
       const agent = AgentCommandSchema.safeParse(input.command);
       if (!agent.success) return Response.json(await store.execute(input.command, input.version));
       if (process.env.HUR_DEPARTMENT_AGENTS !== '1') return new Response('Simulated agents are disabled.', {status: 403});

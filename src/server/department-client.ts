@@ -6,7 +6,13 @@ import {DepartmentSchema} from '../web/lib/department-agents.ts';
 import type {AgentOutcome, Department} from '../web/lib/department-agents.ts';
 import {DemoReferenceSchema} from '../web/lib/schemas.ts';
 
-export const agentPorts = {IT: 4311, Payroll: 4312, Operations: 4313} satisfies Record<Department, number>;
+export const agentPorts = {
+  IT: 4311,
+  Payroll: 4312,
+  Operations: 4313,
+  Security: 4314,
+  Finance: 4315,
+} satisfies Record<Department, number>;
 export const departments = DepartmentSchema.options;
 export const rpcPath = '/rpc';
 const mediaType = 'application/json';
@@ -14,16 +20,16 @@ const identifier = z.string().regex(/^[A-Z][A-Z0-9-]{0,31}$/);
 export const AssignmentSchema = z.strictObject({
   workflow: identifier,
   task: identifier,
-  kind: z.enum(['Onboarding', 'Offboarding']),
+  kind: z.enum(['Onboarding', 'Offboarding', 'Role change', 'HR operational case']),
 });
-type Assignment = z.infer<typeof AssignmentSchema>;
-const receiptSchema = AssignmentSchema.extend({
+export type Assignment = z.infer<typeof AssignmentSchema>;
+export const receiptSchema = AssignmentSchema.extend({
   department: DepartmentSchema,
   requestId: z.uuid(),
   attempt: z.uuid(),
   reference: DemoReferenceSchema,
 });
-type Receipt = z.infer<typeof receiptSchema>;
+export type Receipt = z.infer<typeof receiptSchema>;
 export type AgentReply = {outcome: 'reported'; receipt: Receipt}
   | {outcome: Exclude<AgentOutcome, 'reported' | 'replay'>; attempt?: string};
 

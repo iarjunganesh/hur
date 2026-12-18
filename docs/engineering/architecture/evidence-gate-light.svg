@@ -1,7 +1,7 @@
 <!-- Generated from docs/engineering/architecture/evidence-gate.svg by scripts/render-assets.ts (light theme). Edit the master, then run npm run render. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-labelledby="title desc">
   <title id="title">How a HuR workflow completes: reported is not verified</title>
-  <desc id="desc">A task moves from pending to reported when a simulated owner or agent reports it done. HR verifies a reported task with a synthetic evidence reference of at most 120 characters. Returning or reopening a task sends it back to pending and clears its reference. A workflow completes only when HR has verified every required task. Saved browser state that does not match the seed is discarded. An animation follows a report, verification and reopening.</desc>
+  <desc id="desc">A task moves from pending to reported when a simulated owner or agent reports it done. HR verifies a reported task with a synthetic evidence reference of at most 120 characters after required prerequisites are verified. Returning or reopening a task sends it back to pending, clears its active reference, and preserves superseded references and dispute attribution in history. A workflow completes only when HR has verified every required task. Saved browser state that does not match the seed is discarded. An animation follows a report, verification and reopening.</desc>
   <!-- Hand-placed master; scripts/render-assets.ts writes the -light and -dark variants.
        The rules are copied from src/web/lib/domain.ts (workflowStatus, transitionTask,
        restoreWorkflows, EVIDENCE_MAX_LENGTH). If a rule changes there, change it here. -->
@@ -94,7 +94,7 @@ text { font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Aria
   <path id="reopen" class="back" d="M1000 242V272H200V245" marker-end="url(#arrow-back)"/>
   <path class="back" d="M600 242V272"/>
   <circle class="joint" cx="600" cy="272" r="4"/>
-  <text class="small" x="600" y="298" text-anchor="middle">Reopen, from reported or verified: back to pending, reference cleared</text>
+  <text class="small" x="600" y="298" text-anchor="middle">Reopen: back to pending; active reference cleared, prior reference preserved in history</text>
 
   <!-- The workflow status rule. -->
   <rect class="box" x="60" y="344" width="700" height="186" rx="14"/>

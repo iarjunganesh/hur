@@ -96,7 +96,7 @@ export function Application({version, databaseMode, agentsEnabled}: Readonly<{
     try {
       const result = await session.repository.execute(command, session.version);
       setSession({...session, workspace: result.workspace, version: result.version, notice: command.type === 'reset' ? '' : session.notice});
-      return {saved: result.saved !== false, caseId: result.caseId, agentOutcome: result.agentOutcome};
+      return {saved: result.saved !== false, caseId: result.caseId, agentOutcome: result.agentOutcome, orchestration: result.orchestration};
     } finally {
       saving.current = false;
     }

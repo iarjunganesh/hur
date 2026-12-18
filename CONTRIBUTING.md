@@ -42,10 +42,12 @@ in each new shell. Do not remove the volume unless its data can be discarded. Th
 listen only on loopback; connection URLs cannot override the host in query parameters. Roles are
 simulated, and the mode is not production security.
 
-Run `npm run dev:database -- --agents` to add the simulated IT, Payroll and Operations agents.
-Their loopback ports are 4311 to 4313. Open a case as the simulated HR reviewer and select
-**Request agent report** on an eligible task. Review the submitted reference separately.
-The agents run fixed rules on synthetic tasks and use no model, external system or account.
+Run `npm run dev:database -- --agents` to add the five simulated department agents (`IT`,
+`Payroll`, `Operations`, `Security`, `Finance`, ports 4311–4315) and the `Orchestrator` agent
+(port 4310). Open a case as the simulated HR reviewer and select **Request agent report** on an
+eligible task or **Run department orchestrator** for the case. Review submitted references
+separately. The agents run fixed rules on synthetic tasks and use no model, external system or
+account.
 
 The database tests require a **dedicated empty database named `hur_test`**, never an existing
 workspace. Set `HUR_TEST_DATABASE_URL` to that database and run `npm run test:postgres`.
@@ -90,12 +92,6 @@ Documentation, Secret scan and No AI attribution checks pass.
 - **Data is synthetic.** Never add a real person, CV, personal identity number or employer policy,
   in code, tests or issues.
 - **No AI attribution.** Commits and pull request descriptions credit no AI assistant.
-
-## Business-analysis contributions
-
-The analyst can work in Word, Excel or draw.io and share approved exports; no GitHub account is
-needed. Contributions are recorded in [`docs/lifecycle/contributions.md`](docs/lifecycle/contributions.md) only
-once the work is done and reviewed.
 
 ## Security issues
 

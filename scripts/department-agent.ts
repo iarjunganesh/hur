@@ -11,9 +11,11 @@ const department = DepartmentSchema.parse(process.argv[2]);
 const port = agentPorts[department];
 const host = `127.0.0.1:${port}`;
 const card = departmentCard(department, `http://${host}`);
-const ownedTask = {
-  Onboarding: {IT: 'T2', Payroll: 'T3', Operations: 'T4'},
-  Offboarding: {IT: 'T1', Payroll: 'T3', Operations: 'T2'},
+const ownedTask: Record<'Onboarding' | 'Offboarding' | 'Role change' | 'HR operational case', Record<string, readonly string[]>> = {
+  Onboarding: {IT: ['T2'], Payroll: ['T3'], Operations: ['T4', 'T7'], Security: ['T9'], Finance: []},
+  Offboarding: {IT: ['T1'], Payroll: ['T3'], Operations: ['T2', 'T7'], Security: ['T8'], Finance: ['T9']},
+  'Role change': {IT: ['T2'], Payroll: ['T3'], Operations: ['T5'], Security: ['T6'], Finance: ['T7']},
+  'HR operational case': {IT: ['T2'], Payroll: ['T3'], Operations: [], Security: [], Finance: []},
 };
 const rpcSchema = z.object({jsonrpc: z.literal('2.0'), id: z.union([z.string(), z.number()]), method: z.literal('SendMessage'),
   params: z.strictObject({configuration: z.strictObject({}).optional(), message: z.strictObject({
@@ -58,7 +60,7 @@ const server = createServer({requestTimeout: 5000}, async (req, res) => {
     // Each request is one synchronous task. HuR owns durable receipts and review state.
     const handler = new DefaultRequestHandler(card, new InMemoryTaskStore(), {
       async execute({taskId, contextId}, bus) {
-        const accepted = ownedTask[assignment.kind][department] === assignment.task;
+        const accepted = (ownedTask[assignment.kind][department] ?? []).includes(assignment.task);
         const state = accepted ? TaskState.TASK_STATE_COMPLETED : TaskState.TASK_STATE_REJECTED;
         const artifacts = accepted ? [{
           artifactId: randomUUID(), name: 'Synthetic evidence receipt', description: '',
