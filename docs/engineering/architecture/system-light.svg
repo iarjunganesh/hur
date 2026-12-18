@@ -1,7 +1,7 @@
 <!-- Generated from docs/engineering/architecture/system.svg by scripts/render-assets.ts (light theme). Edit the master, then run npm run render. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 682" width="1200" height="682" role="img" aria-labelledby="title desc">
   <title id="title">HuR system architecture</title>
-  <desc id="desc">The default static export runs in the browser with local storage and an optional embedding worker. In local database mode, the simulated HR reviewer uses the Next.js workspace. With agents enabled, HuR requests a report from one of three separate loopback agents over A2A 1.0 JSON-RPC. A valid synthetic receipt reports a task. A rejected reply leaves the task unchanged. The Next.js server records outcomes and workspace updates in PostgreSQL. HR reviews and verifies evidence through a separate workspace action.</desc>
+  <desc id="desc">The default static export runs in the browser with local storage and an optional embedding worker. In local database mode, the simulated HR reviewer uses the Next.js workspace. With agents enabled, HuR requests reports from five separate department loopback agents (IT, Payroll, Operations, Security, Finance) or a Case Orchestrator over A2A 1.0 JSON-RPC. A valid synthetic receipt reports a task. A rejected reply leaves the task unchanged. The Next.js server records outcomes, normalized per-case tables and append-only events in PostgreSQL. HR reviews and verifies evidence through a separate workspace action.</desc>
   <style>
 /* PALETTE (light) */
 svg { --bg:#FAFAFA; --card:#EFEFEF; --inner:#FAFAFA; --edge:#6D7278; --ink:#18191B; --muted:#565B61; --accent:#2F353B; }
@@ -54,7 +54,7 @@ text { font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Aria
   <text class="note" x="952" y="208">Pinned model files</text>
 
   <rect class="panel" x="48" y="302" width="1104" height="332" rx="16"/>
-  <text class="heading" x="72" y="344">Local database mode · optional department agents</text>
+  <text class="heading" x="72" y="344">Local database mode · optional A2A agents &amp; orchestrator</text>
 
   <rect class="box" x="72" y="382" width="246" height="124" rx="12"/>
   <text class="label" x="90" y="414">Simulated HR reviewer</text>
@@ -73,8 +73,8 @@ text { font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Aria
 
   <rect class="box" x="874" y="382" width="254" height="124" rx="12"/>
   <text class="label" x="892" y="414">Department agents</text>
-  <text class="note" x="892" y="446">IT · Payroll · Operations</text>
-  <text class="note" x="892" y="474">Three loopback processes</text>
+  <text class="note" x="892" y="446">IT · Payroll · Ops · Sec · Fin</text>
+  <text class="note" x="892" y="474">5 depts + Orchestrator</text>
 
   <path class="flow" d="M513 506V543" marker-end="url(#arrow)"/>
   <rect class="box" x="372" y="551" width="282" height="58" rx="12"/>

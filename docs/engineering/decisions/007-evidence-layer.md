@@ -41,8 +41,9 @@ static demo and an opt-in local database mode merged in [#20](https://github.com
 
 By 2027-06-10, before any commercial step:
 
-- about 15 discovery interviews with people who run or check onboarding and offboarding, using
-  the [interview guide](../../lifecycle/interview-guide.md);
+- start with an initial milestone of 5–10 HR practitioner interviews across Sweden and India, expanding
+  to about 15 discovery interviews across people who run or check onboarding, offboarding, and
+  operational HR cases (the discovery interview guide is kept locally in `.local/`);
 - most of them describe the cross-system evidence problem in their own words;
 - two or three organisations are willing to run a pilot;
 - ideally, one is willing to pay.
@@ -56,7 +57,8 @@ until then.
 
 - The [product overview](../../product/overview.md) describes HuR as an evidence layer. Agents are
   allowed for evidence work only, and commercial use waits for the gate.
-- The [HR process lead](../../lifecycle/hr-lead.md) owns the HR rules and runs the interviews.
+- The maintainer owns the product scope and validation discovery notes; HR-contributor guides
+  are kept locally in `.local/` rather than published in the repository.
 - [ADR-008](008-department-agents-a2a.md) defines the implemented local agent simulation.
   Live connectors would require an independent source of evidence.
 - Interview notes are about real people. Raw notes stay outside the repository; only anonymised

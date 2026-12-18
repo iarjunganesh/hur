@@ -1,10 +1,12 @@
 # ADR-008: Department agents over A2A, local first, without big-cloud services
 
 **Accepted 2026-12-10.** Merged in [GitHub #23](https://github.com/iarjunganesh/hur/pull/23) as `69834d5`.
-The simulated connectors follow the direction in [ADR-007](007-evidence-layer.md) and add a layer
-to the target stack in [ADR-004](004-typescript-and-target-stack.md). HUR-007 is PR 11 in the
-[delivery plan](../../product/plan.md) and builds on
-[ADR-002](002-evidence.md).
+**Amended 2026-12-17 by [ADR-011](011-multi-department-agents-and-orchestrator.md):** expanded
+local A2A simulation from three departments to five (`IT`, `Payroll`, `Operations`, `Security`,
+`Finance`) plus the Case `Orchestrator` (`4310`). The simulated connectors follow the direction in
+[ADR-007](007-evidence-layer.md) and add a layer to the target stack in
+[ADR-004](004-typescript-and-target-stack.md). HUR-007 is PR 11 in the
+[delivery plan](../../product/plan.md) and builds on [ADR-002](002-evidence.md).
 
 ## Decision
 
@@ -76,7 +78,9 @@ to the target stack in [ADR-004](004-typescript-and-target-stack.md). HUR-007 is
 
 ## Consequences and limits
 
-- `npm run dev:database -- --agents` starts the local server and the three department processes.
+- `npm run dev:database -- --agents` originally started three processes under `#23`; since
+  [ADR-011](011-multi-department-agents-and-orchestrator.md), it starts five department processes
+  plus the Case `Orchestrator`.
 - The public site is static; local agent mode is not hosted.
 - A2A 1.0 is recent; specification and SDK changes arrive through the dependency refresh.
 - Reversible: the orchestrator can call the departments in-process instead.

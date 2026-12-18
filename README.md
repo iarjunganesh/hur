@@ -27,7 +27,7 @@
 
 # Who verified that the leaver's access was revoked?
 
-An offboarding case can collect reports from IT, payroll and operations while a required task
+An offboarding case can collect reports across IT, Security, Finance, Payroll and Operations while a required task
 still needs review. **HuR makes that gap visible.** A task owner or a simulated agent submits an
 evidence reference. The HR reviewer can verify it, return it with a reason, or reopen it later.
 The case closes only after HR verifies every required task.
@@ -37,18 +37,19 @@ policies and evidence are synthetic. Try the [public static demo](https://hur.ar
 or run it locally with no account or API key.
 
 [Run the demo](#run-the-demo) · [Try the department agents](#try-the-department-agents) ·
-[See the architecture](docs/engineering/architecture/overview.md) · [Read the UAT record](docs/lifecycle/UAT.md)
+[See the architecture](docs/engineering/architecture/overview.md) · [Read the product vision](docs/product/vision.md)
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/design/screenshots/lifecycle-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="docs/design/screenshots/lifecycle.png">
-    <img src="docs/design/screenshots/lifecycle.png" width="100%" alt="In an open offboarding case, two of five required tasks are verified and reported tasks await HR review.">
+    <img src="docs/design/screenshots/lifecycle.png" width="100%" alt="Open offboarding case W02 in the static export with HR reviewer, Task owner and Auditor views, dispute scenario control, operational summary, packet exports and per-task verifier and escalation metadata.">
   </picture>
 </p>
 
-*Local A2A demo. The simulated IT agent has submitted an access-revocation reference. HR still
-has to review that report, finish the handover review and confirm the asset return.*
+*Static export demo (`W02` offboarding). Shows `HR reviewer`, `Task owner` and read-only `Auditor`
+views, operational summary, JSON/Markdown evidence packet exports, per-task verifier and escalation
+metadata, and the `Load dispute scenario` walkthrough.*
 
 ## Run the demo
 
@@ -78,22 +79,23 @@ agents-enabled mode:
 npm run dev:database -- --agents
 ```
 
-In **W02**, choose **Request agent report** on **Revoke account access**. HuR's Next.js server
-sends the task to the local IT process over A2A 1.0. IT returns a synthetic receipt and HuR checks
-that it matches the case, task and attempt. The report appears in the review queue, where you
-verify it separately. The same setup runs Payroll and Operations agents. Duplicate receipts are
-rejected, and a failed reply leaves task progress as it was.
+In **W02**, choose **Request agent report** on an eligible department task or **Run department
+orchestrator** for the case. HuR's Next.js server sends requests over A2A 1.0 to the local
+`Orchestrator` agent and five department agents (`IT`, `Payroll`, `Operations`, `Security`,
+`Finance`). Each department returns a synthetic receipt matching the case, task and attempt; the
+report appears in the review queue for separate HR verification. Duplicate receipts are rejected,
+and a failed reply leaves task progress unchanged.
 
-The department agents use fixed rules on loopback. Live system connectors and interoperability
-with third-party A2A agents are outside the demonstrated scope.
-[Architecture](docs/engineering/architecture/overview.md) · [Agent decisions](docs/engineering/decisions/008-department-agents-a2a.md)
+The department agents and orchestrator use fixed rules on loopback. Live system connectors and
+interoperability with third-party A2A agents are outside the demonstrated scope.
+[Architecture](docs/engineering/architecture/overview.md) · [Agent decisions](docs/engineering/decisions/008-department-agents-a2a.md) · [Multi-agent & orchestrator ADR](docs/engineering/decisions/011-multi-department-agents-and-orchestrator.md)
 
 ## What the project demonstrates
 
 | Question | Where to look |
 | --- | --- |
-| What evidence should HR expect, and what happens when it's incomplete? | The [onboarding and offboarding process](docs/lifecycle/process.md) and [seven synthetic UAT scenarios](docs/lifecycle/UAT.md) run by the analyst and maintainer. |
-| How does the demo track cases and workforce status? | **Lifecycle** shows the case queue, task ownership, review and reopening. **Workforce** summarises the eight-person demo roster. A separate [100-person synthetic dataset](huggingface/dataset/README.md) is available for analysis. |
+| What evidence should HR expect, and what happens when it's incomplete? | The [product vision](docs/product/vision.md) and [evidence-gate diagram](docs/engineering/architecture/overview.md#evidence-gate) explain the controls and reopening rules. |
+| How does the demo track cases and workforce status? | **Lifecycle** shows declarative playbooks, cross-case stakeholder inbox queues, task ownership, review, dispute/reopen history, and JSON/Markdown evidence packet exports. **Workforce** summarises headcount, handoff bottlenecks and escalations on the eight-person roster; a separate [100-person synthetic dataset](huggingface/dataset/README.md) is available for analysis. |
 | How do two search methods handle the same policies? | **Policies** searches fictional English and Swedish policies. Try `annual leave` or `semester` with the offline keyword baseline, then opt into browser embeddings to compare results. The [five-case smoke comparison](docs/product/plan.md#pr-7-transformersjs-bundled-and-measured-hur-002) records where they differed. |
 
 ## Engineering and verification

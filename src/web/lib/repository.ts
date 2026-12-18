@@ -69,8 +69,11 @@ export class DatabaseWorkspaceRepository implements WorkspaceRepository {
     const workspace = restoreWorkspace(raw.workspace, this.seed);
     if (!workspace) throw new Error('Invalid workspace from the local database.');
     const agentOutcome = AgentOutcomeSchema.optional().parse('agentOutcome' in raw ? raw.agentOutcome : undefined);
+    const orchestration = 'orchestration' in raw && raw.orchestration && typeof raw.orchestration === 'object'
+      ? raw.orchestration as WorkspaceResult['orchestration']
+      : undefined;
     return {workspace, version: raw.version, caseId: 'caseId' in raw && typeof raw.caseId === 'string' ? raw.caseId : undefined,
-      saved: true, agentOutcome};
+      saved: true, agentOutcome, orchestration};
   }
 
   async load(): Promise<WorkspaceResult> { return this.request({type: 'load'}); }

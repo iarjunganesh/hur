@@ -27,9 +27,9 @@ export const EVIDENCE_GATE: Diagram = {
     [60, 120, 280, 120, 'Pending', 'Pending: nothing is reported yet. Every task starts here, and a reopened task comes back here.'],
     [342, 130, 116, 70, 'Report done', 'A simulated task owner or department agent can report evidence. The report waits for human review.'],
     [460, 120, 280, 120, 'Reported', 'Reported: someone says the task is done. The workflow shows "review" until the task is verified.'],
-    [742, 130, 116, 90, 'Verify with a reference', 'HR can verify a reported task with a synthetic evidence reference of 1 to 120 characters. A reference can come from the simulated owner or a local agent.'],
+    [742, 130, 116, 90, 'Verify with a reference', 'HR can verify a reported task with a synthetic evidence reference of 1 to 120 characters once any prerequisite tasks are verified. A reference can come from the simulated owner or a local agent.'],
     [860, 120, 280, 120, 'Verified', 'Verified: the reference is stored with the task. When every required task is verified, the workflow is complete.'],
-    [190, 244, 820, 66, 'Reopen', 'Reopen: from reported or verified, the task goes back to pending and its reference is cleared.'],
+    [190, 244, 820, 66, 'Reopen', 'Reopen: from reported or verified, the task goes back to pending, its active reference is cleared, and the superseded reference and dispute initiator are preserved in Case activity and evidence packets.'],
     [60, 344, 700, 186, 'Workflow status', 'Workflow status is worked out from the required tasks, never set by hand: complete, review, pending, or blocked when a workflow has no required task at all.'],
     [800, 344, 340, 186, 'Boundaries', 'Boundaries: the reference is not checked against any real system, and saved browser state that does not match the seed is discarded rather than trusted.'],
   ],
@@ -49,8 +49,8 @@ export const SYSTEM: Diagram = {
     [72, 382, 246, 124, 'Simulated HR reviewer', 'The reviewer can request a simulated agent report. Verification is a separate HR action.'],
     [372, 382, 282, 124, 'Next.js workspace', 'The local server matches the receipt to the case, task and attempt. A valid receipt reports the task for HR review.'],
     [661, 394, 206, 93, 'A2A 1.0', 'The local server sends a JSON-RPC request to the assigned department agent and checks its reply against the request.'],
-    [874, 382, 254, 124, 'Department agents', 'IT, Payroll and Operations run as separate loopback processes and return synthetic evidence using fixed rules.'],
-    [372, 551, 282, 58, 'PostgreSQL and event log', 'The workspace records each request outcome alongside any task update. An invalid reply leaves task progress unchanged.'],
+    [874, 382, 254, 124, 'Department agents', 'IT, Payroll, Operations, Security and Finance run as separate loopback A2A 1.0 processes alongside an Orchestrator agent and return synthetic evidence using fixed rules.'],
+    [372, 551, 282, 58, 'PostgreSQL and event log', 'The workspace updates normalized per-case tables and the append-only event log in one transaction. An invalid reply leaves task progress unchanged.'],
   ],
 };
 

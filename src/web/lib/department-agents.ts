@@ -1,7 +1,8 @@
 import {z} from 'zod';
 
-export const DepartmentSchema = z.enum(['IT', 'Payroll', 'Operations']);
+export const DepartmentSchema = z.enum(['IT', 'Payroll', 'Operations', 'Security', 'Finance']);
 export type Department = z.infer<typeof DepartmentSchema>;
+export const ORCHESTRATOR_ACTOR = 'Simulated Orchestrator agent';
 
 export const agentMessages = {
   reported: 'Evidence reported by a simulated agent for HR review.',

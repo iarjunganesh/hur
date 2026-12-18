@@ -1,6 +1,6 @@
 # ADR-004: TypeScript now, and the target stack one pull request at a time
 
-**Status:** Accepted 2026-12-06. Updated 2026-12-13 for the embedding worker merged in [#19](https://github.com/iarjunganesh/hur/pull/19).
+**Status:** Accepted 2026-12-06. Updated 2026-12-13 for [#19](https://github.com/iarjunganesh/hur/pull/19) and 2026-12-17 for [ADR-010](010-composable-playbooks-and-handoffs.md) and [ADR-011](011-multi-department-agents-and-orchestrator.md).
 **Supersedes in part:** [ADR-001](001-runtime.md) (the language and the build).
 
 ## Decision
@@ -41,12 +41,12 @@ and without big-cloud services ([ADR-008](008-department-agents-a2a.md)).
 
 | Layer | Technology | Latest stable on 2026-12-06 | Status |
 | --- | --- | --- | --- |
-| HuR application | Next.js · React · TypeScript | Next.js 16.5.0, React 19.3.1, TypeScript 7.0.2 | Static export with Next.js 16.5.1 and React 19.3.1, merged in [#16](https://github.com/iarjunganesh/hur/pull/16) |
+| HuR application | Next.js · React · TypeScript | Next.js 16.5.0, React 19.3.1, TypeScript 7.0.2 | Static export merged in [#16](https://github.com/iarjunganesh/hur/pull/16); refreshed to Next.js 16.5.2 in [#27](https://github.com/iarjunganesh/hur/pull/27) |
 | Business logic | TypeScript · Zod · XState | Zod 4.6.7, XState 5.33.4 | Zod merged in [#17](https://github.com/iarjunganesh/hur/pull/17); XState 5.33.5 task machines merged in [#18](https://github.com/iarjunganesh/hur/pull/18) |
 | AI inference | Transformers.js · Hugging Face | Transformers.js 4.3.2 | Worker and Chromium smoke observations merged in [#19](https://github.com/iarjunganesh/hur/pull/19) |
 | Persistence | PostgreSQL · pgvector | PostgreSQL 19.0, pgvector 1.0.0 | Local mode merged in [#20](https://github.com/iarjunganesh/hur/pull/20); static export keeps browser storage |
-| AI research and evaluation | Python · PyTorch · Hugging Face | Chosen in PR 9 | [Local retrieval evaluation](../../../research/README.md) on Python 3.13, CPU PyTorch 2.15.0 and Transformers 5.27.1 |
-| Department agents | A2A 1.0 · `@a2a-js/sdk` | Added on 2026-12-10 | SDK 1.3.0, merged in [GitHub #23](https://github.com/iarjunganesh/hur/pull/23) ([ADR-008](008-department-agents-a2a.md), PR 11) |
+| AI research and evaluation | Python · PyTorch · Hugging Face | Chosen in PR 9 | [Local retrieval evaluation](../../../research/README.md) targeting Python 3.15 (`requires-python >=3.13`), CPU PyTorch 2.15.0 and Transformers 5.27.1 |
+| Department agents | A2A 1.0 · `@a2a-js/sdk` | Added on 2026-12-10 | SDK 1.3.0, merged in [GitHub #23](https://github.com/iarjunganesh/hur/pull/23) ([ADR-008](008-department-agents-a2a.md)); local expansion to 5 departments + Orchestrator verified under [ADR-011](011-multi-department-agents-and-orchestrator.md) |
 | Browser tests | Playwright · axe | Playwright 1.65.2, axe 4.14.1 | Merged in [#13](https://github.com/iarjunganesh/hur/pull/13) (HUR-003) |
 
 ## Context

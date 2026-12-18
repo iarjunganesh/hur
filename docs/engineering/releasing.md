@@ -1,8 +1,9 @@
 # Releases
 
-No release tag has been pushed yet. `v0.1.0` is prepared as the first release in
-[`CHANGELOG.md`](../../CHANGELOG.md) and [`CITATION.cff`](../../CITATION.cff). Only an explicitly
-approved tag push publishes a release (AGENTS.md).
+[v0.1.0](https://github.com/iarjunganesh/hur/releases/tag/v0.1.0) shipped on 2026-12-16 from `6b91d7d`
+([#26](https://github.com/iarjunganesh/hur/pull/26), Release run `49820013370`), followed by the
+post-release dependency refresh in [#27](https://github.com/iarjunganesh/hur/pull/27) (`eeff394`).
+Only an explicitly approved tag push publishes future releases (AGENTS.md).
 
 ## Before a tag
 
@@ -67,16 +68,14 @@ run `npm run refresh:deps` locally. It writes only `docs/engineering/dependency-
 
 ### Setup, which needs the maintainer
 
-A pull request opened with the workflow's own `GITHUB_TOKEN` does not trigger CI on itself, so the
-job needs its own token. Each of these steps changes repository settings and needs the maintainer's
-approval:
+A pull request opened with `GITHUB_TOKEN` does not trigger CI on itself, so the job uses
+`DEPS_BOT_TOKEN` (already configured on this repository; keep these steps for token rotation).
+Each step below changes repository settings and needs the maintainer's approval:
 
-1. Create a fine-grained personal access token for this repository only, with **Contents**,
-   **Pull requests** and **Workflows** set to read and write. Workflows is needed because the
-   refresh edits `.github/workflows/`.
-2. Store the token as the repository secret `DEPS_BOT_TOKEN`. The job stops with an error naming
-   this page until the secret exists.
-3. Optionally, create the `deps-broken` label. GitHub creates it on first use if it is missing.
+1. Create a fine-grained PAT for this repository only with **Contents**, **Pull requests** and
+   **Workflows** read/write access (required because the refresh edits `.github/workflows/`).
+2. Store it as repository secret `DEPS_BOT_TOKEN` (the job errors cleanly until set).
+3. Optionally create the `deps-broken` label (auto-created on first use if missing).
 
 Between releases, Dependabot opens security updates only (`.github/dependabot.yml`). Routine
 version moves wait for the next release, so each one is reviewed together with the gates it ran.

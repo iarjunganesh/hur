@@ -12,8 +12,10 @@ const next = join(process.cwd(), 'node_modules', 'next', 'dist', 'bin', 'next');
 const build = spawnSync(process.execPath, [next, 'build'], {env, stdio: 'inherit'});
 if (build.error) throw build.error;
 if (build.status !== 0) process.exit(build.status ?? 1);
-const services = agents ? departments.map(department =>
-  spawn(process.execPath, ['scripts/department-agent.ts', department], {stdio: 'inherit'})) : [];
+const services = agents ? [
+  ...departments.map(department => spawn(process.execPath, ['scripts/department-agent.ts', department], {stdio: 'inherit'})),
+  spawn(process.execPath, ['scripts/orchestrator-agent.ts'], {stdio: 'inherit'}),
+] : [];
 const server = spawn(process.execPath, [next, 'start', '--hostname', '127.0.0.1'], {env, stdio: 'inherit'});
 services.push(server);
 let stopping = false;

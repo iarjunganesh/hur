@@ -8,12 +8,8 @@ GitHub, a host, an account or money needs that approval in the session where it 
 
 **Order rule:** the safety net comes before the migration it protects. Browser tests land before
 the Next.js move; Zod and XState land after Next.js, which provides the bundler the
-pre-migration static app lacked for shipping npm packages to the browser.
-
-**Waiting steps:** PR 3 was allowed to start while PR 2 waited for the analyst. On 2026-12-10 the
-maintainer also approved building a focused local platform with provisional workflow rules.
-The seven workshop cases have since been run. Revisit the workflow if the analyst proposes
-changes before the subsequent schema and state-machine work.
+pre-migration static app lacked for shipping npm packages to the browser. Early workshop review
+steps (`PR 2`) are complete and archived locally.
 
 ## Status
 
@@ -33,61 +29,44 @@ changes before the subsequent schema and state-machine work.
 | PR 10 | Deployment and the custom domain | HUR-005 | Static demo live and custom-domain responses verified; deployment record merged in [#25](https://github.com/iarjunganesh/hur/pull/25) as `0fe9e4a` |
 | Step 0, PR 1 | Licence: AGPL-3.0-or-later for code, CC BY 4.0 for docs and data ([ADR-005](../engineering/decisions/005-licensing.md)) | HUR-005 | Decided 2026-12-06; on `main` since 2026-12-07 |
 | First release | `CITATION.cff` and Zenodo archiving | HUR-005 | [v0.1.0](https://github.com/iarjunganesh/hur/releases/tag/v0.1.0) published 2026-12-16 from `6b91d7d` ([#26](https://github.com/iarjunganesh/hur/pull/26)) |
+| Themes & UI | Light/dark theme toggle, seasonal palettes, CSP init script | HUR-017 | [#29](https://github.com/iarjunganesh/hur/pull/29) merged as `c90b113` |
+| Composable playbooks | Declarative playbooks, attribute conditions, DAG dependencies, UTC due dates | HUR-018 | Local implementation verified ([ADR-010](../engineering/decisions/010-composable-playbooks-and-handoffs.md)) |
+| Inbox & packets | Cross-case stakeholder inbox, bottlenecks, evidence packets, HMAC intake | HUR-019 | Local implementation verified ([ADR-010](../engineering/decisions/010-composable-playbooks-and-handoffs.md)) |
+| Multi-agent A2A | 5 department agents (`IT`, `Payroll`, `Operations`, `Security`, `Finance`) + `Orchestrator` | HUR-020 | Local implementation verified ([ADR-011](../engineering/decisions/011-multi-department-agents-and-orchestrator.md)) |
+| Phase 3 primitives | Per-case Postgres schema, HMAC scoped links, `Auditor` RBAC, synthetic probes | HUR-021 | Local implementation verified ([ADR-011](../engineering/decisions/011-multi-department-agents-and-orchestrator.md)) |
+| Vision alignment | Preserved dispute/reopen history, escalations, `HR operational case`, vision & competitor docs | HUR-022 | Local implementation verified |
 
-## Step 0: the repository
+## Step 0 and PR 1: baseline and repository standard
 
-The public repository started with baseline `c85d3e3` and licence commit `63088fd`.
-The maintainer configured protected `main`, private vulnerability reporting, Dependabot
-security updates and the social preview. The [release guide](../engineering/releasing.md) lists the required
-checks and the update needed when CI moves Node.js lines.
+Baseline `c85d3e3`, licence commit `63088fd`, protected `main`, Dependabot security updates and
+private vulnerability reporting preceded [PR 1](https://github.com/iarjunganesh/hur/pull/1)
+(`c6f34e7`), which brought repository rules, TypeScript, scan fixes, SVGs, the 100-person
+synthetic workforce and documentation. [Release guide](../engineering/releasing.md) documents
+required checks.
 
-## PR 1: repository standard, TypeScript and the scan fixes
+## PR 2 and PR 3: UAT walkthrough (HUR-001) and browser tests (HUR-003)
 
-Merged as `c6f34e7`. The [eight-commit PR](https://github.com/iarjunganesh/hur/pull/1) covers
-repository rules, TypeScript, scan fixes, checks, SVGs, synthetic workforce and documentation.
-CI and the browser walkthrough checked the final tree.
-
-## PR 2: analyst walk-through (HUR-001)
-
-All seven W02 and W01 cases ran on 2026-12-10.
-[UAT worksheet](../lifecycle/UAT.md) and [contribution record](../lifecycle/contributions.md).
-
-## PR 3: browser tests (HUR-003)
-
-[GitHub #13](https://github.com/iarjunganesh/hur/pull/13) added locked Playwright and axe
-dependencies and headless Chromium CI. Coverage includes five views, the evidence gate, reload
-and reset, corrupted state recovery, bilingual keyword search and the skip link. External
-browser requests are blocked. Subsequent lifecycle changes must preserve those behaviours and
-keep CI green.
+All seven W02 and W01 UAT cases ran on 2026-12-10 (worksheets archived to
+`.local/hr-analyst-docs/`). [GitHub #13](https://github.com/iarjunganesh/hur/pull/13) added
+locked Playwright and axe dependencies and headless Chromium CI covering all five views, evidence
+gating, reload/reset, corrupted-state recovery, bilingual search and skip links (external network
+blocked).
 
 ## PR 4: Next.js and React shell (HUR-006, part 1)
 
-The first local implementation used the static TypeScript runtime. It delivered a case queue, case
-creation using synthetic roster entries, simulated task-owner and HR reviewer views, evidence
-submission and review, return and reopening, and a persistent browser-local history. Preserve
-the workforce overview, policy retrieval, analyst workshop and keyboard access. Keep the current
-strict CSP and check the provisional flow in Chromium at desktop and mobile widths.
+Merged first as a static TypeScript workspace ([#14](https://github.com/iarjunganesh/hur/pull/14)),
+then migrated to Next.js App Router (`output: 'export'`) and React components for all five views
+([#16](https://github.com/iarjunganesh/hur/pull/16)). Retains hash navigation, browser storage,
+domain rules, strict CSP, and per-document build-time bootstrap script hashes
+([ADR-009](../engineering/decisions/009-static-export-csp.md)).
 
-The framework migration uses the Next.js App Router with `output: 'export'` and React components
-for all five views. It retains the hash links, browser storage and existing domain rules.
-The build derives document-specific CSP hashes from the generated scripts and packages the
-policy with the export. [ADR-009](../engineering/decisions/009-static-export-csp.md)
+## PR 5 and PR 6: Zod boundaries (HUR-011) and XState lifecycle (HUR-012)
 
-## PR 5: Zod at every boundary (HUR-011)
-
-Schemas for the seed, the saved browser state, the evidence reference and the search input.
-Types are inferred from them, and the hand-written restore shape validation is replaced. Malformed
-seed data blocks rendering and malformed saved workflows restore defaults with a notice.
-Matching saved cases and tasks to the seed remains a domain rule. Optional malformed history
-and notes are discarded as before; the domain rules keep 100% coverage.
-
-## PR 6: XState for the lifecycle (HUR-012)
-
-One machine per task (pending, reported, verified, and reopening) with the evidence guard, and
-the workflow status derived from required-task snapshots. Pure XState transitions preserve the
-immutable domain API and existing browser-storage shape. Generated simple paths from each state,
-self-transitions and guard rejection tests cover the machine; workspace permissions still require
-HR to reopen verified work before task-owner resubmission. Domain and machine coverage stay at 100%.
+[#17](https://github.com/iarjunganesh/hur/pull/17) moved seed, saved-state, evidence and search
+shapes to jitless Zod schemas with inferred types (malformed seeds block rendering; bad saved
+progress resets cleanly). [#18](https://github.com/iarjunganesh/hur/pull/18) introduced pure XState
+task snapshots with evidence guards and clearing on return or reopening, retaining 100% domain
+and machine line/branch/function coverage.
 
 ## PR 7: Transformers.js, bundled and measured (HUR-002)
 
@@ -114,61 +93,27 @@ and its measurements were merged in #19. Transformers.js 4.3.2
 pins an ONNX Runtime Web 1.31.0 development build; stable 1.31.1 exists but is not the runtime
 specified by this library version.
 
-## PR 8: PostgreSQL and pgvector (HUR-006, part 2)
+## PR 8 and PR 11: PostgreSQL, pgvector (HUR-006) and A2A agents (HUR-007)
 
-A local PostgreSQL with pgvector in a container, migrations, and Next.js server code behind a
-repository interface that the browser-storage version also implements. Workflow events become a
-server-side, append-only table; policy embeddings move to pgvector. **Hosting is a separate
-decision:** a hosted database is an account and possibly a cost, so it waits for the maintainer.
-Until then any deployed site stays static.
+[#20](https://github.com/iarjunganesh/hur/pull/20) added an opt-in local Next.js + PostgreSQL 19 /
+pgvector mode (static export stays browser-stored; hosted DB waits for approval).
+[#23](https://github.com/iarjunganesh/hur/pull/23) added local A2A 1.0 department agents with
+fixed synthetic rules and replay-checked receipts (`reported` only, human verification preserved,
+no LLM or big-cloud SDK). [ADR-011](../engineering/decisions/011-multi-department-agents-and-orchestrator.md)
+expanded local `--agents` mode to five departments (`IT`, `Payroll`, `Operations`, `Security`,
+`Finance`) plus a Case `Orchestrator`.
 
-On 2026-12-13 the maintainer chose a separate opt-in local database-backed server mode. The static
-export continues to use browser storage; neither mode is implemented as a user-visible storage
-switch. The merged code connects the local Next.js server to a PostgreSQL repository, validates
-commands in transactions, records append-only events and searches opt-in embeddings with pgvector.
-Container and Chromium tests checked synthetic vectors,
-and one real-model query returned its expected passage through pgvector. This is a smoke check,
-not a benchmark.
+## PR 9 and PR 10: Python evaluation (HUR-008) and deployment (HUR-005)
 
-## PR 11: department agents over A2A (HUR-007)
+[#24](https://github.com/iarjunganesh/hur/pull/24) compares HuR keyword search with a pinned CPU
+PyTorch E5 checkpoint over 40 held-out synthetic queries ([research README](../../research/README.md));
+Hugging Face dataset uploads need approval. [#25](https://github.com/iarjunganesh/hur/pull/25)
+recorded custom-domain deployment at `hur.arjunganesh.dev`, verified against saved preview bodies
+and security headers with Chromium hydration and search checks.
 
-Added on 2026-12-10 with [ADR-007](../engineering/decisions/007-evidence-layer.md) and
-[ADR-008](../engineering/decisions/008-department-agents-a2a.md); it runs after PR 8, which
-brings server code. IT, Payroll and Operations become local A2A agents with fixed rules on
-synthetic data. Their replies make a task reported, never verified, and only the HR reviewer
-verifies through the PR 6 state machine. Receipts carry the case, task and attempt; replays,
-malformed replies, unknown agents and timeouts fail closed. No language model is required, and
-no big-cloud service is used. Start the optional local mode with
-`npm run dev:database -- --agents`. The workspace records each request's outcome with its
-case, task and correlation identifiers in the append-only event table.
+## Licence, release and archiving
 
-## PR 9: Python research and evaluation (HUR-008)
-
-The [research evaluation](../../research/README.md) uses uv, CPU PyTorch and Hugging Face libraries.
-It compares HuR's keyword search against a pinned upstream E5 checkpoint on 40 synthetic English
-and Swedish questions held out from the smoke set. It reports answerable retrieval and
-unanswerable no-result counts separately. Publishing a dataset on Hugging Face needs approval.
-
-## PR 10: deployment (HUR-005)
-
-The protected Vercel preview used the prebuilt static artifact from `4dfe7de`. Production at
-`hur.arjunganesh.dev` returned the same saved preview bodies and expected security headers for
-the homepage, direct HTML files, the 404 fallback and the WASM runtime. Chromium checked live
-workspace hydration and keyword search. A fresh rebuild has different HTML bytes, so it was
-not used as proof of the deployed artifact's identity.
-
-## Licence, citation and archiving
-
-Decided on 2026-12-06 ([ADR-005](../engineering/decisions/005-licensing.md)): AGPL-3.0-or-later for code,
-CC BY 4.0 for documentation and data, the brand reserved. The licence files arrive at Step 0; the
-README section, the badges, `package.json` and the footer's source link arrive with PR 1.
-`CITATION.cff` and Zenodo archiving come with the first release, because Zenodo archives
-releases.
-
-## Releases
-
-`v0.1.0` is the first release (covering the TypeScript static export, browser tests, Zod, XState,
-bundled embeddings, local PostgreSQL/pgvector, local A2A department agents, held-out retrieval
-evaluation, live static demo and `CITATION.cff`), followed by a minor release for each new layer
-that ships. The [release guide](../engineering/releasing.md) has the steps. Pushing a tag needs
-approval.
+AGPL-3.0-or-later covers code, CC BY 4.0 covers docs/data, and HuR brand assets are reserved
+([ADR-005](../engineering/decisions/005-licensing.md)). [v0.1.0](https://github.com/iarjunganesh/hur/releases/tag/v0.1.0)
+shipped `CITATION.cff` on 2026-12-16; Zenodo archiving remains open, and future releases follow the
+[release guide](../engineering/releasing.md).

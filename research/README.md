@@ -13,7 +13,7 @@ and queries that use policy terms to ask for information the corpus omits.
 
 ## Reproduce the comparison
 
-From the repository root, use Node.js 26+, uv and CPython 3.13 on x64 Windows or Linux.
+From the repository root, use Node.js 26+, uv and CPython 3.13 or newer (`.python-version` selects 3.15) on x64 Windows or Linux.
 
 ```sh
 npm ci --ignore-scripts
