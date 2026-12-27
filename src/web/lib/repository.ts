@@ -1,4 +1,6 @@
 import type {Seed} from './domain.ts';
+import {BriefingReplySchema} from './briefing.ts';
+import type {BriefingReply} from './briefing.ts';
 import {AgentOutcomeSchema} from './department-agents.ts';
 import {applyWorkspaceCommand, newWorkspace, restoreWorkspace} from './workspace.ts';
 import type {Workspace, WorkspaceRepository, WorkspaceResult, WorkspaceSnapshot} from './workspace.ts';
@@ -55,12 +57,16 @@ export class DatabaseWorkspaceRepository implements WorkspaceRepository {
     this.signal = signal;
   }
 
-  private async request(input: unknown): Promise<WorkspaceResult> {
+  private async post(input: unknown): Promise<unknown> {
     const response = await fetch('/api/workspace', {
       method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(input), signal: this.signal,
     });
     if (!response.ok) throw new Error(await response.text());
-    const raw: unknown = await response.json();
+    return response.json();
+  }
+
+  private async request(input: unknown): Promise<WorkspaceResult> {
+    const raw = await this.post(input);
     if (!raw || typeof raw !== 'object' || !('workspace' in raw) || !('version' in raw)
         || typeof raw.version !== 'number' || !Number.isSafeInteger(raw.version) || raw.version < 0
         || ('caseId' in raw && raw.caseId !== undefined && typeof raw.caseId !== 'string')) {
@@ -80,5 +86,9 @@ export class DatabaseWorkspaceRepository implements WorkspaceRepository {
 
   async execute(command: unknown, version: number): Promise<WorkspaceResult> {
     return this.request({type: 'command', command, version});
+  }
+
+  async brief(workflow: string, version: number): Promise<BriefingReply> {
+    return BriefingReplySchema.parse(await this.post({type: 'briefing', workflow, version}));
   }
 }

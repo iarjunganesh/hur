@@ -43,6 +43,7 @@ export const FORBIDDEN: Record<string, RegExp> = {
   'a phone number': /(?:\+46|\b0046)[\s-]?\d|\b07[02369][\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}\b/,
   'a private key': /-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----/,
   'a Hugging Face token': /\bhf_[A-Za-z0-9]{30,}\b/,
+  'an NVIDIA API key': /\bnvapi-[A-Za-z0-9_-]{20,}/,
   'an API secret key': /\bsk-[A-Za-z0-9_-]{20,}/,
   'an AWS access key': /\bAKIA[0-9A-Z]{16}\b/,
   'a Google API key': /\bAIza[0-9A-Za-z_-]{35}\b/,

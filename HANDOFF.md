@@ -3,10 +3,10 @@
 Public shared state. Follow [AGENTS.md](AGENTS.md). Keep private material in the ignored
 `.local/` directory.
 
-Last update: 2026-12-18. Public static demo is live on `https://hur.arjunganesh.dev`;
-[v0.1.0](https://github.com/iarjunganesh/hur/releases/tag/v0.1.0) is published from `6b91d7d`
-([#26](https://github.com/iarjunganesh/hur/pull/26)), and `v0.2.0` release preparation is open on
-`hur-release-v0.2.0`.
+Last update: 2026-12-28. Public static demo is live on `https://hur.arjunganesh.dev`;
+[v0.2.0](https://github.com/iarjunganesh/hur/releases/tag/v0.2.0) is published from `fccfdc1`
+([#32](https://github.com/iarjunganesh/hur/pull/32)). `HUR-023` is committed on the local branch
+`hur-023-case-briefing` and not pushed.
 
 ## Session prompt
 
@@ -23,13 +23,15 @@ Paste from [sessions](docs/engineering/sessions.md#session-prompt).
    unfinished step in the plan (or what the maintainer specifies).
 5. Run `npm run session:start -- --agent <label> --task <ID>` and run `npm run check` (`npm ci --ignore-scripts` first if `node_modules/` is missing or `package-lock.json` changed).
 
-## Current state — 2026-12-18
+## Current state — 2026-12-28
 
-- **Git & releases.** `main` is at `c357b49` (`#31`, squash-merged `HUR-018`–`HUR-022`, Python
-  `3.15` research updates, and rescanned docs; `Deploy production` succeeded to
-  `https://hur.arjunganesh.dev`). Release `v0.2.0` preparation (`package.json`, `package-lock.json`,
-  `CITATION.cff`, dated `CHANGELOG.md`) is prepared on `hur-release-v0.2.0`. `.local/` files stay
-  preserved outside Git.
+- **Git & releases.** `main` is at `72ac0ae` ([#33](https://github.com/iarjunganesh/hur/pull/33),
+  dependency refresh after `v0.2.0`). `.local/` files stay preserved outside Git.
+- **In progress: `HUR-023`.** An opt-in agent drafts AI case briefings with a Nemotron model
+  ([ADR-012](docs/engineering/decisions/012-case-briefing-nemotron.md)). Code, tests and docs are
+  committed on the local branch `hur-023-case-briefing`, not pushed. The hosted source works, including against
+  PostgreSQL. Testing the local
+  source is postponed. The feature is labelled an experiment ([assessment](docs/engineering/decisions/012-case-briefing-nemotron.md#assessment)).
 - **Delivered `v0.2.0` scope on `main`.** Static Next.js 16.5.2 / React 19.3.1 export with
   light/dark themes + five seasonal palettes (Snowless Winter Charcoal default), automatic Vercel
   deploy (`#30`), Zod 4.6.7 + XState 5.33.5 core, opt-in Transformers.js 4.3.2 worker
@@ -48,15 +50,15 @@ Paste from [sessions](docs/engineering/sessions.md#session-prompt).
 
 Latest check results: [sessions](docs/engineering/sessions.md#latest-check-results).
 
-**NOT RUN:** Local PostgreSQL and A2A integration suites (`test:postgres`, `test:department-agents`)
-for `HUR-018`–`HUR-022`, real-model database smoke/restart recovery for `HUR-007`, third-party A2A
+**NOT RUN:** `HUR-023` local model (`--briefing=local`); real-model database smoke/restart recovery for `HUR-007`; third-party A2A
 interoperability, screen-reader testing, real mobile device checks, and reduced motion inside README
 images.
 
 ## Next step
 
-Merge the `v0.2.0` release-preparation PR, push annotated tag `v0.2.0` on `main`, and run `HUR-009`
-practitioner interviews across Sweden and India (notes stay in `.local/`).
+Ask the maintainer before pushing `hur-023-case-briefing` or opening its pull request. After that, run the `HUR-009` practitioner interviews across Sweden and India (guide and notes
+stay in `.local/`). They now also ask what form proof arrives in, which decides whether an AI evidence
+reader or read-only connectors deserve attention.
 
 ## Decisions already made
 
@@ -87,6 +89,6 @@ when you add an entry, move the oldest there.
 
 | Date | Session and outcome |
 | --- | --- |
+| 2026-12-28 | `claude`: HUR-023 kept HuR's A2A 1.0 layer after confirming that NVIDIA's NeMo Agent Toolkit is discontinued, and added an opt-in Case briefing agent (`127.0.0.1:4316`) that uses a Nemotron model locally or through NVIDIA's trial API ([ADR-012](docs/engineering/decisions/012-case-briefing-nemotron.md)). Moved the department agents and `Orchestrator` onto one shared A2A server. On Node.js 26.15.0, `npm run check` passed 108 tests with 100% domain and task-machine coverage, `npm run eval` passed 5/5, `npm run lint:md` found 0 issues in 41 files, and `npm run test:browser` passed 28 Chromium/axe tests. A Chromium run with a stand-in API covered the draft, six failures, a stale draft, role limits, axe and 390 px. Real hosted drafts passed HuR's checks but contained factual errors, recorded in ADR-012. After Docker recovered, `test:postgres`, `test:department-agents` and `test:briefing` (hosted) passed against temporary PostgreSQL 19 databases. The local model was NOT RUN and is postponed; the briefing is now labelled an experiment. With maintainer approval, committed locally in two commits (shared agent server, then the briefing); not pushed, so remote checks were NOT RUN. |
 | 2026-12-18 | `antigravity`: Prepared release `v0.2.0` (`package.json`, `package-lock.json`, `CITATION.cff`, dated `CHANGELOG.md`, `backlog.md`, `plan.md`, `releasing.md`, `sessions.md`, `HANDOFF.md`) after PR [#31](https://github.com/iarjunganesh/hur/pull/31) merged cleanly as `c357b49`. Extracted shared A2A helper in `department-client.ts`/`orchestrator-client.ts` to clear SonarCloud duplication and kept Python `3.15` across `research/`. Verified `npm run check` (101 tests, 100% coverage), `npm run eval` (5/5), `npm run lint:md` (40 files), `npm run release:notes -- v0.2.0`, `npm run test:browser` (27 tests on Version `0.2.0`), and `git diff --check`. `test:postgres` and `test:department-agents` were NOT RUN. |
 | 2026-12-18 | `antigravity`: Rescanned all 40 repository Markdown files for `HUR-022`, removed stale agent-count, screenshot-caption, analyst-doc, and verification-count drift across root, architecture, release, ADR, product, session, and changelog docs, condensed oversized docs (`HANDOFF.md`, `docs/product/plan.md`, `AGENTS.md`, `CHANGELOG.md`) without losing bounds or measurements, included Python `3.15` in `research/`, and merged PR [#31](https://github.com/iarjunganesh/hur/pull/31) (`c357b49`). On Node.js 26.15.0, `npm run check` passed 101 tests with 100% domain and task-machine coverage, `npm run eval` passed 5/5, `npm run lint:md` passed (0 issues across 40 files), `npm run test:browser` passed 27 Chromium/axe tests, `git diff --check` passed, and all PR #31 remote checks (including SonarCloud and Codecov) passed. `test:postgres` and `test:department-agents` were NOT RUN. |
-| 2026-12-18 | `antigravity`: Implemented HUR-022 aligning HuR across all product-vision rubrics and archived HR-contributor/analyst docs to `.local/hr-analyst-docs/`: preserved superseded evidence references and `disputedBy` across `actOnTask`, `restoreWorkspace`, Case activity, and JSON/Markdown evidence packets (`evidenceHistory`), added `verifier`/`escalateTo`/`escalationAfterDays`, `escalationAlerts` in Workforce overview, `caseExecutiveSummary` in `CasePanel`, `Employee` and `External provider` tasks, `HR operational case` playbook, 1-click `Load dispute scenario` (`demo-scenario`), aligned `vision.md`, `competitive-landscape.md`, `overview.md`, `plan.md`, and `ADR-007`, moved `hr-lead.md`, `interview-guide.md`, `contributions.md`, `UAT.md`, `kpis.md`, `process.md`, `requirements.md`, and `ba-case-study.md` to `.local/hr-analyst-docs/` while cleaning all links and `src/web/views.tsx`, refreshed `system.svg` and `evidence-gate.svg` (`npm run render`) + `src/web/lib/diagrams.ts`, and retook `lifecycle.png`, `lifecycle-dark.png`, and `overview.png` in Chromium 160.0.8195.19. On Node.js 26.15.0, `npm run check` passed 101 tests with 100% domain and task-machine coverage, `npm run eval` passed 5/5, `npm run lint:md` passed (0 issues in 41 files), `npm run test:browser` passed 27 Chromium/axe tests, and `git diff --check` passed. `test:postgres` and `test:department-agents` were NOT RUN. |

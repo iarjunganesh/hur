@@ -6,6 +6,25 @@ how it was checked. Releases are tagged on `main` after preparation ([docs/engin
 
 ## [Unreleased]
 
+### Added
+
+- **Experimental, opt-in AI case briefings (HUR-023).** In local agent mode, the HR reviewer can request a short
+  draft written by a Nemotron model, either on the user's own NVIDIA GPU (`--briefing=local`) or
+  through NVIDIA's hosted trial API (`--briefing=nvidia`). The draft cites tasks, appears beside their
+  current statuses, changes nothing and is not saved. The model receives no names, employee IDs, dates
+  or evidence references. Checked with unit tests against a fake model (bad replies, HTTP errors,
+  timeout, key isolation), a Chromium run with a stand-in API, eight synthetic cases on the hosted
+  model, and `npm run test:briefing`, where a real hosted draft left PostgreSQL unchanged. The local
+  model is NOT RUN
+  ([ADR-012](docs/engineering/decisions/012-case-briefing-nemotron.md)).
+
+### Changed
+
+- **The agent processes share one A2A server.** The department agents and `Orchestrator` moved to
+  `scripts/lib/agent-server.ts` with the same limits and replies. Checked by running the IT, Finance and
+  `Orchestrator` processes together: two reports, one unavailable agent and one rejected
+  task. `npm run test:department-agents` also passed against PostgreSQL.
+
 ## [0.2.0] - 2026-12-18
 
 ### Added

@@ -49,7 +49,7 @@ export const SYSTEM: Diagram = {
     [72, 382, 246, 124, 'Simulated HR reviewer', 'The reviewer can request a simulated agent report. Verification is a separate HR action.'],
     [372, 382, 282, 124, 'Next.js workspace', 'The local server matches the receipt to the case, task and attempt. A valid receipt reports the task for HR review.'],
     [661, 394, 206, 93, 'A2A 1.0', 'The local server sends a JSON-RPC request to the assigned department agent and checks its reply against the request.'],
-    [874, 382, 254, 124, 'Department agents', 'IT, Payroll, Operations, Security and Finance run as separate loopback A2A 1.0 processes alongside an Orchestrator agent and return synthetic evidence using fixed rules.'],
+    [874, 382, 254, 124, 'Department agents', 'IT, Payroll, Operations, Security and Finance run as separate loopback A2A 1.0 processes alongside an Orchestrator agent and return synthetic evidence using fixed rules. An optional briefing agent drafts an AI case summary that is not evidence.'],
     [372, 551, 282, 58, 'PostgreSQL and event log', 'The workspace updates normalized per-case tables and the append-only event log in one transaction. An invalid reply leaves task progress unchanged.'],
   ],
 };

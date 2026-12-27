@@ -86,6 +86,11 @@ orchestrator** for the case. HuR's Next.js server sends requests over A2A 1.0 to
 report appears in the review queue for separate HR verification. Duplicate receipts are rejected,
 and a failed reply leaves task progress unchanged.
 
+As an **experiment**, the HR reviewer can also request an AI-drafted case briefing. Add `--briefing=local` (a Nemotron model on
+your own NVIDIA GPU, not yet tested) or `--briefing=nvidia` (NVIDIA's hosted trial API, with your own key). Drafts can
+be wrong, are never evidence and are not saved. See the [setup](CONTRIBUTING.md#optional-case-briefings-experiment)
+and the [decision and observed errors](docs/engineering/decisions/012-case-briefing-nemotron.md).
+
 The department agents and orchestrator use fixed rules on loopback. Live system connectors and
 interoperability with third-party A2A agents are outside the demonstrated scope.
 [Architecture](docs/engineering/architecture/overview.md) · [Agent decisions](docs/engineering/decisions/008-department-agents-a2a.md) · [Multi-agent & orchestrator ADR](docs/engineering/decisions/011-multi-department-agents-and-orchestrator.md)

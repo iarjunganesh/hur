@@ -8,8 +8,9 @@ and acceptance criteria.
 | ID | Status | Work |
 | --- | --- | --- |
 | HUR-004 | Archived locally | Earlier HR/analyst templates and deliverables were moved out of the tracked repository into `.local/hr-analyst-docs/`. |
-| HUR-005 | Published (`v0.1.0`) | `hur.arjunganesh.dev` serves the verified static demo and [v0.1.0](https://github.com/iarjunganesh/hur/releases/tag/v0.1.0) is published with `CITATION.cff` from `6b91d7d` ([#26](https://github.com/iarjunganesh/hur/pull/26)). Zenodo DOI record and optional hosted PostgreSQL follow separately. |
+| HUR-005 | Published (`v0.2.0`) | `hur.arjunganesh.dev` serves the verified static demo and [v0.1.0](https://github.com/iarjunganesh/hur/releases/tag/v0.1.0) is published with `CITATION.cff` from `6b91d7d` ([#26](https://github.com/iarjunganesh/hur/pull/26)). [v0.2.0](https://github.com/iarjunganesh/hur/releases/tag/v0.2.0) followed from `fccfdc1` ([#32](https://github.com/iarjunganesh/hur/pull/32)). Zenodo DOI record and optional hosted PostgreSQL follow separately. |
 | HUR-009 | Ready for interviews | Positioning decided in [ADR-007](../engineering/decisions/007-evidence-layer.md). Discovery interviews across Sweden and India run toward the 2027-06-10 gate (the interview guide is kept locally in `.local/hr-analyst-docs/`). Privacy and security design and a legal assessment follow before any pilot. |
+| HUR-023 | Experiment, ready to commit | Opt-in AI case briefings with a Nemotron model over A2A ([ADR-012](../engineering/decisions/012-case-briefing-nemotron.md)). Hosted model evaluated and tested against PostgreSQL; the local model run is postponed. |
 
 ## Complete
 

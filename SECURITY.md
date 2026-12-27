@@ -24,6 +24,11 @@ The optional department agents also bind to loopback. The server checks their ca
 receipts, correlates replies to its requests and rejects duplicate receipts. Each reply is a
 simulated report for human review.
 
+The optional briefing agent sends task facts, without names, to a local model or to NVIDIA's hosted
+trial API. Only that agent's process receives `NVIDIA_API_KEY`, and only in hosted mode. Its endpoints
+are fixed in code, redirects are refused and upstream errors are not shown. Model text is untrusted:
+React escapes it, HuR checks its citations, and it cannot change a task.
+
 What the site does to limit harm:
 
 - **Saved state is untrusted.** Restored workflow state is validated against the synthetic seed

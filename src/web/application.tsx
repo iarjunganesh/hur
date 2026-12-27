@@ -5,6 +5,7 @@ import type {MouseEvent, ReactNode} from 'react';
 import type {Seed} from './lib/domain.ts';
 import {SeedSchema} from './lib/schemas.ts';
 import {BrowserWorkspaceRepository, DatabaseWorkspaceRepository} from './lib/repository.ts';
+import type {BriefingProvider} from './lib/briefing.ts';
 import type {WorkspaceCommand} from './lib/schemas.ts';
 import type {Workspace, WorkspaceRepository} from './lib/workspace.ts';
 import {Lifecycle} from './lifecycle.tsx';
@@ -45,8 +46,8 @@ async function loadSession(signal: AbortSignal, databaseMode: boolean): Promise<
   return {seed, repository, ...stored, notice: stored.notice ?? ''};
 }
 
-export function Application({version, databaseMode, agentsEnabled}: Readonly<{
-  version: string; databaseMode: boolean; agentsEnabled: boolean;
+export function Application({version, databaseMode, agentsEnabled, briefingProvider}: Readonly<{
+  version: string; databaseMode: boolean; agentsEnabled: boolean; briefingProvider?: BriefingProvider;
 }>) {
   const [session, setSession] = useState<Session>();
   const [unavailable, setUnavailable] = useState(false);
@@ -100,6 +101,11 @@ export function Application({version, databaseMode, agentsEnabled}: Readonly<{
     } finally {
       saving.current = false;
     }
+  }
+
+  async function brief(caseId: string) {
+    if (!session?.repository.brief) throw new Error('Case briefings need the local server.');
+    return session.repository.brief(caseId, session.version);
   }
 
   function selectCase(caseId: string): void {
@@ -156,7 +162,8 @@ export function Application({version, databaseMode, agentsEnabled}: Readonly<{
         {session?.notice && <div className="notice warn" role="status">{session.notice}</div>}
         {session && <>
           <Lifecycle hidden={route.view !== 'lifecycle'} caseId={route.caseId} resetCount={homeReset} seed={session.seed}
-            workspace={session.workspace} execute={execute} databaseMode={databaseMode} agentsEnabled={agentsEnabled} selectCase={selectCase} />
+            workspace={session.workspace} execute={execute} databaseMode={databaseMode} agentsEnabled={agentsEnabled}
+            briefingProvider={briefingProvider} brief={brief} selectCase={selectCase} />
           {route.view === 'overview' && <Workforce seed={session.seed} workspace={session.workspace} />}
           {route.view === 'knowledge' && <PolicyLibrary policies={session.seed.policies} databaseMode={databaseMode} />}
           {route.view === 'business-analysis' && <BusinessAnalysis />}
