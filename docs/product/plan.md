@@ -36,7 +36,7 @@ steps (`PR 2`) are complete and archived locally.
 | Phase 3 primitives | Per-case Postgres schema, HMAC scoped links, `Auditor` RBAC, synthetic probes | HUR-021 | [#31](https://github.com/iarjunganesh/hur/pull/31) merged as `c357b49` ([ADR-011](../engineering/decisions/011-multi-department-agents-and-orchestrator.md)) |
 | Vision alignment | Preserved dispute/reopen history, escalations, `HR operational case`, vision & competitor docs | HUR-022 | [#31](https://github.com/iarjunganesh/hur/pull/31) merged as `c357b49` |
 | Second release | Release `v0.2.0` (`package.json`, `CITATION.cff`, `CHANGELOG.md`) | HUR-005 | [v0.2.0](https://github.com/iarjunganesh/hur/releases/tag/v0.2.0) published 2026-12-18 from `fccfdc1` ([#32](https://github.com/iarjunganesh/hur/pull/32)) |
-| Case briefings (experiment) | Opt-in Nemotron drafts for the HR reviewer over A2A ([ADR-012](../engineering/decisions/012-case-briefing-nemotron.md)) | HUR-023 | On the branch `hur-023-case-briefing`; local model run postponed |
+| Case briefings (experiment) | Opt-in Nemotron drafts for the HR reviewer over A2A ([ADR-012](../engineering/decisions/012-case-briefing-nemotron.md)) | HUR-023 | [#34](https://github.com/iarjunganesh/hur/pull/34) merged as `d00c8cb`; local model run postponed |
 
 ## Step 0 and PR 1: baseline and repository standard
 

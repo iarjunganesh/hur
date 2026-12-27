@@ -1,6 +1,6 @@
 # ADR-012: Case briefings by a Nemotron model over A2A
 
-**Accepted 2026-12-28 as an experiment.** Implemented on the branch `hur-023-case-briefing` (`HUR-023`), not merged.
+**Accepted 2026-12-28 as an experiment.** Merged in [#34](https://github.com/iarjunganesh/hur/pull/34) as `d00c8cb` (`HUR-023`).
 The hosted model has been evaluated on eight synthetic cases and tested end to end against PostgreSQL.
 The local model is NOT RUN, and testing it is postponed. It uses the optional model that [ADR-008](008-department-agents-a2a.md) allows.
 
