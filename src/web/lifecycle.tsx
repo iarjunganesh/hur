@@ -5,6 +5,9 @@ import type {Seed, Task, WorkMode, Workflow, WorkspaceRole} from './lib/domain.t
 import {playbookKinds, previewPlaybookTasks, RETURN_REASONS, taskKey} from './lib/workspace.ts';
 import type {OrchestrationSummary, Workspace, WorkspaceAction} from './lib/workspace.ts';
 import type {WorkspaceCommand} from './lib/schemas.ts';
+import {briefingMessages} from './lib/briefing.ts';
+import type {BriefingProvider, BriefingReply} from './lib/briefing.ts';
+import type {BriefingDraft} from './lib/schemas.ts';
 import {agentMessages} from './lib/department-agents.ts';
 import type {AgentOutcome} from './lib/department-agents.ts';
 import {CasePanel, CaseQueue, owners, reviewReady, StakeholderInbox, visibleCases} from './workspace-view.tsx';
@@ -25,6 +28,8 @@ interface LifecycleProps {
   }>;
   databaseMode: boolean;
   agentsEnabled: boolean;
+  briefingProvider?: BriefingProvider;
+  brief: (caseId: string) => Promise<BriefingReply>;
   selectCase: (caseId: string) => void;
 }
 
@@ -129,14 +134,20 @@ function CaseEditor({editor, seed, workspace, close, submit}: Readonly<{
   </dialog>;
 }
 
-export function Lifecycle({hidden, caseId, resetCount = 0, seed, workspace, execute, databaseMode, agentsEnabled, selectCase}: Readonly<LifecycleProps>) {
+export function Lifecycle({hidden, caseId, resetCount = 0, seed, workspace, execute, databaseMode, agentsEnabled, briefingProvider, brief, selectCase}: Readonly<LifecycleProps>) {
   const [view, setView] = useState(initialView);
   const [message, setMessage] = useState('');
   const [editor, setEditor] = useState<Editor>();
   const [requestingAgent, setRequestingAgent] = useState(false);
+  const [requestingBriefing, setRequestingBriefing] = useState(false);
+  const [briefing, setBriefing] = useState<{caseId: string; workspace: Workspace; draft: BriefingDraft}>();
   const heading = useRef<HTMLHeadingElement>(null);
   const cases = visibleCases(workspace, view);
   const selected = cases.find(workflow => workflow.id === (caseId ?? view.selected)) ?? cases[0];
+  // A draft describes one case in one workspace state, so any change hides it.
+  const shown = useRef({caseId: selected?.id, workspace});
+  shown.current = {caseId: selected?.id, workspace};
+  const draft = briefing?.caseId === selected?.id && briefing?.workspace === workspace ? briefing?.draft : undefined;
   const count = workspace.workflows.length;
   const closed = workspace.workflows.filter(workflow => workflowStatus(workflow) === 'complete').length;
   const review = workspace.workflows.filter(reviewReady).length;
@@ -240,6 +251,27 @@ export function Lifecycle({hidden, caseId, resetCount = 0, seed, workspace, exec
     }
   }
 
+  async function requestBriefing(workflow: Workflow) {
+    if (requestingBriefing) return;
+    const requested = {caseId: workflow.id, workspace};
+    setRequestingBriefing(true);
+    setBriefing(undefined);
+    setMessage('Drafting a case briefing. This can take up to 30 seconds.');
+    try {
+      const reply = await brief(workflow.id);
+      if (shown.current.caseId !== requested.caseId || shown.current.workspace !== workspace) {
+        setMessage('The case changed, so the briefing was discarded.');
+        return;
+      }
+      if (reply.outcome === 'drafted') setBriefing({...requested, draft: reply.draft});
+      setMessage(briefingMessages[reply.outcome]);
+    } catch (problem) {
+      setMessage(problem instanceof Error ? problem.message : 'The briefing request failed.');
+    } finally {
+      setRequestingBriefing(false);
+    }
+  }
+
   async function loadDisputeDemo() {
     try {
       const {saved, caseId: id} = await execute({type: 'demo-scenario'});
@@ -296,6 +328,7 @@ export function Lifecycle({hidden, caseId, resetCount = 0, seed, workspace, exec
       {selected ? <CasePanel seed={seed} workspace={workspace} workflow={selected} view={view}
         databaseMode={databaseMode} onAgent={agentsEnabled ? requestAgent : undefined}
         onOrchestrate={agentsEnabled ? orchestrateCase : undefined} requestingAgent={requestingAgent}
+        briefingProvider={briefingProvider} onBrief={requestBriefing} requestingBriefing={requestingBriefing} briefing={draft}
         heading={heading} onAction={(action, task) => setEditor({action, workflow: selected, task})} />
         : <div className="case-panel empty-case"><h2>No case selected</h2><p>Change the filter to see other cases.</p></div>}
     </div>

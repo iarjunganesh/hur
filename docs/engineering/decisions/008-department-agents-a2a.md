@@ -3,7 +3,9 @@
 **Accepted 2026-12-10.** Merged in [GitHub #23](https://github.com/iarjunganesh/hur/pull/23) as `69834d5`.
 **Amended 2026-12-17 by [ADR-011](011-multi-department-agents-and-orchestrator.md):** expanded
 local A2A simulation from three departments to five (`IT`, `Payroll`, `Operations`, `Security`,
-`Finance`) plus the Case `Orchestrator` (`4310`). The simulated connectors follow the direction in
+`Finance`) plus the Case `Orchestrator` (`4310`).
+**Amended 2026-12-28 by [ADR-012](012-case-briefing-nemotron.md):** an optional model drafts case
+briefings, which are not logged because they change no task. The simulated connectors follow the direction in
 [ADR-007](007-evidence-layer.md) and add a layer to the target stack in
 [ADR-004](004-typescript-and-target-stack.md). HUR-007 is PR 11 in the
 [delivery plan](../../product/plan.md) and builds on [ADR-002](002-evidence.md).

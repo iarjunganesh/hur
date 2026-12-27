@@ -107,7 +107,7 @@ function createRpcResult<T>(artifactSchema: z.ZodType<T>) {
   });
 }
 
-async function boundedJson(response: Response, maxBytes: number, label: string): Promise<unknown> {
+export async function boundedJson(response: Response, maxBytes: number, label: string): Promise<unknown> {
   const reader = response.body?.getReader();
   if (!reader) throw new Error(`Empty ${label} response.`);
   const decoder = new TextDecoder();

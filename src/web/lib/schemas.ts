@@ -52,6 +52,31 @@ export const OrchestrateCommandSchema = z.strictObject({
 });
 const text = z.string().trim().min(1);
 
+export const BriefingFactsSchema = z.strictObject({
+  case: text.max(32),
+  kind: text.max(40),
+  tasks: z.array(z.strictObject({
+    id: text.max(32),
+    label: text.max(120),
+    owner: text.max(40),
+    required: z.boolean(),
+    status: TaskStateSchema,
+    waitingOn: z.array(text.max(32)).max(20),
+    returnReason: ReturnReasonSchema.nullable(),
+    disputed: z.boolean(),
+  })).min(1).max(20),
+});
+export type BriefingFacts = z.infer<typeof BriefingFactsSchema>;
+export const BRIEFING_MAX_SENTENCES = 4;
+export const BRIEFING_MAX_TEXT = 400;
+export const BriefingDraftSchema = z.strictObject({
+  sentences: z.array(z.strictObject({
+    text: text.max(BRIEFING_MAX_TEXT),
+    tasks: z.array(text.max(32)).min(1).max(20),
+  })).min(1).max(BRIEFING_MAX_SENTENCES),
+});
+export type BriefingDraft = z.infer<typeof BriefingDraftSchema>;
+
 export const TaskConditionSchema = z.strictObject({
   employmentTypes: z.array(text).min(1).optional(),
   workModes: z.array(WorkModeSchema).min(1).optional(),

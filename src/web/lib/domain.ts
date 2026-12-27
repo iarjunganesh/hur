@@ -1,7 +1,7 @@
 /** Pure domain rules. No network, UI or persistence dependencies. */
 import {getNextSnapshot} from 'xstate';
-import {AUDIT_LIMIT, AuditEntrySchema, EvidenceReferenceSchema, SavedWorkflowsSchema, SearchQuerySchema, TaskStateSchema} from './schemas.ts';
-import type {AuditEntry, Employee, EvidenceKind, Playbook, Policy, Task, WorkMode, Workflow, WorkspaceRole} from './schemas.ts';
+import {AUDIT_LIMIT, AuditEntrySchema, BriefingDraftSchema, EvidenceReferenceSchema, ReturnReasonSchema, SavedWorkflowsSchema, SearchQuerySchema, TaskStateSchema} from './schemas.ts';
+import type {AuditEntry, BriefingDraft, BriefingFacts, Employee, EvidenceKind, Playbook, Policy, Task, WorkMode, Workflow, WorkspaceRole} from './schemas.ts';
 import {taskMachine} from './task-machine.ts';
 import type {TaskEvent} from './task-machine.ts';
 export {AUDIT_LIMIT, EVIDENCE_KINDS, EVIDENCE_MAX_LENGTH, TASK_STATES, WORK_MODES, WORKSPACE_ROLES} from './schemas.ts';
@@ -537,7 +537,7 @@ export function dot(a: readonly number[], b: readonly number[]): number {
   return a.reduce((sum, value, i) => sum + value * b[i]!, 0);
 }
 
-export type RoleAction = 'create' | 'submit' | 'verify' | 'return' | 'reopen' | 'orchestrate' | 'export' | 'reset';
+export type RoleAction = 'create' | 'submit' | 'verify' | 'return' | 'reopen' | 'orchestrate' | 'brief' | 'export' | 'reset';
 
 export function canPerformRoleAction(
   role: WorkspaceRole,
@@ -591,4 +591,46 @@ export function planOrchestration(
     }
   }
   return plan;
+}
+
+/**
+ * The only case data a briefing model receives. Employee names and IDs, dates, evidence references
+ * and free text stay out.
+ */
+export function briefingFacts(input: {
+  workflow: Workflow;
+  notes: Readonly<Record<string, EvidencePacketNote>>;
+  audit: readonly EvidencePacketAudit[];
+}): BriefingFacts {
+  const {workflow, notes, audit} = input;
+  return {
+    case: workflow.id,
+    kind: workflow.kind,
+    tasks: workflow.tasks.map(task => ({
+      id: task.id,
+      label: task.label,
+      owner: task.owner,
+      required: task.required,
+      status: task.status,
+      waitingOn: blockingDependencies(workflow, task.id).map(item => item.id),
+      returnReason: ReturnReasonSchema.safeParse(notes[`${workflow.id}/${task.id}`]?.reason).data ?? null,
+      disputed: audit.some(entry => entry.workflow === workflow.id && entry.task === task.id && entry.disputedBy !== undefined),
+    })),
+  };
+}
+
+/**
+ * Accepts a model draft only when its shape is exact, every sentence cites known tasks, and its text
+ * names no other task or case. It cannot prove that a sentence is true.
+ */
+export function checkBriefing(facts: BriefingFacts, raw: unknown): BriefingDraft | null {
+  const parsed = BriefingDraftSchema.safeParse(raw);
+  if (!parsed.success) return null;
+  const tasks = new Set(facts.tasks.map(task => task.id));
+  const known = new Set([...tasks, facts.case]);
+  const valid = parsed.data.sentences.every(sentence =>
+    new Set(sentence.tasks).size === sentence.tasks.length
+    && sentence.tasks.every(id => tasks.has(id))
+    && (sentence.text.match(/\b[TW]\d+\b/g) ?? []).every(id => known.has(id)));
+  return valid ? parsed.data : null;
 }

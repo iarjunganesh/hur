@@ -19,6 +19,7 @@
     "test:database:browser": "node --test tests/database-browser.integration.ts",
     "test:database:model": "node --test tests/database-model.integration.ts",
     "test:department-agents": "node --test tests/department-agents.integration.ts",
+    "test:briefing": "node --test tests/briefing.integration.ts",
     "test:browser": "npm run build && playwright test",
     "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=src/web/lib/domain.ts --test-coverage-include=src/web/lib/task-machine.ts --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=lcov.info \"tests/**/*.test.ts\"",
     "check": "node scripts/check.ts && npm run typecheck && npm run build && node scripts/check-docs.ts && node scripts/check-site.ts && node scripts/check-contrast.ts && node scripts/render-assets.ts --check && node scripts/generate-workforce.ts --check && npm run test:coverage",

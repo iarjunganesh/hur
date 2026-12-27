@@ -12,6 +12,9 @@ import {
 import type {EvidenceKind, Seed, Task, WorkMode, Workflow, WorkspaceRole} from './lib/domain.ts';
 import {returnedTaskKeys, taskKey} from './lib/workspace.ts';
 import type {ReviewNote, Workspace, WorkspaceAction} from './lib/workspace.ts';
+import {briefingSources} from './lib/briefing.ts';
+import type {BriefingProvider} from './lib/briefing.ts';
+import type {BriefingDraft} from './lib/schemas.ts';
 import {agentMessages, DepartmentSchema} from './lib/department-agents.ts';
 
 export const caseFilters = ['All cases', 'Open', 'Ready for review', 'Closed'] as const;
@@ -226,7 +229,31 @@ export function StakeholderInbox({seed, workspace, owner, onSelectCase, onSubmit
   </section>;
 }
 
-export function CasePanel({seed, workspace, workflow, view, heading, onAction, databaseMode, onAgent, onOrchestrate, requestingAgent}: Readonly<{
+function CaseBriefing({draft, provider, workflow, workspace}: Readonly<{
+  draft: BriefingDraft;
+  provider: BriefingProvider;
+  workflow: Workflow;
+  workspace: Workspace;
+}>) {
+  const {model, where} = briefingSources[provider];
+  return <section className="case-briefing" aria-labelledby="briefing-heading">
+    <h3 id="briefing-heading">AI draft, not evidence</h3>
+    <p className="muted">Experimental feature. Written by {model}, run {where}. It can be wrong. Each sentence is shown with the current status of its tasks. The draft is not saved or exported.</p>
+    <ul>
+      {draft.sentences.map((sentence, index) => <li key={`${index}-${sentence.text}`}>
+        {sentence.text}
+        <span className="briefing-sources">
+          {workflow.tasks.filter(task => sentence.tasks.includes(task.id)).map(task => <span key={task.id}>
+            {task.id} {task.label}: <strong>{taskStatus(task, workspace.notes[taskKey(workflow.id, task.id)])}</strong>{!task.required && ' (optional)'}
+          </span>)}
+        </span>
+      </li>)}
+    </ul>
+  </section>;
+}
+
+export function CasePanel({seed, workspace, workflow, view, heading, onAction, databaseMode, onAgent, onOrchestrate, requestingAgent,
+  briefingProvider, onBrief, requestingBriefing, briefing}: Readonly<{
   seed: Seed;
   workspace: Workspace;
   workflow: Workflow;
@@ -237,6 +264,10 @@ export function CasePanel({seed, workspace, workflow, view, heading, onAction, d
   onAgent?: (task: Task) => void;
   onOrchestrate?: (workflow: Workflow) => void;
   requestingAgent: boolean;
+  briefingProvider?: BriefingProvider;
+  onBrief: (workflow: Workflow) => void;
+  requestingBriefing: boolean;
+  briefing?: BriefingDraft;
 }>) {
   const employee = seed.employees.find(person => person.id === workflow.employee);
   const caseEntry = workspace.cases.find(entry => entry.id === workflow.id);
@@ -251,6 +282,7 @@ export function CasePanel({seed, workspace, workflow, view, heading, onAction, d
   const status = workflowStatus(workflow);
   const canVerify = canPerformRoleAction(view.role, 'verify');
   const canOrchestrate = canPerformRoleAction(view.role, 'orchestrate') && Boolean(onOrchestrate);
+  const briefingSource = canPerformRoleAction(view.role, 'brief') ? briefingProvider : undefined;
   const summary = caseExecutiveSummary({
     workflow,
     effectiveDate: date,
@@ -289,6 +321,8 @@ export function CasePanel({seed, workspace, workflow, view, heading, onAction, d
         <div className="case-export-actions">
           {canOrchestrate && onOrchestrate && <button type="button" className="secondary" disabled={requestingAgent}
             onClick={() => onOrchestrate(workflow)}>Run department orchestrator</button>}
+          {briefingSource && <button type="button" className="secondary" disabled={requestingBriefing}
+            aria-describedby="briefing-hint" onClick={() => onBrief(workflow)}>Draft case briefing</button>}
           {employee && canPerformRoleAction(view.role, 'export') && <>
             <button type="button" className="secondary" onClick={() => exportPacket('json')}>Download JSON packet</button>
             <button type="button" className="secondary" onClick={() => exportPacket('markdown')}>Download Markdown packet</button>
@@ -301,7 +335,9 @@ export function CasePanel({seed, workspace, workflow, view, heading, onAction, d
         {summary.disputedHistoryCount > 0 && ` · Preserved disputes: ${summary.disputedHistoryCount}`}
         {summary.escalatedCount > 0 && ` · Escalations: ${summary.escalatedCount}`}
       </p>
+      {briefingSource && <p id="briefing-hint" className="case-summary">{briefingSources[briefingSource].hint}</p>}
     </div>
+    {briefingSource && briefing && <CaseBriefing draft={briefing} provider={briefingSource} workflow={workflow} workspace={workspace} />}
     {blocker ? <div className="case-next">
       <div><strong>Next for closure</strong><br /><span>{blocker.label} <small>{blocker.owner}</small></span></div>
       {canVerify && blocker.status === 'reported' && blockingDependencies(workflow, blocker.id).length === 0

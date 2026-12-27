@@ -21,7 +21,9 @@ transitions via pure snapshots. The static export has no server, accounts or dat
 local server mode adds PostgreSQL and pgvector (no auth, synthetic data only) plus five simulated
 department agents (`IT`, `Payroll`, `Operations`, `Security`, `Finance`) and an A2A Case
 `Orchestrator` ([ADR-008](docs/engineering/decisions/008-department-agents-a2a.md),
-[ADR-011](docs/engineering/decisions/011-multi-department-agents-and-orchestrator.md)). The
+[ADR-011](docs/engineering/decisions/011-multi-department-agents-and-orchestrator.md)), and an
+opt-in agent that drafts case briefings with a Nemotron model
+([ADR-012](docs/engineering/decisions/012-case-briefing-nemotron.md)). The
 [delivery plan](docs/product/plan.md) tracks the Python retrieval evaluation and stack layers
 ([ADR-004](docs/engineering/decisions/004-typescript-and-target-stack.md)). HuR's direction is an
 evidence layer between HR, IT and payroll systems, where AI gathers evidence and never decides about
@@ -65,7 +67,8 @@ English documentation; Swedish and English fictional policies.
 
 ## Secrets
 
-- Never print, log or commit `.env` files, API keys, tokens or connection strings. HuR needs none.
+- Never print, log or commit `.env` files, API keys, tokens or connection strings. HuR's
+  one optional key is `NVIDIA_API_KEY`, read from the environment only for `--briefing=nvidia`.
 - If a secret leaks anywhere (terminal output, a commit, a log), say so immediately and name what
   must be rotated.
 
@@ -95,8 +98,10 @@ npm run lint:md        # markdownlint, as CI's Documentation job runs it (downlo
 npm run dev            # build, then serve the export with its CSP at http://localhost:3000
 npm run dev:database   # opt-in local Next.js server; configure Docker and HUR_DATABASE_URL first
 npm run dev:database -- --agents # add the five simulated department agents and Case Orchestrator
+npm run dev:database -- --agents --briefing=local # or =nvidia; add AI-drafted case briefings (ADR-012)
 npm run test:postgres  # requires a dedicated empty hur_test database
 npm run test:department-agents # requires an agents-enabled test server, empty hur_test and Chromium
+npm run test:briefing  # the same setup, with the test server started with --briefing
 npm run typecheck      # tsc over scripts/, tests/ and src/ (no output)
 npm run build          # export to out/ and package the static deployment in .vercel/output/
 npm run render         # write the light and dark variants of every SVG master (banner and diagrams)

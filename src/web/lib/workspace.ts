@@ -4,6 +4,7 @@ import {CaseDetailsSchema, DemoReferenceSchema, NotesSchema, ReturnReasonSchema,
 import type {CaseDetails, ReturnReason} from './schemas.ts';
 import {AgentOutcomeSchema, DepartmentSchema, ORCHESTRATOR_ACTOR} from './department-agents.ts';
 import type {AgentOutcome, Department} from './department-agents.ts';
+import type {BriefingReply} from './briefing.ts';
 
 export {RETURN_REASONS} from './schemas.ts';
 export type {CaseDetails, ReturnReason} from './schemas.ts';
@@ -44,6 +45,8 @@ export interface WorkspaceResult extends WorkspaceSnapshot {
 export interface WorkspaceRepository {
   load(): Promise<WorkspaceSnapshot>;
   execute(input: unknown, expectedVersion: number): Promise<WorkspaceResult>;
+  /** Local server mode only. Reads one case and changes nothing. */
+  brief?(workflow: string, expectedVersion: number): Promise<BriefingReply>;
 }
 
 export function newWorkspace(seed: Seed): Workspace {

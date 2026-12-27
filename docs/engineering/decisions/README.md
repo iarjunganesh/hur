@@ -18,6 +18,7 @@ stays readable.
 | [009](009-static-export-csp.md) | Hash reviewed framework bootstrap scripts at build time and package document-specific CSP headers with the Next.js static export | Merged in #16; custom-domain headers verified |
 | [010](010-composable-playbooks-and-handoffs.md) | Composable declarative playbooks, DAG dependencies, cross-case stakeholder inbox, synthetic evidence packets, and retention of synthetic data | Local implementation verified for `HUR-018` and `HUR-019`; Phase 3 live connectors and production deployment gated by ADR-007 |
 | [011](011-multi-department-agents-and-orchestrator.md) | Five A2A department agents (`IT`, `Payroll`, `Operations`, `Security`, `Finance`), A2A Case Orchestrator, and Phase 3 synthetic building blocks | Local implementation verified for `HUR-020` and `HUR-021`; production deployment gated by ADR-007 |
+| [012](012-case-briefing-nemotron.md) | Keep HuR's A2A layer instead of NVIDIA's discontinued agent toolkit, and add an opt-in agent that drafts case briefings with an open-weight Nemotron model | Accepted 2026-12-28 as an experiment; implemented on a branch, not merged. Local model NOT RUN |
 
 New decisions take the next number. Status distinguishes planned components, implementations
 in an open pull request, and merged components. An implementation in review is not described as merged.

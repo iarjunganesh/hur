@@ -3,12 +3,14 @@ import {readFile} from 'node:fs/promises';
 import {Pool} from 'pg';
 import type {PoolClient} from 'pg';
 import type {Policy, Scored, Seed} from '../web/lib/domain.ts';
-import {planOrchestration} from '../web/lib/domain.ts';
+import {briefingFacts, planOrchestration} from '../web/lib/domain.ts';
 import {MODEL, REVISION} from '../web/lib/ai-model.ts';
 import {AgentCommandSchema, OrchestrateCommandSchema, WorkspaceCommandSchema} from '../web/lib/schemas.ts';
 import {actOnTask, applyWorkspaceCommand, newWorkspace, recordEvent, restoreWorkspace, submittedTaskKeys, taskKey} from '../web/lib/workspace.ts';
 import type {Workspace, WorkspaceRepository, WorkspaceResult} from '../web/lib/workspace.ts';
 import {DepartmentSchema, ORCHESTRATOR_ACTOR} from '../web/lib/department-agents.ts';
+import type {BriefingProvider, BriefingReply} from '../web/lib/briefing.ts';
+import {requestBriefing} from './briefing-client.ts';
 import {AssignmentSchema, requestAgentReport} from './department-client.ts';
 import {requestCaseOrchestration} from './orchestrator-client.ts';
 
@@ -245,6 +247,15 @@ export class PostgresWorkspace implements WorkspaceRepository {
         },
       };
     });
+  }
+
+  /** Read-only and outside a transaction: a slow model must not hold the workspace lock (ADR-012). */
+  async briefCase(caseId: string, expectedVersion: number, provider: BriefingProvider): Promise<BriefingReply> {
+    const {version, workspace} = await this.load();
+    if (version !== expectedVersion) throw new WorkspaceConflictError('Workspace changed; reload before trying again.');
+    const workflow = workspace.workflows.find(item => item.id === caseId);
+    if (!workflow) throw new WorkspaceCommandError('Select a case.');
+    return requestBriefing(briefingFacts({workflow, notes: workspace.notes, audit: workspace.audit}), provider, randomUUID());
   }
 
   private async change(expectedVersion: number, operation: (workspace: Workspace, client: PoolClient) =>

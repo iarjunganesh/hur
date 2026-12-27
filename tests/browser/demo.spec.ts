@@ -42,6 +42,13 @@ for (const [label, title] of views) {
   });
 }
 
+test('the static export offers no agents and no AI briefings', async ({page}) => {
+  await page.goto('/#lifecycle/W02');
+  await expect(button(page, 'Download JSON packet')).toBeVisible();
+  await expect(button(page, 'Draft case briefing')).toHaveCount(0);
+  await expect(button(page, 'Run department orchestrator')).toHaveCount(0);
+});
+
 test('the Engineering diagram distinguishes the embedding worker and local department agents', async ({page}) => {
   await page.goto('/');
   await page.getByRole('link', {name: 'Engineering', exact: true}).click();

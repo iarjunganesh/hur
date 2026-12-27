@@ -1,6 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {z} from 'zod';
+import {BriefingProviderSchema} from '../../../web/lib/briefing.ts';
 import {AgentCommandSchema, OrchestrateCommandSchema, SeedSchema} from '../../../web/lib/schemas.ts';
 import {PostgresWorkspace, WorkspaceCommandError, WorkspaceConflictError} from '../../../server/postgres.ts';
 import {validateLocalDatabaseUrl} from '../../../server/local-database-url.ts';
@@ -10,6 +11,7 @@ const vector = z.array(z.number().finite()).length(384);
 const requestSchema = z.discriminatedUnion('type', [
   z.strictObject({type: z.literal('load')}),
   z.strictObject({type: z.literal('command'), command: z.unknown(), version: z.number().int().nonnegative()}),
+  z.strictObject({type: z.literal('briefing'), workflow: z.string().max(32), version: z.number().int().nonnegative()}),
   z.strictObject({type: z.literal('vectors'), vectors: z.array(z.strictObject({id: z.string(), vector}))}),
   z.strictObject({type: z.literal('search'), vector}),
 ]);
@@ -67,7 +69,10 @@ export async function POST(request: Request): Promise<Response> {
   }
   try {
     const input = requestSchema.parse(JSON.parse(await readBody(request)));
+    const briefing = BriefingProviderSchema.safeParse(process.env.HUR_CASE_BRIEFING);
+    if (input.type === 'briefing' && !briefing.success) return new Response('Case briefings are disabled.', {status: 403});
     const store = await getRepository();
+    if (input.type === 'briefing') return Response.json(await store.briefCase(input.workflow, input.version, briefing.data!));
     if (input.type === 'load') return Response.json(await store.load());
     if (input.type === 'command') {
       const orchestrate = OrchestrateCommandSchema.safeParse(input.command);
