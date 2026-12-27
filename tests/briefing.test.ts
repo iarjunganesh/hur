@@ -4,14 +4,18 @@ import {createServer} from 'node:http';
 import type {IncomingHttpHeaders, Server} from 'node:http';
 import type {AddressInfo} from 'node:net';
 import {spawnSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {serveBriefingAgent} from '../scripts/lib/briefing-server.ts';
 import {briefingCard, requestBriefing} from '../src/server/briefing-client.ts';
 import {briefingProvider, withoutNvidiaKey} from '../src/server/briefing-config.ts';
 import {draftBriefing, groupTasks, modelEndpoints} from '../src/server/briefing-model.ts';
+import {PostgresWorkspace, WorkspaceConflictError} from '../src/server/postgres.ts';
 import {POST} from '../src/app/api/workspace/route.ts';
+import {SeedSchema} from '../src/web/lib/schemas.ts';
 import type {BriefingFacts} from '../src/web/lib/schemas.ts';
+import {newWorkspace} from '../src/web/lib/workspace.ts';
 
 const fakeKey = 'test-key-that-must-not-leak';
 const task = {owner: 'IT', required: true, waitingOn: [], returnReason: null, disputed: false};
@@ -120,6 +124,36 @@ test('the briefing client rejects replies for another case, request or task', as
     await close(agent);
   }
   assert.equal(await ask(), 'unavailable');
+});
+
+test('a draft is discarded when another tab changes the workspace while the model writes', async () => {
+  const seed = SeedSchema.parse(JSON.parse(readFileSync(new URL('../public/data/seed.json', import.meta.url), 'utf8')));
+  let version = 3;
+  let onDraft = () => {};
+  let calls = 0;
+  const model = createServer((request, response) => {
+    request.resume();
+    calls += 1;
+    onDraft();
+    response.writeHead(200, {'Content-Type': 'application/json'}).end(completion(draft));
+  });
+  model.listen(0, '127.0.0.1');
+  const url = `http://127.0.0.1:${await listen(model)}/v1/chat/completions`;
+  const agent = serveBriefingAgent('local', {url, model: 'fake'}, 0, 2000);
+  // The pool connects on first use, and load() is the only query a briefing makes.
+  const store = new PostgresWorkspace('postgresql://127.0.0.1/unused', seed);
+  store.load = async () => ({version, workspace: newWorkspace(seed)});
+  try {
+    const port = await listen(agent);
+    assert.equal((await store.briefCase('W02', 3, 'local', port)).outcome, 'drafted');
+    onDraft = () => { version = 4; };
+    await assert.rejects(store.briefCase('W02', 3, 'local', port), WorkspaceConflictError);
+    assert.equal(calls, 2, 'the change arrived while the model was writing');
+    await assert.rejects(store.briefCase('W02', 3, 'local', port), WorkspaceConflictError);
+    assert.equal(calls, 2, 'an already stale request never reaches the model');
+  } finally {
+    await Promise.all([close(agent), close(model), store.close()]);
+  }
 });
 
 test('briefings need an explicit provider, and only the hosted one needs a key', () => {
