@@ -25,14 +25,13 @@ Paste from [sessions](docs/engineering/sessions.md#session-prompt).
 
 ## Current state — 2026-12-28
 
-- **Git & releases.** `main` is at `cbf92b0` ([#35](https://github.com/iarjunganesh/hur/pull/35), after `HUR-023` in
-  [#34](https://github.com/iarjunganesh/hur/pull/34)). `.local/` files stay preserved outside Git.
+- **Git & releases.** `HUR-023` is on `main` through [#34](https://github.com/iarjunganesh/hur/pull/34),
+  [#35](https://github.com/iarjunganesh/hur/pull/35) and [#36](https://github.com/iarjunganesh/hur/pull/36) (`4a797c9`). `.local/` files stay preserved outside Git.
 - **Delivered since `v0.2.0`: `HUR-023`.** An opt-in agent drafts AI case briefings with a Nemotron model
   ([ADR-012](docs/engineering/decisions/012-case-briefing-nemotron.md)). The hosted
   source works, including against PostgreSQL. Testing the local source is postponed. The feature is
   labelled an experiment and is absent from the static site ([assessment](docs/engineering/decisions/012-case-briefing-nemotron.md#assessment)).
-- **Awaiting a pull request.** The local branch `hur-023-stale-briefing` fixes the Codex finding on `#34`:
-  a briefing is discarded if the workspace changed while the model was writing.
+  A draft is discarded if the workspace changed while the model was writing (`#36`).
 - **Delivered `v0.2.0` scope on `main`.** Static Next.js 16.5.2 / React 19.3.1 export with
   light/dark themes + five seasonal palettes (Snowless Winter Charcoal default), automatic Vercel
   deploy (`#30`), Zod 4.6.7 + XState 5.33.5 core, opt-in Transformers.js 4.3.2 worker
@@ -47,8 +46,8 @@ Paste from [sessions](docs/engineering/sessions.md#session-prompt).
   ([research](research/README.md)), and Playwright/axe CI. All roles and evidence are synthetic.
 - **Remote checks.** On `#34` (HEAD `5381805`) CI, Browser and accessibility, Documentation, Secret
   scan, No AI attribution, Codecov and Vercel passed. SonarCloud did not report there, but
-  passed on the merge commit `d00c8cb`. Codex posted one finding after the merge, fixed on
-  `hur-023-stale-briefing`. All nine checks passed on `#35`. All PR checks (CI, Browser and accessibility, Documentation, Secret scan, No AI
+  passed on the merge commit `d00c8cb`. Codex posted one finding after the merge, fixed in
+  `#36`. All nine checks passed on `#35` and `#36`, and the Codex review of `#36` found nothing. All PR checks (CI, Browser and accessibility, Documentation, Secret scan, No AI
   attribution, SonarCloud, Codecov, Vercel) passed on `#17`–`#31` (HEAD `6981d22`), and Release run
   `49820013370` (`v0.1.0`) passed all jobs.
 
@@ -60,8 +59,7 @@ images.
 
 ## Next step
 
-Ask the maintainer before pushing `hur-023-stale-briefing` and opening its pull request. Then run the
-`HUR-009` practitioner interviews across Sweden and India (guide and notes stay in `.local/`). They now also ask what form proof arrives in, which decides whether an AI evidence
+Run the `HUR-009` practitioner interviews across Sweden and India (guide and notes stay in `.local/`). They now also ask what form proof arrives in, which decides whether an AI evidence
 reader or read-only connectors deserve attention.
 
 ## Decisions already made
@@ -93,6 +91,6 @@ when you add an entry, move the oldest there.
 
 | Date | Session and outcome |
 | --- | --- |
-| 2026-12-28 | `claude`: HUR-023 fixed the Codex finding on [#34](https://github.com/iarjunganesh/hur/pull/34) after the maintainer merged [#35](https://github.com/iarjunganesh/hur/pull/35) as `cbf92b0`: a case briefing is discarded when the workspace changed while the model was writing. The new unit test failed before the fix. On Node.js 26.15.0, `npm run check` passed 109 tests with 100% domain and task-machine coverage, `npm run eval` passed 5/5, `npm run lint:md` found 0 issues in 41 files, and 28 Chromium/axe tests passed. Against a temporary PostgreSQL 19 database, `test:postgres` passed and a second connection's change mid-draft caused the draft to be refused, using a stand-in model. `test:department-agents`, `test:briefing` and remote checks were NOT RUN for this fix. Committed locally with approval; not pushed. |
+| 2026-12-28 | `claude`: HUR-023 fixed the Codex finding on [#34](https://github.com/iarjunganesh/hur/pull/34) after the maintainer merged [#35](https://github.com/iarjunganesh/hur/pull/35) as `cbf92b0`: a case briefing is discarded when the workspace changed while the model was writing. The new unit test failed before the fix. On Node.js 26.15.0, `npm run check` passed 109 tests with 100% domain and task-machine coverage, `npm run eval` passed 5/5, `npm run lint:md` found 0 issues in 41 files, and 28 Chromium/axe tests passed. Against a temporary PostgreSQL 19 database, `test:postgres` passed and a second connection's change mid-draft caused the draft to be refused, using a stand-in model. `test:department-agents` and `test:briefing` were NOT RUN for this fix. The maintainer squash-merged [#36](https://github.com/iarjunganesh/hur/pull/36) as `4a797c9`; its nine checks, `main` CI and the production deploy passed. |
 | 2026-12-28 | `claude`: HUR-023 kept HuR's A2A 1.0 layer after confirming that NVIDIA's NeMo Agent Toolkit is discontinued, and added an opt-in Case briefing agent (`127.0.0.1:4316`) that uses a Nemotron model locally or through NVIDIA's trial API ([ADR-012](docs/engineering/decisions/012-case-briefing-nemotron.md)). Moved the department agents and `Orchestrator` onto one shared A2A server. On Node.js 26.15.0, `npm run check` passed 108 tests with 100% domain and task-machine coverage, `npm run eval` passed 5/5, `npm run lint:md` found 0 issues in 41 files, and `npm run test:browser` passed 28 Chromium/axe tests. A Chromium run with a stand-in API covered the draft, six failures, a stale draft, role limits, axe and 390 px. Real hosted drafts passed HuR's checks but contained factual errors, recorded in ADR-012. After Docker recovered, `test:postgres`, `test:department-agents` and `test:briefing` (hosted) passed against temporary PostgreSQL 19 databases. The local model was NOT RUN and is postponed; the briefing is now labelled an experiment. The maintainer squash-merged [#34](https://github.com/iarjunganesh/hur/pull/34) as `d00c8cb`; its listed checks, `main` CI and the production deploy passed. SonarCloud did not report, and the Codex review had not finished at merge. |
 | 2026-12-18 | `antigravity`: Prepared release `v0.2.0` (`package.json`, `package-lock.json`, `CITATION.cff`, dated `CHANGELOG.md`, `backlog.md`, `plan.md`, `releasing.md`, `sessions.md`, `HANDOFF.md`) after PR [#31](https://github.com/iarjunganesh/hur/pull/31) merged cleanly as `c357b49`. Extracted shared A2A helper in `department-client.ts`/`orchestrator-client.ts` to clear SonarCloud duplication and kept Python `3.15` across `research/`. Verified `npm run check` (101 tests, 100% coverage), `npm run eval` (5/5), `npm run lint:md` (40 files), `npm run release:notes -- v0.2.0`, `npm run test:browser` (27 tests on Version `0.2.0`), and `git diff --check`. `test:postgres` and `test:department-agents` were NOT RUN. |
