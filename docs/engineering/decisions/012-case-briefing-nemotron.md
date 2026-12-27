@@ -38,7 +38,8 @@ weights and a free account, without Azure, AWS or Google Cloud.
 - **Nothing is stored.** The request reads the workspace outside a transaction, because a slow model
   must not hold the workspace lock. This is an exception to ADR-008's rule that each dispatched
   request is logged: a briefing changes no task. The draft disappears when the case changes and is
-  never exported.
+  never exported. HuR checks the workspace version before the request and again when the draft
+  arrives, and discards a draft whose workspace changed in the meantime, for example in another tab.
 - **Key isolation.** Only the briefing agent process receives the key, and only for the hosted model.
   Endpoints are fixed in code, redirects are refused, and upstream errors are not passed on.
 

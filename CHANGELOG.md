@@ -25,6 +25,14 @@ how it was checked. Releases are tagged on `main` after preparation ([docs/engin
   `Orchestrator` processes together: two reports, one unavailable agent and one rejected
   task. `npm run test:department-agents` also passed against PostgreSQL.
 
+### Fixed
+
+- **A case briefing can no longer be based on an outdated case (HUR-023).** If another tab changed the
+  workspace while the model was writing, HuR could show a draft of the earlier version. It now checks
+  the version again when the draft arrives and asks the reviewer to reload. Checked with a unit test
+  that failed before the fix, and against PostgreSQL 19 with a stand-in model and a second connection
+  that changed the workspace mid-draft.
+
 ## [0.2.0] - 2026-12-18
 
 ### Added
